@@ -1,0 +1,103 @@
+export type AppView = 'studio' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'hr';
+
+export type GearSlot = 'weapon' | 'armor' | 'acc';
+
+export interface GearItem {
+  id: string;
+  slot: GearSlot;
+  kind: string;
+  name: string;
+  atk: number;
+  def: number;
+  crit: number;
+  stat: string;
+}
+
+export interface MonsterInfo {
+  tier: string;
+  name: string;
+  maxHp: number;
+  reward: number;
+}
+
+export interface HuntingZone {
+  id: number;
+  name: string;
+  diff: string;
+  levelLabel: string;
+  dropHint: string;
+  img: string;
+  monsters: MonsterInfo[];
+  drops: string[];
+}
+
+export interface WelfareCoupon {
+  id: string;
+  title: string;
+  cat: string;
+  cost: number;
+  code: string;
+  desc: string;
+  requiresApproval?: boolean;
+}
+
+export interface PointTransaction {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: number;
+  timestamp: string;
+}
+
+export type HrRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface HrRequest {
+  id: number;
+  user: string;
+  perk: string;
+  cost: number;
+  status: HrRequestStatus;
+  couponId?: string;
+}
+
+export interface AchievementDef {
+  id: string;
+  cat: 'work' | 'hunt' | 'life';
+  title: string;
+  desc: string;
+  cur: number;
+  max: number;
+  unit: string;
+  rewardPts: number;
+  rewardLabel: string;
+  targetView: AppView;
+}
+
+export interface VoxeraState {
+  points: number;
+  deco: number;
+  kills: number;
+  workSkillLevel: number;
+  workCompletedCount: number;
+  weaponName: string;
+  equippedIds: {
+    weapon: string;
+    armor: string;
+    acc: string | null;
+  };
+  inventoryIds: string[];
+  perks: string[];
+  usedPerks: string[];
+  placedDecorIds: string[];
+  claimedTrophies: string[];
+  simAchUnlocked: boolean;
+  creativity: number;
+  energy: number;
+  achievementMood: number;
+  transactions: PointTransaction[];
+  hrRequests: HrRequest[];
+  totalIssued: number;
+  deptBonus: number;
+  darkMode: boolean;
+  muted: boolean;
+}

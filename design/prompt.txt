@@ -1,0 +1,1 @@
+game1 You can hotlink images from the html

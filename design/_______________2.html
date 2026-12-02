@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사내 복지 지갑 &amp; 쿠폰함 — 모던 라이프</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1e8ef53fa8ce6122===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#F7BE1D',
+        'accent-grass': '#1CA64D',
+        'accent-sky': '#1D4ED8',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#002109',
+        'light-tertiary': '#584100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F7BE1D',
+        'light-on-tertiary-container': '#251A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#1A1B23',
+        'light-outline-variant': '#C4C5D7',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#F7BE1D',
+        'dark-on-tertiary': '#3F2E00',
+        'dark-tertiary-container': '#755800',
+        'dark-on-tertiary-container': '#FFCF5C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#1A1B23',
+        'dark-surface-container-low': '#1E1F27',
+        'dark-surface-container': '#282932',
+        'dark-surface-container-high': '#33343D',
+        'dark-surface-container-highest': '#434655',
+        'dark-on-surface': '#E2E1ED',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .voxel-shadow { box-shadow: 3px 3px 0 0 #1A1B23; }
+    .voxel-shadow-sm { box-shadow: 2px 2px 0 0 #1A1B23; }
+    .voxel-shadow-sm:active { transform: translate(2px, 2px); box-shadow: none; }
+    .barcode-bars {
+      background: repeating-linear-gradient(90deg, #1A1B23 0px, #1A1B23 3px, transparent 3px, transparent 6px, #1A1B23 6px, #1A1B23 8px, transparent 8px, transparent 13px);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-light-surface border-b-2 border-light-outline px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-md">
+      <a href="../sims-modern-detailed/SimsModernDetailed.html" class="voxel-shadow-sm inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-lg hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">워크 &amp; 복지몰로</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">사내 복지 지갑 &amp; 쿠폰함</h1>
+          <span class="px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">HR 연동</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">교환한 사내 카페 쿠폰·식대·반차권의 바코드를 바로 제시하고 사용 내역을 관리하세요</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <span id="w-points" class="px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-lg tabular-nums" data-design-text-token="label-lg">3,200 P</span>
+      <a href="../monster-hunt-game/MonsterHuntGame.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">swords</span>
+        <span data-design-text-token="label-lg">몬스터 사냥</span>
+      </a>
+      <a href="../achievements-trophy/AchievementsTrophy.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm hover:bg-light-surface-container-low">업적</a>
+      <a href="../hr-admin-dashboard/HrAdminDashboard.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm hover:bg-light-surface-container-low">HR 관리자</a>
+    </div>
+  </header>
+
+  <main class="flex-1 p-page-margin max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left (7 cols): Claimed Coupons & Active Barcode Pass -->
+    <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+      <!-- Active Barcode Card -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm border-b-2 border-light-outline-variant pb-gutter-sm">
+          <div>
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">모바일 사원증 · 복지 바코드</span>
+            <h2 id="w-active-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">사내 카페 아메리카노 쿠폰</h2>
+          </div>
+          <span id="w-active-status" class="px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">사용 가능</span>
+        </div>
+
+        <div class="p-gutter-lg bg-light-surface-container-low border-2 border-light-outline rounded flex flex-col items-center gap-gutter-sm">
+          <div class="w-full h-16 barcode-bars rounded-sm"></div>
+          <span id="w-barcode-num" class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">VOX-2026-8841-CAFE</span>
+          <p id="w-log" class="font-body text-body-sm text-light-on-surface-variant text-center" data-design-text-token="body-sm">
+            사내 카페·식당 키오스크에 바코드를 스캔하면 즉시 적용됩니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Coupon Grid -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b-2 border-light-outline-variant pb-gutter-xs">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">보유 복지 쿠폰 &amp; 혜택</h3>
+          <span id="w-coupon-count" class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">총 4종</span>
+        </div>
+        <div id="w-coupon-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+      </div>
+    </section>
+
+    <!-- Right (5 cols): Point Summary & Usage History -->
+    <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-title text-title-md text-light-on-surface border-b-2 border-light-outline-variant pb-gutter-xs" data-design-text-token="title-md">사내 포인트 요약</h3>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded">
+            <span class="font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">보유 포인트</span>
+            <span id="w-sum-pts" class="font-display text-headline-md tabular-nums" data-design-text-token="headline-md">3,200 P</span>
+          </div>
+          <div class="p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded">
+            <span class="font-label text-label-sm text-light-secondary block" data-design-text-token="label-sm">발급 혜택</span>
+            <span id="w-sum-perks" class="font-display text-headline-md tabular-nums" data-design-text-token="headline-md">0 건</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <h3 class="font-title text-title-md text-light-on-surface border-b-2 border-light-outline-variant pb-gutter-xs" data-design-text-token="title-md">최근 적립 · 사용 내역</h3>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-body-md text-light-on-surface block">사내 디자인 시스템 리뷰</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block">업무 완료 적립</span>
+            </div>
+            <span class="font-label text-label-sm text-light-secondary tabular-nums">+450 P</span>
+          </div>
+          <div class="p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-body-md text-light-on-surface block">에메랄드 고대 숲 사냥</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block">몬스터 처치 보상</span>
+            </div>
+            <span class="font-label text-label-sm text-light-secondary tabular-nums">+300 P</span>
+          </div>
+          <div class="p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-body-md text-light-on-surface block">사내 카페 아메리카노</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block">복지몰 쿠폰 교환</span>
+            </div>
+            <span class="font-label text-label-sm text-light-error tabular-nums">-300 P</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    const STORE_KEY = 'voxera_work_life_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { points: 3200, deco: 780, kills: 0, weaponName: '훈련용 목검', perks: ['coffee'], usedPerks: [] };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    const catalog = [
+      { id: 'coffee', title: '사내 카페 아메리카노 쿠폰', cat: '사내 카페', cost: 300, code: 'VOX-2026-8841-CAFE' },
+      { id: 'lunch', title: '점심 식대 1만원 지원권', cat: '식대 지원', cost: 800, code: 'VOX-2026-1092-MEAL' },
+      { id: 'leave', title: '2시간 조기 퇴근 / 반차권', cat: '유연 근무', cost: 2500, code: 'VOX-2026-4410-TIME' },
+      { id: 'vacation', title: '리프레시 유급 휴가 1일권', cat: '프리미엄', cost: 5000, code: 'VOX-2026-9903-REST' }
+    ];
+
+    let state = loadState();
+    if (!state.usedPerks) state.usedPerks = [];
+
+    function selectCoupon(id) {
+      const c = catalog.find(x => x.id === id);
+      if (!c) return;
+      const isOwned = (state.perks || []).includes(id);
+      const isUsed = (state.usedPerks || []).includes(id);
+      document.getElementById('w-active-title').textContent = c.title;
+      document.getElementById('w-barcode-num').textContent = c.code;
+      document.getElementById('w-active-status').textContent = isUsed ? '사용 완료' : (isOwned ? '사용 가능' : '미발급');
+    }
+
+    function useCoupon(id) {
+      if (!(state.perks || []).includes(id)) {
+        if ((state.points || 0) < (catalog.find(x => x.id === id)?.cost || 0)) {
+          document.getElementById('w-log').textContent = '포인트가 부족해 발급할 수 없습니다.';
+          return;
+        }
+        const item = catalog.find(x => x.id === id);
+        state.points -= item.cost;
+        if (!state.perks) state.perks = [];
+        state.perks.push(id);
+        saveState();
+        document.getElementById('w-log').textContent = '[' + item.title + '] 발급 완료! 바코드를 스캔해 사용하세요.';
+      } else {
+        if (!state.usedPerks.includes(id)) state.usedPerks.push(id);
+        saveState();
+        document.getElementById('w-log').textContent = '복지 혜택 사용 처리가 완료되었습니다!';
+      }
+      selectCoupon(id);
+      renderWallet();
+    }
+
+    function renderWallet() {
+      document.getElementById('w-points').textContent = (state.points || 0).toLocaleString() + ' P';
+      document.getElementById('w-sum-pts').textContent = (state.points || 0).toLocaleString() + ' P';
+      document.getElementById('w-sum-perks').textContent = (state.perks || []).length + ' 건';
+
+      const list = document.getElementById('w-coupon-list');
+      list.innerHTML = '';
+      catalog.forEach(c => {
+        const isOwned = (state.perks || []).includes(c.id);
+        const isUsed = (state.usedPerks || []).includes(c.id);
+        const card = document.createElement('article');
+        card.className = 'voxel-shadow-sm p-gutter-md bg-light-surface-container-low border-2 border-light-outline rounded flex flex-col justify-between gap-gutter-sm';
+        card.innerHTML =
+          '<div>' +
+            '<div class="flex items-center justify-between gap-gutter-xs">' +
+              '<span class="px-gutter-xs py-gutter-xs bg-light-surface border border-light-outline rounded-sm font-label text-label-sm">' + c.cat + '</span>' +
+              '<span class="font-label text-label-sm text-light-primary tabular-nums">' + (isUsed ? '사용 완료' : (isOwned ? '보유 중' : c.cost.toLocaleString() + ' P')) + '</span>' +
+            '</div>' +
+            '<h4 class="font-title text-body-md text-light-on-surface mt-gutter-xs">' + c.title + '</h4>' +
+          '</div>' +
+          '<div class="flex items-center gap-gutter-xs">' +
+            '<button type="button" onclick="selectCoupon(\'' + c.id + '\')" class="voxel-shadow-sm flex-1 py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm">바코드</button>' +
+            '<button type="button" onclick="useCoupon(\'' + c.id + '\')" class="voxel-shadow-sm flex-1 py-gutter-xs ' + (isUsed ? 'bg-light-surface-container text-light-on-surface-variant' : (isOwned ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-tertiary-container text-light-on-tertiary-container')) + ' border-2 border-light-outline rounded font-label text-label-sm">' + (isUsed ? '완료됨' : (isOwned ? '사용하기' : '즉시 발급')) + '</button>' +
+          '</div>';
+        list.appendChild(card);
+      });
+    }
+
+    renderWallet();
+  </script>
+
+
+</body></html>

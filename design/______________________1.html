@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현대판 심즈 라이프 (모바일) — VoxEra</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1e8ef53fa8ce6122===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#F7BE1D',
+        'accent-grass': '#1CA64D',
+        'accent-sky': '#1D4ED8',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#002109',
+        'light-tertiary': '#584100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F7BE1D',
+        'light-on-tertiary-container': '#251A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#1A1B23',
+        'light-outline-variant': '#C4C5D7',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#F7BE1D',
+        'dark-on-tertiary': '#3F2E00',
+        'dark-tertiary-container': '#755800',
+        'dark-on-tertiary-container': '#FFCF5C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#1A1B23',
+        'dark-surface-container-low': '#1E1F27',
+        'dark-surface-container': '#282932',
+        'dark-surface-container-high': '#33343D',
+        'dark-surface-container-highest': '#434655',
+        'dark-on-surface': '#E2E1ED',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .voxel-shadow { box-shadow: 3px 3px 0 0 #1A1B23; }
+    .voxel-shadow-sm { box-shadow: 2px 2px 0 0 #1A1B23; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Mobile Header -->
+  <header class="bg-light-surface dark:bg-dark-surface border-b-2 border-light-outline dark:border-dark-outline px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-xs">
+      <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">home</span>
+      <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">워크 &amp; 복지몰</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-xs">
+      <button type="button" onclick="toggleMobileTheme()" aria-label="다크 모드 전환" class="voxel-shadow-sm p-gutter-xs bg-light-surface dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
+      </button>
+      <span id="mob-points" class="px-gutter-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3,200 P</span>
+      <a href="../welfare-wallet/WelfareWallet.html" class="px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-label-sm" data-design-text-token="label-sm">지갑</a>
+      <a href="../achievements-trophy/AchievementsTrophy.html" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border-2 border-light-outline rounded font-label text-label-sm" data-design-text-token="label-sm">업적</a>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col gap-gutter-md p-gutter-lg">
+
+    <!-- Mobile Room & Hunter Quick Card -->
+    <section class="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
+      <div class="relative">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXiPLbb-nljsGLbwvnyc8W1rTnkEFLSpu6Zb-qM945mt3iH_sywyonyjyp0yNu1fbiwQPMvMgOMEUORprYevDlBHkiSBXStfVUuDatPQHwwc6qjoYtcoGy5yfHLYn4jEI_2QT3ub_y48kqd967e6HfDMrFJZn4xcB0QnQ8u5baL1U_H7Sj_DIJTZqQO-OtbUme0qhBQUG9GNxpRIHo_-9txSvX7sa0wN8sKKI5iU8D-XEllwKkPEDSq27100bm" alt="모바일 복셀 워크 스튜디오" class="w-full h-44 object-cover border-b-2 border-light-outline" data-stitch-original-src="3b4a14b084c13988===../../images/voxel_sims_apartment.jpg">
+        <a href="../monster-hunt-mobile/MonsterHuntMobile.html" class="voxel-shadow-sm absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">swords</span>
+          <span data-design-text-token="label-sm">몬스터 사냥</span>
+        </a>
+      </div>
+      <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <p id="mob-log" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">업무·사냥으로 포인트를 모아 사내 복지 혜택으로 교환하세요.</p>
+      </div>
+    </section>
+
+    <!-- Sync Strip -->
+    <section class="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-gutter-md grid grid-cols-3 gap-gutter-sm text-center">
+      <div>
+        <span class="font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">인테리어</span>
+        <span id="mob-deco" class="font-title text-body-md tabular-nums" data-design-text-token="body-md">780 P</span>
+      </div>
+      <div>
+        <span class="font-label text-label-sm text-light-secondary block" data-design-text-token="label-sm">사냥 처치</span>
+        <span id="mob-kills" class="font-title text-body-md tabular-nums" data-design-text-token="body-md">0 마리</span>
+      </div>
+      <div>
+        <span class="font-label text-label-sm text-light-tertiary block" data-design-text-token="label-sm">장착 무기</span>
+        <span id="mob-weapon" class="font-title text-body-md block truncate" data-design-text-token="body-md">훈련용 목검</span>
+      </div>
+    </section>
+
+    <!-- Mobile 4-Tab Bar -->
+    <div role="tablist" class="grid grid-cols-4 border-2 border-light-outline rounded overflow-hidden voxel-shadow-sm">
+      <button type="button" onclick="switchMobTab(&#39;work&#39;, this)" class="mob-tab py-gutter-xs bg-light-primary-container text-light-on-primary-container font-label text-label-sm border-r-2 border-light-outline">업무</button>
+      <button type="button" onclick="switchMobTab(&#39;perks&#39;, this)" class="mob-tab py-gutter-xs bg-light-surface text-light-on-surface font-label text-label-sm border-r-2 border-light-outline">복지몰</button>
+      <button type="button" onclick="switchMobTab(&#39;decor&#39;, this)" class="mob-tab py-gutter-xs bg-light-surface text-light-on-surface font-label text-label-sm border-r-2 border-light-outline">인테리어</button>
+      <button type="button" onclick="switchMobTab(&#39;hobby&#39;, this)" class="mob-tab py-gutter-xs bg-light-surface text-light-on-surface font-label text-label-sm">취미</button>
+    </div>
+
+    <!-- PANEL: Work -->
+    <section id="mob-panel-work" class="mob-panel flex flex-col gap-gutter-sm">
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">데일리 · 완료 가능</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">데일리 스탠드업 &amp; 이슈</h2>
+        </div>
+        <button type="button" onclick="mobEarn(180, &#39;데일리 업무를 완료해 +180 P가 적립됐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">+180 P</button>
+      </div>
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">자동화 · 완료 가능</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AI 워크플로우 배포</h2>
+        </div>
+        <button type="button" onclick="mobEarn(320, &#39;AI 워크플로우를 배포해 +320 P가 적립됐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">+320 P</button>
+      </div>
+    </section>
+
+    <!-- PANEL: Perks Mall -->
+    <section id="mob-panel-perks" class="mob-panel hidden flex flex-col gap-gutter-sm">
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">사내 카페 · 300 P</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">아메리카노 쿠폰 발급</h2>
+        </div>
+        <button type="button" onclick="mobRedeem(&#39;coffee&#39;, 300, &#39;사내 카페 아메리카노 쿠폰이 발급됐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">교환</button>
+      </div>
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">식대 지원 · 800 P</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">점심 식대 1만원권</h2>
+        </div>
+        <button type="button" onclick="mobRedeem(&#39;lunch&#39;, 800, &#39;점심 식대 1만원 지원권이 충전됐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">교환</button>
+      </div>
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">유연 근무 · 2,500 P</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2시간 조기 퇴근권</h2>
+        </div>
+        <button type="button" onclick="mobRedeem(&#39;leave&#39;, 2500, &#39;2시간 조기 퇴근권이 HR에 등록됐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">교환</button>
+      </div>
+    </section>
+
+    <!-- PANEL: Decor -->
+    <section id="mob-panel-decor" class="mob-panel hidden flex flex-col gap-gutter-sm">
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">거실 · 450 P</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">모듈러 소파 &amp; 플랜테리어</h2>
+        </div>
+        <button type="button" onclick="mobDecor(450, 220, &#39;모듈러 소파를 오피스에 배치했어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">배치</button>
+      </div>
+    </section>
+
+    <!-- PANEL: Hobby -->
+    <section id="mob-panel-hobby" class="mob-panel hidden flex flex-col gap-gutter-sm">
+      <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">힐링 · 해금됨</span>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">핸드드립 홈 브루잉</h2>
+        </div>
+        <button type="button" onclick="mobEarn(0, &#39;핸드드립 커피를 내려 휴식을 취했어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">즐기기</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORE_KEY = 'voxera_work_life_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { points: 3200, deco: 780, kills: 0, weaponName: '훈련용 목검', perks: [], claimedTrophies: [] };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+
+    function renderMob() {
+      document.getElementById('mob-points').textContent = (state.points || 0).toLocaleString() + ' P';
+      document.getElementById('mob-deco').textContent = (state.deco || 780).toLocaleString() + ' P';
+      document.getElementById('mob-kills').textContent = (state.kills || 0) + ' 마리';
+      document.getElementById('mob-weapon').textContent = state.weaponName || '훈련용 목검';
+    }
+
+    function switchMobTab(tab, btn) {
+      document.querySelectorAll('.mob-tab').forEach(el => {
+        el.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        el.classList.add('bg-light-surface', 'text-light-on-surface');
+      });
+      btn.classList.remove('bg-light-surface', 'text-light-on-surface');
+      btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+      document.querySelectorAll('.mob-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('mob-panel-' + tab).classList.remove('hidden');
+    }
+
+    function mobEarn(delta, msg) {
+      state.points = (state.points || 0) + delta;
+      saveState();
+      renderMob();
+      document.getElementById('mob-log').textContent = msg;
+    }
+
+    function mobRedeem(id, cost, msg) {
+      if ((state.points || 0) < cost) {
+        document.getElementById('mob-log').textContent = '복지 포인트가 부족해요!';
+        return;
+      }
+      state.points -= cost;
+      if (!state.perks) state.perks = [];
+      if (!state.perks.includes(id)) state.perks.push(id);
+      saveState();
+      renderMob();
+      document.getElementById('mob-log').textContent = msg;
+    }
+
+    function mobDecor(cost, pts, msg) {
+      if ((state.points || 0) < cost) {
+        document.getElementById('mob-log').textContent = '복지 포인트가 부족해요!';
+        return;
+      }
+      state.points -= cost;
+      state.deco = (state.deco || 780) + pts;
+      saveState();
+      renderMob();
+      document.getElementById('mob-log').textContent = msg;
+    }
+
+    function toggleMobileTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    renderMob();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR · 사내 복지 관리자 대시보드 — 모던 라이프</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1e8ef53fa8ce6122===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#F7BE1D',
+        'accent-grass': '#1CA64D',
+        'accent-sky': '#1D4ED8',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#002109',
+        'light-tertiary': '#584100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F7BE1D',
+        'light-on-tertiary-container': '#251A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#1A1B23',
+        'light-outline-variant': '#C4C5D7',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#F7BE1D',
+        'dark-on-tertiary': '#3F2E00',
+        'dark-tertiary-container': '#755800',
+        'dark-on-tertiary-container': '#FFCF5C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#1A1B23',
+        'dark-surface-container-low': '#1E1F27',
+        'dark-surface-container': '#282932',
+        'dark-surface-container-high': '#33343D',
+        'dark-surface-container-highest': '#434655',
+        'dark-on-surface': '#E2E1ED',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .voxel-shadow { box-shadow: 3px 3px 0 0 #1A1B23; }
+    .voxel-shadow-sm { box-shadow: 2px 2px 0 0 #1A1B23; }
+    .voxel-shadow-sm:active { transform: translate(2px, 2px); box-shadow: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-light-surface border-b-2 border-light-outline px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-md">
+      <a href="../sims-modern-detailed/SimsModernDetailed.html" class="voxel-shadow-sm inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-lg hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">워크 &amp; 복지몰로</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">HR · 사내 복지 관리자 대시보드</h1>
+          <span class="px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">ADMIN</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">임직원 업무·사냥 포인트 발행 현황과 사내 복지 혜택 사용 신청을 승인·관리합니다</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <span id="hr-my-pts" class="px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm tabular-nums" data-design-text-token="label-sm">지우 계정 3,200 P</span>
+      <a href="../welfare-wallet/WelfareWallet.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">wallet</span>
+        <span data-design-text-token="label-lg">복지 지갑</span>
+      </a>
+      <a href="../monster-hunt-game/MonsterHuntGame.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm">몬스터 사냥</a>
+      <a href="../achievements-trophy/AchievementsTrophy.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm hover:bg-light-surface-container-low">업적</a>
+    </div>
+  </header>
+
+  <main class="flex-1 p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg">
+        <span class="font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">총 발행 복지 포인트</span>
+        <span id="kpi-total" class="font-display text-headline-md text-light-on-surface tabular-nums mt-gutter-xs block" data-design-text-token="headline-md">142,800 P</span>
+      </div>
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg">
+        <span class="font-label text-label-sm text-light-error block" data-design-text-token="label-sm">승인 대기 신청</span>
+        <span id="kpi-pending" class="font-display text-headline-md text-light-on-surface tabular-nums mt-gutter-xs block" data-design-text-token="headline-md">3 건</span>
+      </div>
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg">
+        <span class="font-label text-label-sm text-light-secondary block" data-design-text-token="label-sm">이달의 복지 사용률</span>
+        <span class="font-display text-headline-md text-light-on-surface tabular-nums mt-gutter-xs block" data-design-text-token="headline-md">78%</span>
+      </div>
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg">
+        <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">참여 임직원 수</span>
+        <span class="font-display text-headline-md text-light-on-surface tabular-nums mt-gutter-xs block" data-design-text-token="headline-md">48 명</span>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left (7 cols): Welfare Approval Queue -->
+      <section class="lg:col-span-7 voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b-2 border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">복지 혜택 · 반차 승인 대기열</h2>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="filterReq(&#39;all&#39;, this)" class="hr-tab px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border border-light-outline rounded-sm font-label text-label-sm">전체</button>
+            <button type="button" onclick="filterReq(&#39;pending&#39;, this)" class="hr-tab px-gutter-sm py-gutter-xs bg-light-surface text-light-on-surface border border-light-outline rounded-sm font-label text-label-sm">대기</button>
+            <button type="button" onclick="filterReq(&#39;approved&#39;, this)" class="hr-tab px-gutter-sm py-gutter-xs bg-light-surface text-light-on-surface border border-light-outline rounded-sm font-label text-label-sm">승인</button>
+          </div>
+        </div>
+
+        <p id="hr-log" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          임직원이 포인트로 신청한 복지 혜택을 검토하고 즉시 승인할 수 있습니다.
+        </p>
+
+        <div id="req-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Right (5 cols): Bonus Point Grant & Earning Policy -->
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+        <!-- Grant Bonus Points -->
+        <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-md text-light-on-surface border-b-2 border-light-outline-variant pb-gutter-xs" data-design-text-token="title-md">특별 복지 포인트 지급</h3>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label class="font-label text-label-sm text-light-on-surface-variant" for="hr-target">대상 임직원</label>
+            <select id="hr-target" class="bg-light-surface-container-low border-2 border-light-outline rounded px-gutter-sm py-gutter-xs font-body text-body-md text-light-on-surface">
+              <option value="jiwoo">지우 · 프로덕트 디자인팀 (내 계정 연동)</option>
+              <option value="all">전체 임직원 (48명 일괄 지급)</option>
+            </select>
+
+            <label class="font-label text-label-sm text-light-on-surface-variant" for="hr-reason">지급 사유</label>
+            <input id="hr-reason" type="text" value="월간 우수 프로젝트 &amp; 팀 협업 감사 보너스" class="bg-light-surface-container-low border-2 border-light-outline rounded px-gutter-sm py-gutter-xs font-body text-body-md text-light-on-surface">
+
+            <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-xs">
+              <button type="button" onclick="grantBonus(300)" class="voxel-shadow-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm">+300 P</button>
+              <button type="button" onclick="grantBonus(500)" class="voxel-shadow-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm">+500 P</button>
+              <button type="button" onclick="grantBonus(1000)" class="voxel-shadow-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm">+1,000 P</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Point Policy -->
+        <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-light-on-surface border-b-2 border-light-outline-variant pb-gutter-xs" data-design-text-token="title-md">포인트 적립 기준표</h3>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">데일리 스탠드업 · 이슈 해결</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">+180 P</span>
+            </div>
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">AI 업무 자동화 워크플로우</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">+320 P</span>
+            </div>
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">사내 디자인 시스템 리뷰</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">+450 P</span>
+            </div>
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">복셀 몬스터 사냥 (리프레시)</span>
+              <span class="font-label text-label-sm text-light-secondary tabular-nums">+300 ~ 1,800 P</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Point Ranking -->
+        <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between border-b-2 border-light-outline-variant pb-gutter-xs">
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">부서별 복지 포인트 랭킹</h3>
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">12월 누적</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="p-gutter-sm bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded flex items-center justify-between">
+              <span class="font-title text-body-md">1위 · 프로덕트 디자인팀</span>
+              <span class="font-label text-label-sm tabular-nums">42,300 P</span>
+            </div>
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">2위 · AI 리서치팀</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">38,900 P</span>
+            </div>
+            <div class="p-gutter-sm bg-light-surface-container-low border border-light-outline rounded flex items-center justify-between">
+              <span class="font-body text-body-sm">3위 · 백엔드 플랫폼팀</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums">34,150 P</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+  </main>
+
+  <script>
+    const STORE_KEY = 'voxera_work_life_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { points: 3200, deco: 780, kills: 0, weaponName: '훈련용 목검', perks: [] };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let totalIssued = 142800;
+    let curFilter = 'all';
+
+    let requests = [
+      { id: 1, user: '지우 · 프로덕트 디자인팀', perk: '2시간 조기 퇴근 / 반차권', cost: 2500, status: 'pending' },
+      { id: 2, user: '민수 · 백엔드 플랫폼팀', perk: '리프레시 유급 휴가 1일권', cost: 5000, status: 'pending' },
+      { id: 3, user: '서연 · AI 리서치팀', perk: '점심 식대 1만원 지원권 (3매)', cost: 2400, status: 'pending' },
+      { id: 4, user: '준호 · QA 엔지니어링팀', perk: '사내 카페 아메리카노 (5매)', cost: 1500, status: 'approved' }
+    ];
+
+    function renderHR() {
+      document.getElementById('hr-my-pts').textContent = '지우 계정 ' + (state.points || 0).toLocaleString() + ' P';
+      document.getElementById('kpi-total').textContent = totalIssued.toLocaleString() + ' P';
+      const pendingCnt = requests.filter(r => r.status === 'pending').length;
+      document.getElementById('kpi-pending').textContent = pendingCnt + ' 건';
+
+      const list = document.getElementById('req-list');
+      list.innerHTML = '';
+      requests.filter(r => curFilter === 'all' || r.status === curFilter).forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'p-gutter-md bg-light-surface-container-low border-2 border-light-outline rounded flex flex-wrap items-center justify-between gap-gutter-sm';
+
+        let badgeClass = 'bg-light-tertiary-container text-light-on-tertiary-container';
+        let badgeLabel = '승인 대기';
+        if (r.status === 'approved') {
+          badgeClass = 'bg-light-secondary-container text-light-on-secondary-container';
+          badgeLabel = '승인 완료';
+        } else if (r.status === 'rejected') {
+          badgeClass = 'bg-light-error-container text-light-on-error-container';
+          badgeLabel = '반려됨';
+        }
+
+        const actions = r.status === 'pending'
+          ? '<div class="flex items-center gap-gutter-xs">' +
+              '<button type="button" onclick="decideReq(' + r.id + ', \'approved\')" class="voxel-shadow-sm px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-label-sm">승인</button>' +
+              '<button type="button" onclick="decideReq(' + r.id + ', \'rejected\')" class="voxel-shadow-sm px-gutter-sm py-gutter-xs bg-light-error-container text-light-on-error-container border-2 border-light-outline rounded font-label text-label-sm">반려</button>' +
+            '</div>'
+          : '<span class="px-gutter-sm py-gutter-xs ' + badgeClass + ' border border-light-outline rounded-sm font-label text-label-sm">' + badgeLabel + '</span>';
+
+        row.innerHTML =
+          '<div>' +
+            '<span class="font-label text-label-sm text-light-primary block">' + r.user + '</span>' +
+            '<span class="font-title text-body-md text-light-on-surface block">' + r.perk + ' (' + r.cost.toLocaleString() + ' P)</span>' +
+          '</div>' +
+          actions;
+        list.appendChild(row);
+      });
+    }
+
+    function decideReq(id, nextStatus) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+      r.status = nextStatus;
+      document.getElementById('hr-log').textContent = '[' + r.user + ']님의 [' + r.perk + '] 신청이 ' + (nextStatus === 'approved' ? '승인' : '반려') + ' 처리되었습니다.';
+      renderHR();
+    }
+
+    function grantBonus(amount) {
+      const target = document.getElementById('hr-target').value;
+      const reason = document.getElementById('hr-reason').value || '특별 보너스';
+      if (target === 'jiwoo') {
+        state.points = (state.points || 0) + amount;
+        saveState();
+        totalIssued += amount;
+        document.getElementById('hr-log').textContent = '지우 계정에 특별 복지 포인트 +' + amount.toLocaleString() + ' P (' + reason + ')를 즉시 지급했습니다!';
+      } else {
+        state.points = (state.points || 0) + amount;
+        saveState();
+        totalIssued += amount * 48;
+        document.getElementById('hr-log').textContent = '전체 임직원 48명에게 +' + amount.toLocaleString() + ' P (' + reason + ') 일괄 지급 완료!';
+      }
+      renderHR();
+    }
+
+    function filterReq(f, btn) {
+      curFilter = f;
+      document.querySelectorAll('.hr-tab').forEach(el => {
+        el.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        el.classList.add('bg-light-surface', 'text-light-on-surface');
+      });
+      btn.classList.remove('bg-light-surface', 'text-light-on-surface');
+      btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+      renderHR();
+    }
+
+    renderHR();
+  </script>
+
+
+</body></html>

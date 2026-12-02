@@ -1,0 +1,6 @@
+{
+  "name": "VOXERA · 모던 라이프 워크 & 복지몰",
+  "description": "업무 미션과 복셀 몬스터 사냥으로 사내 복지 포인트를 모으고, 복지몰·지갑·마이 하우스·업적·HR 대시보드를 연동해 즐기는 게이미피케이션 워크스페이스",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

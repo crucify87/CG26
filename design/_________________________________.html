@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현대판 심즈 라이프 시안 — VoxEra</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1e8ef53fa8ce6122===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#F7BE1D',
+        'accent-grass': '#1CA64D',
+        'accent-sky': '#1D4ED8',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#002109',
+        'light-tertiary': '#584100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F7BE1D',
+        'light-on-tertiary-container': '#251A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#1A1B23',
+        'light-outline-variant': '#C4C5D7',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#F7BE1D',
+        'dark-on-tertiary': '#3F2E00',
+        'dark-tertiary-container': '#755800',
+        'dark-on-tertiary-container': '#FFCF5C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#1A1B23',
+        'dark-surface-container-low': '#1E1F27',
+        'dark-surface-container': '#282932',
+        'dark-surface-container-high': '#33343D',
+        'dark-surface-container-highest': '#434655',
+        'dark-on-surface': '#E2E1ED',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .voxel-shadow { box-shadow: 3px 3px 0 0 #1A1B23; }
+    .voxel-shadow-sm { box-shadow: 2px 2px 0 0 #1A1B23; }
+    .voxel-shadow-sm:active { transform: translate(2px, 2px); box-shadow: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Sims-Style Top HUD Header -->
+  <header class="bg-light-surface border-b-2 border-light-outline px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-md">
+      <a href="../studio-world-desktop/StudioWorldDesktop.html" class="voxel-shadow-sm inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-lg hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">스튜디오 맵</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">VOXERA 마이 하우스</h1>
+          <span class="px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">SIMS LIFE</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">업적을 달성해 일·인테리어·취미 활동을 해금하는 현대판 라이프 시뮬레이션</p>
+      </div>
+    </div>
+
+    <!-- Live Player Resources & Achievement Progress -->
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <div class="px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">monetization_on</span>
+        <span id="sim-coins" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">2,450 C</span>
+      </div>
+      <div class="px-gutter-md py-gutter-xs bg-light-surface-container-low border-2 border-light-outline rounded flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-light-primary text-body-md" aria-hidden="true">emoji_events</span>
+        <span id="sim-ach-count" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">업적 4 / 12</span>
+      </div>
+      <button type="button" onclick="unlockDemoAchievement()" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock_open</span>
+        <span data-design-text-token="label-lg">업적 달성 테스트</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split Layout: Left Isometric Room (7 cols) + Right Life & Unlock Panel (5 cols) -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- Left: Isometric Modern Sims Apartment + Needs Bar -->
+    <section class="lg:col-span-7 p-page-margin bg-light-surface-container border-b-2 lg:border-b-0 lg:border-r-2 border-light-outline flex flex-col gap-gutter-lg">
+      <!-- Room Stage -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md overflow-hidden relative flex-1 min-h-[440px]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXiPLbb-nljsGLbwvnyc8W1rTnkEFLSpu6Zb-qM945mt3iH_sywyonyjyp0yNu1fbiwQPMvMgOMEUORprYevDlBHkiSBXStfVUuDatPQHwwc6qjoYtcoGy5yfHLYn4jEI_2QT3ub_y48kqd967e6HfDMrFJZn4xcB0QnQ8u5baL1U_H7Sj_DIJTZqQO-OtbUme0qhBQUG9GNxpRIHo_-9txSvX7sa0wN8sKKI5iU8D-XEllwKkPEDSq27100bm" alt="현대판 심즈 복셀 아파트 인테리어" class="w-full h-full object-cover min-h-[440px]" data-stitch-original-src="3b4a14b084c13988===../../images/voxel_sims_apartment.jpg">
+
+        <!-- Hotspot 1: Work Desk (Unlocked) -->
+        <button type="button" onclick="switchLifeTab(&#39;work&#39;, document.getElementById(&#39;tab-work&#39;))" class="voxel-shadow-sm absolute top-1/4 left-1/4 px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">work</span>
+          <span data-design-text-token="label-sm">워크 데스크 (해금됨)</span>
+        </button>
+
+        <!-- Hotspot 2: Interior Sofa/Plants (Unlocked) -->
+        <button type="button" onclick="switchLifeTab(&#39;interior&#39;, document.getElementById(&#39;tab-interior&#39;))" class="voxel-shadow-sm absolute bottom-1/3 left-1/3 px-gutter-md py-gutter-xs bg-light-secondary text-light-on-secondary border-2 border-light-outline rounded font-label text-label-sm inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chair</span>
+          <span data-design-text-token="label-sm">거실 인테리어 (해금됨)</span>
+        </button>
+
+        <!-- Hotspot 3: Hobby Corner (Locked until Achievement) -->
+        <button type="button" id="hobby-pin" onclick="switchLifeTab(&#39;hobby&#39;, document.getElementById(&#39;tab-hobby&#39;))" class="voxel-shadow-sm absolute top-1/3 right-1/4 px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm inline-flex items-center gap-gutter-xs">
+          <span id="hobby-pin-icon" class="material-symbols-outlined text-body-sm text-light-error" aria-hidden="true">lock</span>
+          <span id="hobby-pin-text" data-design-text-token="label-sm">취미 코너 (업적 필요)</span>
+        </button>
+
+        <!-- Character Speech Bubble -->
+        <div class="voxel-shadow-sm absolute bottom-gutter-md left-gutter-md bg-light-surface border-2 border-light-outline rounded p-gutter-sm flex items-center gap-gutter-sm max-w-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDth-6mjg5as2-zqwCBtsX4zEvVmwSmcyhnPrzLjB0yHfKhIfO2qwfLrpEx0UHITj0eCSCQwWSGhZmxgZTPzXSaM-YCHVMjgPXaNXIgSAi56UTAe8pZteB8mOhze47be3oXOlPQLCzm1XklLM49EFWiawsuTz_xvp6qPx3J0nkeoulLwxC-Uni0UyXa_Bbu9G34CK_H-PYXlDKknNFAwaOvgvPh1UvASlBB51QCoYJPEKQGJc958ivw6J95G7iz1w" alt="마이 심 캐릭터" class="w-11 h-11 rounded border-2 border-light-outline object-cover shrink-0" data-stitch-original-src="8b89fc27bb575f96===../../images/voxel_quest_character.jpg">
+          <div>
+            <p class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">오늘의 기분 · 의욕 충만</p>
+            <p id="sim-status-msg" class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">&#34;일을 해서 코인을 모으고, 업적을 깨서 새 취미를 열어봐요!&#34;</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sims-Style Needs & Mood Gauges -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">에너지</span>
+            <span class="font-label text-label-sm text-light-secondary tabular-nums" data-design-text-token="label-sm">85%</span>
+          </div>
+          <div class="h-3 bg-light-surface-container border-2 border-light-outline rounded-sm overflow-hidden">
+            <div class="h-full w-4/5 bg-light-secondary"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">성취감</span>
+            <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">70%</span>
+          </div>
+          <div class="h-3 bg-light-surface-container border-2 border-light-outline rounded-sm overflow-hidden">
+            <div class="h-full w-2/3 bg-light-primary-container"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">창의력</span>
+            <span id="mood-creativity" class="font-label text-label-sm text-light-tertiary tabular-nums" data-design-text-token="label-sm">50%</span>
+          </div>
+          <div class="h-3 bg-light-surface-container border-2 border-light-outline rounded-sm overflow-hidden">
+            <div id="mood-creativity-bar" class="h-full w-1/2 bg-light-tertiary-container"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">인테리어 지수</span>
+            <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">620 P</span>
+          </div>
+          <div class="h-3 bg-light-surface-container border-2 border-light-outline rounded-sm overflow-hidden">
+            <div class="h-full w-3/5 bg-light-primary-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: 3-Tab Life Activity & Achievement Unlock Studio -->
+    <aside class="lg:col-span-5 p-page-margin bg-light-surface flex flex-col gap-gutter-lg">
+
+      <!-- Mode Tabs: 일하기 / 인테리어 / 취미·업적 -->
+      <div role="tablist" aria-label="라이프 활동" class="grid grid-cols-3 border-2 border-light-outline rounded overflow-hidden voxel-shadow-sm">
+        <button id="tab-work" type="button" role="tab" aria-selected="true" onclick="switchLifeTab(&#39;work&#39;, this)" class="life-tab py-gutter-sm px-gutter-sm bg-light-primary-container text-light-on-primary-container font-label text-label-lg border-r-2 border-light-outline">
+          <span data-design-text-token="label-lg">일하기</span>
+        </button>
+        <button id="tab-interior" type="button" role="tab" aria-selected="false" onclick="switchLifeTab(&#39;interior&#39;, this)" class="life-tab py-gutter-sm px-gutter-sm bg-light-surface text-light-on-surface font-label text-label-lg border-r-2 border-light-outline hover:bg-light-surface-container-low">
+          <span data-design-text-token="label-lg">인테리어</span>
+        </button>
+        <button id="tab-hobby" type="button" role="tab" aria-selected="false" onclick="switchLifeTab(&#39;hobby&#39;, this)" class="life-tab py-gutter-sm px-gutter-sm bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+          <span data-design-text-token="label-lg">취미 · 업적</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Work (일하기) -->
+      <div id="life-panel-work" role="tabpanel" class="flex flex-col gap-gutter-md">
+        <div class="border-b-2 border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">현대 직업 &amp; 리모트 워크</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">업적을 달성하면 더 높은 보수의 전문 직업을 선택할 수 있습니다.</p>
+        </div>
+
+        <article class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-md">
+          <div>
+            <span class="px-gutter-xs py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">해금 완료</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-gutter-xs" data-design-text-token="title-md">AI 프롬프트 디자이너</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">보상: +250 C · 1회 근무</p>
+          </div>
+          <button type="button" onclick="doWork(250)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg shrink-0">
+            <span data-design-text-token="label-lg">일하기</span>
+          </button>
+        </article>
+
+        <article class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-md">
+          <div>
+            <span class="px-gutter-xs py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">해금 완료</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-gutter-xs" data-design-text-token="title-md">복셀 공간 크리에이터</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">보상: +320 C · 창의력 UP</p>
+          </div>
+          <button type="button" onclick="doWork(320)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg shrink-0">
+            <span data-design-text-token="label-lg">일하기</span>
+          </button>
+        </article>
+
+        <article id="locked-job-card" class="p-gutter-md bg-light-surface-container-low border-2 border-dashed border-light-outline rounded flex items-center justify-between gap-gutter-md">
+          <div>
+            <span id="locked-job-badge" class="px-gutter-xs py-gutter-xs bg-light-error-container text-light-on-error-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">업적 필요: 퀴즈 3연승</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-gutter-xs" data-design-text-token="title-md">우주 미션 데이터 분석가</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">보상: +600 C · 프리미엄 직업</p>
+          </div>
+          <button id="locked-job-btn" type="button" disabled class="px-gutter-md py-gutter-xs bg-light-surface-container-highest text-light-on-surface-variant border-2 border-light-outline-variant rounded font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">잠금</span>
+          </button>
+        </article>
+      </div>
+
+      <!-- TAB 2: Interior (인테리어) -->
+      <div id="life-panel-interior" role="tabpanel" class="hidden flex flex-col gap-gutter-md">
+        <div class="border-b-2 border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">모던 복셀 인테리어</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">모은 코인과 달성 업적으로 나만의 방을 꾸며보세요.</p>
+        </div>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMmB6mj7ZsJGg5rJ5incS8CMmQ2Itcg8uRKOsHu1QAooF7K1DBNKOfB603iG4WcyszcABSvTELVuzOe332X7h17SNz81nyhIwpr0VjHnzEEhqH3rc3pwLL9k6EQzeHi87Oiqge9u7Bj9-soq7ii3jIQ6Vzyd6LkCePRoqXEoxjcIkHO2rK6vpEA_pbG3Fnqe9Zev9Q4uLA8WyRdpUwQop0cn0JwKqzeJiF_Go4RV-Uy1DzrJgc50SHR7QBFZejvMEG" alt="모던 복셀 가구 세트" class="w-full h-40 object-cover border-2 border-light-outline rounded" data-stitch-original-src="c1536f8a5d3a9b7f===../../images/voxel_sims_hobby_studio.jpg">
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex flex-col justify-between gap-gutter-sm">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">보유 중</span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">듀얼 모니터 데스크</h3>
+            </div>
+            <button type="button" class="voxel-shadow-sm w-full py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-label-sm">
+              <span data-design-text-token="label-sm">배치됨</span>
+            </button>
+          </div>
+
+          <div class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex flex-col justify-between gap-gutter-sm">
+            <div>
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">400 C · 해금</span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">에스프레소 홈바</h3>
+            </div>
+            <button type="button" onclick="doWork(-400)" class="voxel-shadow-sm w-full py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-sm">
+              <span data-design-text-token="label-sm">구매 및 배치</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Hobbies & Achievements (취미 · 업적) -->
+      <div id="life-panel-hobby" role="tabpanel" class="hidden flex flex-col gap-gutter-md">
+        <div class="border-b-2 border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">업적 달성 시 해금되는 취미</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">연도별 키워드 탐험이나 퀴즈 업적을 달성하면 새로운 취미가 열립니다.</p>
+        </div>
+
+        <article class="voxel-shadow-sm p-gutter-md bg-light-surface border-2 border-light-outline rounded flex items-center justify-between gap-gutter-md">
+          <div>
+            <span class="px-gutter-xs py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">업적 달성: 첫 10개 수집</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-gutter-xs" data-design-text-token="title-md">플랜테리어 · 분재 가꾸기</h3>
+          </div>
+          <button type="button" onclick="doHobby(&#39;식물에 물을 주며 창의력이 올랐어요!&#39;)" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">실행</span>
+          </button>
+        </article>
+
+        <article id="locked-hobby-card" class="p-gutter-md bg-light-surface-container-low border-2 border-dashed border-light-outline rounded flex items-center justify-between gap-gutter-md">
+          <div>
+            <span id="locked-hobby-badge" class="px-gutter-xs py-gutter-xs bg-light-error-container text-light-on-error-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">업적 필요: 키워드 퀴즈 3연승</span>
+            <h3 class="font-title text-title-md text-light-on-surface mt-gutter-xs" data-design-text-token="title-md">신디사이저 작곡 &amp; 기타 연주</h3>
+          </div>
+          <button id="locked-hobby-btn" type="button" disabled class="px-gutter-md py-gutter-xs bg-light-surface-container-highest text-light-on-surface-variant border-2 border-light-outline-variant rounded font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">잠금</span>
+          </button>
+        </article>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    let coins = 2450;
+    let achCount = 4;
+
+    function switchLifeTab(tab, btn) {
+      document.querySelectorAll('.life-tab').forEach(el => {
+        el.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        el.classList.add('bg-light-surface', 'text-light-on-surface');
+        el.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.remove('bg-light-surface', 'text-light-on-surface');
+      btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+      btn.setAttribute('aria-selected', 'true');
+
+      ['work', 'interior', 'hobby'].forEach(p => {
+        const panel = document.getElementById('life-panel-' + p);
+        if (p === tab) panel.classList.remove('hidden');
+        else panel.classList.add('hidden');
+      });
+    }
+
+    function doWork(delta) {
+      coins = Math.max(0, coins + delta);
+      document.getElementById('sim-coins').textContent = coins.toLocaleString() + ' C';
+      document.getElementById('sim-status-msg').textContent = delta > 0
+        ? '"업무를 완료해 ' + delta + ' 코인을 벌었어요!"'
+        : '"멋진 새 가구를 방에 배치했어요!"';
+    }
+
+    function doHobby(msg) {
+      document.getElementById('mood-creativity').textContent = '80%';
+      document.getElementById('mood-creativity-bar').className = 'h-full w-4/5 bg-light-tertiary-container';
+      document.getElementById('sim-status-msg').textContent = '"' + msg + '"';
+    }
+
+    function unlockDemoAchievement() {
+      if (achCount >= 5) return;
+      achCount = 5;
+      document.getElementById('sim-ach-count').textContent = '업적 5 / 12';
+      document.getElementById('sim-status-msg').textContent = '"축하합니다! [퀴즈 3연승] 업적을 달성해 새 직업과 취미가 해금됐어요!"';
+
+      // Unlock Hobby Pin on map
+      document.getElementById('hobby-pin-icon').textContent = 'music_note';
+      document.getElementById('hobby-pin-icon').classList.remove('text-light-error');
+      document.getElementById('hobby-pin-icon').classList.add('text-light-primary');
+      document.getElementById('hobby-pin-text').textContent = '취미 코너 (해금됨!)';
+
+      // Unlock Job Card
+      const jBadge = document.getElementById('locked-job-badge');
+      jBadge.textContent = '방금 해금됨!';
+      jBadge.className = 'px-gutter-xs py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm';
+      const jBtn = document.getElementById('locked-job-btn');
+      jBtn.disabled = false;
+      jBtn.className = 'voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg shrink-0';
+      jBtn.textContent = '일하기';
+      jBtn.onclick = () => doWork(600);
+
+      // Unlock Hobby Card
+      const hBadge = document.getElementById('locked-hobby-badge');
+      hBadge.textContent = '방금 해금됨!';
+      hBadge.className = 'px-gutter-xs py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-label-sm';
+      const hBtn = document.getElementById('locked-hobby-btn');
+      hBtn.disabled = false;
+      hBtn.className = 'voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-sm shrink-0';
+      hBtn.textContent = '실행';
+      hBtn.onclick = () => doHobby('신디사이저로 멋진 멜로디를 연주했어요!');
+    }
+  </script>
+
+
+</body></html>

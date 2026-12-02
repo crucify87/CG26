@@ -1,0 +1,529 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>복셀 몬스터 사냥 미니게임 — 모던 라이프</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1e8ef53fa8ce6122===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#F7BE1D',
+        'accent-grass': '#1CA64D',
+        'accent-sky': '#1D4ED8',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#002109',
+        'light-tertiary': '#584100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F7BE1D',
+        'light-on-tertiary-container': '#251A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#1A1B23',
+        'light-outline-variant': '#C4C5D7',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#F7BE1D',
+        'dark-on-tertiary': '#3F2E00',
+        'dark-tertiary-container': '#755800',
+        'dark-on-tertiary-container': '#FFCF5C',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#1A1B23',
+        'dark-surface-container-low': '#1E1F27',
+        'dark-surface-container': '#282932',
+        'dark-surface-container-high': '#33343D',
+        'dark-surface-container-highest': '#434655',
+        'dark-on-surface': '#E2E1ED',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .voxel-shadow { box-shadow: 3px 3px 0 0 #1A1B23; }
+    .voxel-shadow-sm { box-shadow: 2px 2px 0 0 #1A1B23; }
+    .voxel-shadow-sm:active { transform: translate(2px, 2px); box-shadow: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-light-surface border-b-2 border-light-outline px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-30">
+    <div class="flex items-center gap-gutter-md">
+      <a href="../sims-modern-detailed/SimsModernDetailed.html" class="voxel-shadow-sm inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-lg hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">워크 &amp; 복지몰로</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">복셀 몬스터 헌터</h1>
+          <span class="px-gutter-sm py-gutter-xs bg-light-error-container text-light-on-error-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">BATTLE ARENA</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">몬스터를 사냥해 사내 복지 포인트와 희귀 장비를 획득하세요</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <span id="h-kills" class="px-gutter-md py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-label-sm tabular-nums" data-design-text-token="label-sm">처치 0마리</span>
+      <span id="h-coins" class="px-gutter-md py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-lg tabular-nums" data-design-text-token="label-lg">3,200 P</span>
+      <a href="../welfare-wallet/WelfareWallet.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm hover:bg-light-surface-container-low">복지 지갑</a>
+      <a href="../achievements-trophy/AchievementsTrophy.html" class="voxel-shadow-sm px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm hover:bg-light-surface-container-low">업적</a>
+    </div>
+  </header>
+
+  <main class="flex-1 p-page-margin max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left (7 cols): Voxel Monster Battle Stage -->
+    <section class="lg:col-span-7 voxel-shadow bg-light-surface border-2 border-light-outline rounded-md overflow-hidden flex flex-col">
+      <!-- Monster HP Header -->
+      <div class="p-gutter-lg bg-light-surface-container-low border-b-2 border-light-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="m-tier" class="px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded-sm font-label text-label-sm" data-design-text-token="label-sm">STAGE 1</span>
+            <h2 id="m-name" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">코발트 킹 슬라임</h2>
+          </div>
+          <span id="m-hp-text" class="font-label text-label-lg text-light-error tabular-nums" data-design-text-token="label-lg">HP 100 / 100</span>
+        </div>
+        <div class="h-4 bg-light-surface border-2 border-light-outline rounded-sm overflow-hidden">
+          <div id="m-hp-bar" class="h-full w-full bg-light-error transition-all duration-state-change"></div>
+        </div>
+      </div>
+
+      <!-- Arena Image -->
+      <div class="relative">
+        <img id="arena-img" src="https://lh3.googleusercontent.com/aida/ALJJyrAnVzhwWRjhESY3qStDEHSQkXHiiV8h9MhKYZj-BdrFZwMSwyIf8d5lj6NqgVVXpdrjOIu20wEPicqPE7-HHEKAYTiLNiNtgnOJCcNW0-HrmeKMZUNYMcTzO4EktytLqwV6xKQpapFmN7-PeW9GolM86X9C3mTcGjsvqdBa63ObkvlictuU2pqLG_Lp35pjU3xA3hnjDGK6XqzPiZjNx5-MOT7Ta2i_XgSg4cMbZ16AIoZbZvqDmk_CmyA_" alt="복셀 몬스터 사냥터" class="w-full h-80 object-cover border-b-2 border-light-outline" data-stitch-original-src="93104adf6a6510ba===../../images/voxel_hunt_forest.jpg">
+        <span id="zone-badge" class="voxel-shadow-sm absolute top-gutter-md left-gutter-md px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-sm" data-design-text-token="label-sm">에메랄드 고대 숲 · 초급</span>
+        <div class="voxel-shadow-sm absolute bottom-gutter-md left-gutter-md right-gutter-md bg-light-surface border-2 border-light-outline rounded p-gutter-md flex items-center justify-between gap-gutter-md">
+          <p id="battle-log" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+            코발트 킹 슬라임이 나타났습니다! 공격 버튼을 눌러 사냥을 시작하세요.
+          </p>
+          <span id="loot-badge" class="px-gutter-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-label-sm shrink-0 tabular-nums" data-design-text-token="label-sm">보상 +300 C</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="p-gutter-lg grid grid-cols-3 gap-gutter-md bg-light-surface">
+        <button type="button" onclick="attackMonster(25, &#39;기본 검격으로 25 피해를 입혔습니다!&#39;)" class="voxel-shadow-sm py-gutter-md bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">swords</span>
+          <span data-design-text-token="label-lg">기본 공격 (-25)</span>
+        </button>
+
+        <button type="button" onclick="attackMonster(50, &#39;스킬 [복셀 버스트]로 50 치명타 피해를 입혔습니다!&#39;)" class="voxel-shadow-sm py-gutter-md bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-lg">필살기 (-50)</span>
+        </button>
+
+        <button type="button" onclick="nextMonster()" class="voxel-shadow-sm py-gutter-md bg-light-surface text-light-on-surface border-2 border-light-outline rounded font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span>
+          <span data-design-text-token="label-lg">다음 몬스터</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right (5 cols): Equipped Gear, Loot Inventory & Monster List -->
+    <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+      <!-- Hero & Equipped Slots Card -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDth-6mjg5as2-zqwCBtsX4zEvVmwSmcyhnPrzLjB0yHfKhIfO2qwfLrpEx0UHITj0eCSCQwWSGhZmxgZTPzXSaM-YCHVMjgPXaNXIgSAi56UTAe8pZteB8mOhze47be3oXOlPQLCzm1XklLM49EFWiawsuTz_xvp6qPx3J0nkeoulLwxC-Uni0UyXa_Bbu9G34CK_H-PYXlDKknNFAwaOvgvPh1UvASlBB51QCoYJPEKQGJc958ivw6J95G7iz1w" alt="헌터 캐릭터" class="w-16 h-16 rounded border-2 border-light-outline object-cover shrink-0 voxel-shadow-sm" data-stitch-original-src="8b89fc27bb575f96===../../images/voxel_quest_character.jpg">
+          <div class="flex-1">
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">헌터 프로필 &amp; 장착</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">지우 · 복셀 나이트</h2>
+            <p id="hero-stats" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">공격력 25 · 방어력 5 · 치명타 20%</p>
+          </div>
+        </div>
+
+        <!-- 3 Equipped Slots -->
+        <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-sm border-t-2 border-light-outline-variant">
+          <div class="p-gutter-xs bg-light-surface-container-low border-2 border-light-outline rounded">
+            <span class="font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">무기</span>
+            <span id="eq-weapon" class="font-body text-body-sm text-light-on-surface block truncate" data-design-text-token="body-sm">훈련용 목검</span>
+          </div>
+          <div class="p-gutter-xs bg-light-surface-container-low border-2 border-light-outline rounded">
+            <span class="font-label text-label-sm text-light-secondary block" data-design-text-token="label-sm">방어구</span>
+            <span id="eq-armor" class="font-body text-body-sm text-light-on-surface block truncate" data-design-text-token="body-sm">천 재킷</span>
+          </div>
+          <div class="p-gutter-xs bg-light-surface-container-low border-2 border-light-outline rounded">
+            <span class="font-label text-label-sm text-light-tertiary block" data-design-text-token="label-sm">악세서리</span>
+            <span id="eq-acc" class="font-body text-body-sm text-light-on-surface block truncate" data-design-text-token="body-sm">없음</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gear Inventory (Weapons: Sword/Dagger/Bow/Gun/Axe, Armor, Accessories) -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b-2 border-light-outline-variant pb-gutter-xs">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">획득 장비 가방</h3>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="filterGear(&#39;all&#39;, this)" class="g-tab px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container border border-light-outline rounded-sm font-label text-label-sm">전체</button>
+            <button type="button" onclick="filterGear(&#39;weapon&#39;, this)" class="g-tab px-gutter-sm py-gutter-xs bg-light-surface text-light-on-surface border border-light-outline rounded-sm font-label text-label-sm">무기</button>
+            <button type="button" onclick="filterGear(&#39;armor&#39;, this)" class="g-tab px-gutter-sm py-gutter-xs bg-light-surface text-light-on-surface border border-light-outline rounded-sm font-label text-label-sm">방어구</button>
+            <button type="button" onclick="filterGear(&#39;acc&#39;, this)" class="g-tab px-gutter-sm py-gutter-xs bg-light-surface text-light-on-surface border border-light-outline rounded-sm font-label text-label-sm">악세</button>
+          </div>
+        </div>
+
+        <div id="gear-list" class="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto pr-gutter-xs"></div>
+      </div>
+
+      <!-- Hunting Grounds List -->
+      <div class="voxel-shadow bg-light-surface border-2 border-light-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between border-b-2 border-light-outline-variant pb-gutter-xs">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">사냥터 선택</h3>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">4개 지역 · 특산 드롭</span>
+        </div>
+        <div id="zone-grid" class="grid grid-cols-2 gap-gutter-xs">
+          <div tabindex="0" onclick="selectZone(0)" class="z-btn cursor-pointer voxel-shadow-sm p-gutter-sm bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded text-left flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnVzhwWRjhESY3qStDEHSQkXHiiV8h9MhKYZj-BdrFZwMSwyIf8d5lj6NqgVVXpdrjOIu20wEPicqPE7-HHEKAYTiLNiNtgnOJCcNW0-HrmeKMZUNYMcTzO4EktytLqwV6xKQpapFmN7-PeW9GolM86X9C3mTcGjsvqdBa63ObkvlictuU2pqLG_Lp35pjU3xA3hnjDGK6XqzPiZjNx5-MOT7Ta2i_XgSg4cMbZ16AIoZbZvqDmk_CmyA_" alt="에메랄드 고대 숲" class="w-12 h-12 rounded border border-light-outline object-cover shrink-0" data-stitch-original-src="93104adf6a6510ba===../../images/voxel_hunt_forest.jpg">
+            <div class="min-w-0">
+              <span class="z-sub font-label text-label-sm block" data-design-text-token="label-sm">초급 · Lv.1</span>
+              <span class="font-title text-body-md block truncate" data-design-text-token="body-md">에메랄드 고대 숲</span>
+              <span class="z-drop font-body text-body-sm block truncate" data-design-text-token="body-sm">검 · 단검 드롭</span>
+            </div>
+          </div>
+
+          <div tabindex="0" onclick="selectZone(1)" class="z-btn cursor-pointer voxel-shadow-sm p-gutter-sm bg-light-surface-container-low text-light-on-surface border-2 border-light-outline rounded text-left flex items-center gap-gutter-sm hover:bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAPbhqTFpvf6F4FLEIEEvpXbGBYNu7WrmqiAzDq7rFVer5OxdpQCXgbcm2Gs7WzzCpDEbRon5nqqCYXAHTokVoh2F3VdYTzGl7G9wbgYaJODeiMPSrb36YiEL8mRf6PSh9BPYyGKHhwt7OXcJ-KfefJy_kFYe23MD0xmdOX5sYJA2npv5Sknsu1gZ4WaKwkX4saCjytWohMA-mDn9e5gABA1Rqxg-brAsghgleiieYn2KFJEYOn5YyW" alt="프로스트 설산" class="w-12 h-12 rounded border border-light-outline object-cover shrink-0" data-stitch-original-src="c660b0c6c3f5351e===../../images/voxel_hunt_ice.jpg">
+            <div class="min-w-0">
+              <span class="z-sub font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">중급 · Lv.10</span>
+              <span class="font-title text-body-md block truncate" data-design-text-token="body-md">프로스트 설산</span>
+              <span class="z-drop font-body text-body-sm text-light-on-surface-variant block truncate" data-design-text-token="body-sm">활 · 갑옷 드롭</span>
+            </div>
+          </div>
+
+          <div tabindex="0" onclick="selectZone(2)" class="z-btn cursor-pointer voxel-shadow-sm p-gutter-sm bg-light-surface-container-low text-light-on-surface border-2 border-light-outline rounded text-left flex items-center gap-gutter-sm hover:bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpRJV7RZBy-qaiXAnwPDVIfW5uWjzCB4hUrLeawBiMNszdZaR98mHTzLWp0vyiLfT9xBrGhZYHITQab1Dw8j3jhiLILZ66bm7kpQI4xfD_hKm3ew3mj_EAlsqgPDqKhDgX1zCU57PTdQhlF9vY2Ysl2lQSZvrfpAE-Lvxi8NcUL6eP8SR3dQG8t-7BWT25GYkq8yoV8y9xFKuajLH_Mp5zp-1O1rM0BEjNNcKzASnIRMrAca6KnjP7P1k9E7A" alt="사이버 네온 유적" class="w-12 h-12 rounded border border-light-outline object-cover shrink-0" data-stitch-original-src="c14b19b23e2257b8===../../images/voxel_monster_arena.jpg">
+            <div class="min-w-0">
+              <span class="z-sub font-label text-label-sm text-light-primary block" data-design-text-token="label-sm">상급 · Lv.20</span>
+              <span class="font-title text-body-md block truncate" data-design-text-token="body-md">사이버 네온 유적</span>
+              <span class="z-drop font-body text-body-sm text-light-on-surface-variant block truncate" data-design-text-token="body-sm">총 · 슈트 드롭</span>
+            </div>
+          </div>
+
+          <div tabindex="0" onclick="selectZone(3)" class="z-btn cursor-pointer voxel-shadow-sm p-gutter-sm bg-light-surface-container-low text-light-on-surface border-2 border-light-outline rounded text-left flex items-center gap-gutter-sm hover:bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAgyVc1QqXsqi1-EzGcoN5aTgPKzzkOF9OXi5QcsWqJVfdq8t6b0pdG6tDcLajh0XdXIHgTn1zlI73Y6S0J5XlW2YFk-4v0ZDhvoA4NUBcCRp-G1Y1G3Zr_8oJjuKW8xL2WobT5m0iCfUrk1JdqJR8h2uYqXp_NLRELEnh-6VGfzEH36yv2JhX9RWNqhGm_PyxH5hAoLmULEoZdLjQGazmJeyqmlgX_CcVNzGL-TTwjGYsdmowCX078zHG2" alt="엠버 화산 심연" class="w-12 h-12 rounded border border-light-outline object-cover shrink-0" data-stitch-original-src="c7541f9daef8c136===../../images/voxel_hunt_volcano.jpg">
+            <div class="min-w-0">
+              <span class="z-sub font-label text-label-sm text-light-error block" data-design-text-token="label-sm">보스 · Lv.30</span>
+              <span class="font-title text-body-md block truncate" data-design-text-token="body-md">엠버 화산 심연</span>
+              <span class="z-drop font-body text-body-sm text-light-on-surface-variant block truncate" data-design-text-token="body-sm">도끼 · 목걸이 드롭</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <script data-stitch-original-script="93104adf6a6510ba===../../images/voxel_hunt_forest.jpg|||c660b0c6c3f5351e===../../images/voxel_hunt_ice.jpg|||c14b19b23e2257b8===../../images/voxel_monster_arena.jpg|||c7541f9daef8c136===../../images/voxel_hunt_volcano.jpg">
+    const zones = [
+      {
+        name: '에메랄드 고대 숲',
+        diff: '초급',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAnVzhwWRjhESY3qStDEHSQkXHiiV8h9MhKYZj-BdrFZwMSwyIf8d5lj6NqgVVXpdrjOIu20wEPicqPE7-HHEKAYTiLNiNtgnOJCcNW0-HrmeKMZUNYMcTzO4EktytLqwV6xKQpapFmN7-PeW9GolM86X9C3mTcGjsvqdBa63ObkvlictuU2pqLG_Lp35pjU3xA3hnjDGK6XqzPiZjNx5-MOT7Ta2i_XgSg4cMbZ16AIoZbZvqDmk_CmyA_',
+        monsters: [
+          { tier: 'STAGE 1-1', name: '코발트 킹 슬라임', maxHp: 100, reward: 300 },
+          { tier: 'STAGE 1-2', name: '에메랄드 숲 늑대', maxHp: 130, reward: 380 }
+        ],
+        drops: ['sword1', 'dagger1', 'acc1']
+      },
+      {
+        name: '프로스트 설산',
+        diff: '중급',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAPbhqTFpvf6F4FLEIEEvpXbGBYNu7WrmqiAzDq7rFVer5OxdpQCXgbcm2Gs7WzzCpDEbRon5nqqCYXAHTokVoh2F3VdYTzGl7G9wbgYaJODeiMPSrb36YiEL8mRf6PSh9BPYyGKHhwt7OXcJ-KfefJy_kFYe23MD0xmdOX5sYJA2npv5Sknsu1gZ4WaKwkX4saCjytWohMA-mDn9e5gABA1Rqxg-brAsghgleiieYn2KFJEYOn5YyW',
+        monsters: [
+          { tier: 'STAGE 2-1', name: '글리치 스톤 골렘', maxHp: 180, reward: 550 },
+          { tier: 'STAGE 2-2', name: '프로스트 설산 예티', maxHp: 220, reward: 680 }
+        ],
+        drops: ['bow1', 'armor1', 'acc1']
+      },
+      {
+        name: '사이버 네온 유적',
+        diff: '상급',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCpRJV7RZBy-qaiXAnwPDVIfW5uWjzCB4hUrLeawBiMNszdZaR98mHTzLWp0vyiLfT9xBrGhZYHITQab1Dw8j3jhiLILZ66bm7kpQI4xfD_hKm3ew3mj_EAlsqgPDqKhDgX1zCU57PTdQhlF9vY2Ysl2lQSZvrfpAE-Lvxi8NcUL6eP8SR3dQG8t-7BWT25GYkq8yoV8y9xFKuajLH_Mp5zp-1O1rM0BEjNNcKzASnIRMrAca6KnjP7P1k9E7A',
+        monsters: [
+          { tier: 'STAGE 3-1', name: '사이버 아머 나이트', maxHp: 260, reward: 820 },
+          { tier: 'STAGE 3-2', name: '메카 센티넬', maxHp: 310, reward: 980 }
+        ],
+        drops: ['gun1', 'armor2', 'acc2']
+      },
+      {
+        name: '엠버 화산 심연',
+        diff: '보스',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAgyVc1QqXsqi1-EzGcoN5aTgPKzzkOF9OXi5QcsWqJVfdq8t6b0pdG6tDcLajh0XdXIHgTn1zlI73Y6S0J5XlW2YFk-4v0ZDhvoA4NUBcCRp-G1Y1G3Zr_8oJjuKW8xL2WobT5m0iCfUrk1JdqJR8h2uYqXp_NLRELEnh-6VGfzEH36yv2JhX9RWNqhGm_PyxH5hAoLmULEoZdLjQGazmJeyqmlgX_CcVNzGL-TTwjGYsdmowCX078zHG2',
+        monsters: [
+          { tier: 'STAGE 4-1', name: '용암 옵시디언 기사', maxHp: 350, reward: 1200 },
+          { tier: 'BOSS', name: '골든 엠버 드래곤', maxHp: 450, reward: 1800 }
+        ],
+        drops: ['axe1', 'armor2', 'acc2']
+      }
+    ];
+
+    const lootPool = [
+      { id: 'sword1', slot: 'weapon', kind: '검', name: '강철 장검', atk: 22, def: 0, crit: 5, stat: '공격력 +22' },
+      { id: 'dagger1', slot: 'weapon', kind: '단검', name: '그림자 단검', atk: 18, def: 0, crit: 20, stat: '공격 +18 · 치명 +20%' },
+      { id: 'bow1', slot: 'weapon', kind: '활', name: '컴포지트 활', atk: 26, def: 0, crit: 12, stat: '공격 +26 · 치명 +12%' },
+      { id: 'gun1', slot: 'weapon', kind: '총', name: '플라즈마 라이플', atk: 34, def: 0, crit: 10, stat: '공격력 +34' },
+      { id: 'axe1', slot: 'weapon', kind: '도끼', name: '버서커 배틀 액스', atk: 40, def: 0, crit: 8, stat: '공격력 +40' },
+      { id: 'armor1', slot: 'armor', kind: '방어구', name: '코발트 플레이트 갑옷', atk: 0, def: 24, crit: 0, stat: '방어력 +24' },
+      { id: 'armor2', slot: 'armor', kind: '방어구', name: '카본 택티컬 슈트', atk: 5, def: 30, crit: 5, stat: '방어 +30 · 공격 +5' },
+      { id: 'acc1', slot: 'acc', kind: '악세서리', name: '루비 치명타 반지', atk: 4, def: 0, crit: 25, stat: '치명타 +25%' },
+      { id: 'acc2', slot: 'acc', kind: '악세서리', name: '골든 헌터 목걸이', atk: 10, def: 10, crit: 10, stat: '올스탯 +10' }
+    ];
+
+    let inventory = [
+      { id: 'starter_sword', slot: 'weapon', kind: '검', name: '훈련용 목검', atk: 10, def: 0, crit: 0, stat: '공격력 +10' },
+      { id: 'starter_dagger', slot: 'weapon', kind: '단검', name: '철제 단검', atk: 14, def: 0, crit: 10, stat: '공격 +14 · 치명 +10%' },
+      { id: 'starter_armor', slot: 'armor', kind: '방어구', name: '천 재킷', atk: 0, def: 5, crit: 0, stat: '방어력 +5' }
+    ];
+
+    let equipped = {
+      weapon: inventory[0],
+      armor: inventory[2],
+      acc: null
+    };
+
+    const STORE_KEY = 'voxera_work_life_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { points: 3200, deco: 780, kills: 0, weaponName: '훈련용 목검', perks: [] };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(sharedState)); } catch (e) {}
+    }
+
+    let sharedState = loadState();
+    let gearFilter = 'all';
+    let curZone = 0;
+    let curIdx = 0;
+    let curHp = 100;
+    let coins = sharedState.points || 3200;
+    let kills = sharedState.kills || 0;
+
+    function syncHeaderStats() {
+      document.getElementById('h-coins').textContent = coins.toLocaleString() + ' P';
+      document.getElementById('h-kills').textContent = '처치 ' + kills + '마리';
+    }
+
+    function getTotalStats() {
+      const w = equipped.weapon || { atk: 0, def: 0, crit: 0 };
+      const a = equipped.armor || { atk: 0, def: 0, crit: 0 };
+      const c = equipped.acc || { atk: 0, def: 0, crit: 0 };
+      return {
+        atk: 15 + w.atk + a.atk + c.atk,
+        def: w.def + a.def + c.def,
+        crit: 10 + w.crit + a.crit + c.crit
+      };
+    }
+
+    function renderGear() {
+      const s = getTotalStats();
+      document.getElementById('hero-stats').textContent = '공격력 ' + s.atk + ' · 방어력 ' + s.def + ' · 치명타 ' + s.crit + '%';
+      document.getElementById('eq-weapon').textContent = equipped.weapon ? equipped.weapon.name : '없음';
+      document.getElementById('eq-armor').textContent = equipped.armor ? equipped.armor.name : '없음';
+      document.getElementById('eq-acc').textContent = equipped.acc ? equipped.acc.name : '없음';
+
+      const list = document.getElementById('gear-list');
+      list.innerHTML = '';
+      inventory.filter(item => gearFilter === 'all' || item.slot === gearFilter).forEach(item => {
+        const isEq = (equipped[item.slot] && equipped[item.slot].id === item.id);
+        const row = document.createElement('div');
+        row.className = 'p-gutter-sm bg-light-surface-container-low border-2 border-light-outline rounded flex items-center justify-between gap-gutter-sm';
+        row.innerHTML = '<div><span class="px-gutter-xs py-gutter-xs bg-light-surface border border-light-outline rounded-sm font-label text-label-sm mr-gutter-xs">' + item.kind + '</span><span class="font-title text-body-md text-light-on-surface">' + item.name + '</span><span class="font-body text-body-sm text-light-on-surface-variant block">' + item.stat + '</span></div>' +
+          '<button type="button" onclick="equipItem(\'' + item.id + '\')" class="voxel-shadow-sm px-gutter-sm py-gutter-xs ' + (isEq ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-primary-container text-light-on-primary-container') + ' border-2 border-light-outline rounded font-label text-label-sm shrink-0">' + (isEq ? '착용 중' : '착용하기') + '</button>';
+        list.appendChild(row);
+      });
+    }
+
+    function equipItem(id) {
+      const item = inventory.find(i => i.id === id);
+      if (!item) return;
+      equipped[item.slot] = item;
+      if (item.slot === 'weapon') {
+        sharedState.weaponName = item.name;
+        saveState();
+      }
+      document.getElementById('battle-log').textContent = '[' + item.name + '] 장비를 착용했습니다!';
+      renderGear();
+    }
+
+    function filterGear(type, btn) {
+      gearFilter = type;
+      document.querySelectorAll('.g-tab').forEach(el => {
+        el.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        el.classList.add('bg-light-surface', 'text-light-on-surface');
+      });
+      btn.classList.remove('bg-light-surface', 'text-light-on-surface');
+      btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+      renderGear();
+    }
+
+    function selectZone(zIdx) {
+      curZone = zIdx;
+      const z = zones[curZone];
+      document.getElementById('arena-img').src = z.img;
+      document.getElementById('arena-img').alt = z.name;
+      document.getElementById('zone-badge').textContent = z.name + ' · ' + z.diff;
+      document.querySelectorAll('.z-btn').forEach((btn, idx) => {
+        const sub = btn.querySelector('.z-sub');
+        const drop = btn.querySelector('.z-drop');
+        if (idx === zIdx) {
+          btn.classList.remove('bg-light-surface-container-low', 'text-light-on-surface', 'hover:bg-light-surface-container');
+          btn.classList.add('bg-light-tertiary-container', 'text-light-on-tertiary-container');
+          if (sub) sub.classList.remove('text-light-primary', 'text-light-error');
+          if (drop) drop.classList.remove('text-light-on-surface-variant');
+        } else {
+          btn.classList.remove('bg-light-tertiary-container', 'text-light-on-tertiary-container');
+          btn.classList.add('bg-light-surface-container-low', 'text-light-on-surface', 'hover:bg-light-surface-container');
+          if (sub) sub.classList.add(idx === 3 ? 'text-light-error' : 'text-light-primary');
+          if (drop) drop.classList.add('text-light-on-surface-variant');
+        }
+      });
+      spawnMonster(0);
+      document.getElementById('battle-log').textContent = '[' + z.name + '] 사냥터에 입장했습니다! ' + z.monsters[0].name + '이(가) 나타났습니다.';
+    }
+
+    function updateHpUI() {
+      const m = zones[curZone].monsters[curIdx];
+      document.getElementById('m-tier').textContent = m.tier;
+      document.getElementById('m-name').textContent = m.name;
+      document.getElementById('m-hp-text').textContent = 'HP ' + curHp + ' / ' + m.maxHp;
+      document.getElementById('m-hp-bar').style.width = Math.max(0, (curHp / m.maxHp) * 100) + '%';
+      document.getElementById('loot-badge').textContent = '보상 +' + m.reward + ' P';
+    }
+
+    function attackMonster(baseDmg, msg) {
+      if (curHp <= 0) {
+        document.getElementById('battle-log').textContent = '이미 처치했습니다! [다음 몬스터]를 눌러 새로운 적을 만나세요.';
+        return;
+      }
+      const stats = getTotalStats();
+      const dmg = baseDmg + Math.floor(stats.atk * 0.5);
+      curHp = Math.max(0, curHp - dmg);
+      if (curHp === 0) {
+        const z = zones[curZone];
+        const m = z.monsters[curIdx];
+        coins += m.reward;
+        kills += 1;
+        sharedState.points = coins;
+        sharedState.kills = kills;
+        saveState();
+        const dropId = z.drops[Math.floor(Math.random() * z.drops.length)];
+        const drop = lootPool.find(i => i.id === dropId) || lootPool[0];
+        if (!inventory.some(i => i.id === drop.id)) inventory.unshift(drop);
+        syncHeaderStats();
+        document.getElementById('battle-log').textContent = m.name + ' 처치! 복지 포인트 +' + m.reward + ' P 및 [' + drop.kind + ': ' + drop.name + '] 획득!';
+        renderGear();
+      } else {
+        document.getElementById('battle-log').textContent = msg + ' (장비 보너스 포함 ' + dmg + ' 피해)';
+      }
+      updateHpUI();
+    }
+
+    function spawnMonster(idx) {
+      curIdx = idx;
+      curHp = zones[curZone].monsters[curIdx].maxHp;
+      document.getElementById('battle-log').textContent = zones[curZone].monsters[curIdx].name + '이(가) 등장했습니다!';
+      updateHpUI();
+    }
+
+    function nextMonster() {
+      const len = zones[curZone].monsters.length;
+      spawnMonster((curIdx + 1) % len);
+    }
+
+    syncHeaderStats();
+    renderGear();
+    updateHpUI();
+  </script>
+
+
+</body></html>
