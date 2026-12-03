@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 interface VoxelImageProps {
   src: string;
@@ -6,18 +6,20 @@ interface VoxelImageProps {
   className?: string;
   fallbackIcon?: string;
   fallbackLabel?: string;
+  priority?: boolean;
 }
 
-export function VoxelImage({
+export const VoxelImage = memo(function VoxelImage({
   src,
   alt,
   className = '',
   fallbackIcon = 'deployed_code',
   fallbackLabel,
+  priority = false,
 }: VoxelImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (failed) {
+  if (failedSrc === src) {
     return (
       <div
         role="img"
@@ -39,8 +41,11 @@ export function VoxelImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      decoding="async"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      onError={() => setFailedSrc(src)}
       className={className}
     />
   );
-}
+});

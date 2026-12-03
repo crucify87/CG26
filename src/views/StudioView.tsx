@@ -63,6 +63,7 @@ export function StudioView() {
           <div className="relative">
             <VoxelImage
               src={IMAGES.apartment}
+              priority
               alt="현대판 복셀 스튜디오 원룸"
               fallbackIcon="apartment"
               className="w-full h-56 sm:h-64 object-cover border-b-2 border-light-outline dark:border-dark-outline"

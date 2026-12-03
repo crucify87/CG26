@@ -148,12 +148,34 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   const [activeView, setActiveView] = useState<AppView>('studio');
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors
-    }
+    // Coalesce rapid actions and serialize only after the interaction has painted.
+    let idle: number | undefined;
+    const timer = window.setTimeout(() => {
+      const persist = () => {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(currentState.current)); } catch { /* Storage may be unavailable. */ }
+      };
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(persist, { timeout: 1000 });
+      else persist();
+    }, 150);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
   }, [state]);
+
+  useEffect(() => {
+    const flush = () => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(currentState.current)); } catch { /* Keep the app usable without storage. */ }
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      flush();
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.darkMode);

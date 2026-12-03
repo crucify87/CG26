@@ -81,6 +81,7 @@ export function MyHouseView() {
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden relative flex-1 min-h-[420px]">
           <VoxelImage
             src={IMAGES.apartment}
+            priority
             alt="현대판 심즈 복셀 아파트 인테리어"
             fallbackIcon="cottage"
             className="w-full h-full object-cover min-h-[420px]"

@@ -1,4 +1,5 @@
 let audioCtx: AudioContext | null = null;
+let activeVoices = 0;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -19,7 +20,7 @@ function getAudioContext(): AudioContext | null {
 export type SoundKind = 'coin' | 'hit' | 'crit' | 'victory' | 'redeem' | 'click';
 
 export function playVoxelSound(kind: SoundKind, muted: boolean): void {
-  if (muted) return;
+  if (muted || activeVoices >= 8) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -29,6 +30,12 @@ export function playVoxelSound(kind: SoundKind, muted: boolean): void {
     const gain = ctx.createGain();
     osc.connect(gain);
     gain.connect(ctx.destination);
+    activeVoices += 1;
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+      activeVoices = Math.max(0, activeVoices - 1);
+    };
 
     if (kind === 'coin' || kind === 'redeem') {
       osc.type = 'triangle';

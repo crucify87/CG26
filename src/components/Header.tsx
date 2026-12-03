@@ -85,10 +85,10 @@ export function Header() {
   };
 
   return (
-    <header className="bg-light-surface dark:bg-dark-surface border-b-2 border-light-outline dark:border-dark-outline px-4 lg:px-5 py-3 sticky top-0 z-30">
+    <header className="app-header bg-light-surface dark:bg-dark-surface border-b-2 border-light-outline dark:border-dark-outline px-4 lg:px-5 py-3 sticky top-0 z-30">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         {/* Left: Back button (on subviews) + Brand/Page Title */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="header-brand flex items-center gap-3 min-w-0">
           {activeView !== 'studio' ? (
             <button
               type="button"
@@ -128,7 +128,7 @@ export function Header() {
         </div>
 
         {/* Right: Controls, Live Balance & Cross-Screen Navigation */}
-        <nav aria-label="주요 화면 이동" className="flex flex-wrap items-center gap-2">
+        <nav aria-label="주요 화면 이동" className="app-navigation flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={toggleDarkMode}

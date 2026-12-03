@@ -87,6 +87,15 @@
 }
 
 @layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  #root { min-height: 100svh; }
+  button, [role="tab"] { touch-action: manipulation; }
+  button, select, input { min-height: 44px; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-accent-sky); outline-offset: 3px; }
+  main, main section, main aside, main article, main .grid > * { min-width: 0; }
+  main { overflow-wrap: anywhere; }
+  img { max-width: 100%; }
   body {
     font-family: var(--font-body);
     background-color: var(--color-light-background);
@@ -97,6 +106,48 @@
     background-color: var(--color-dark-background);
     color: var(--color-dark-on-background);
   }
+}
+
+.app-header {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+main { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.header-brand { max-width: 100%; }
+.app-navigation { max-width: 100%; }
+
+@media (max-width: 1279px) {
+  /* Keep all navigation reachable without making a tall sticky header. */
+  .app-navigation {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0.25rem 0.25rem 0.5rem;
+    scrollbar-width: thin;
+  }
+  .app-navigation > button { min-height: 44px; }
+}
+
+@media (max-width: 639px) {
+  .app-header { padding-top: max(0.5rem, env(safe-area-inset-top)); padding-bottom: 0.25rem; }
+  .header-brand { width: 100%; gap: 0.5rem; }
+  .header-brand > button { padding-inline: 0.5rem; font-size: 0.75rem; }
+  .header-brand h1 { font-size: 1rem; white-space: normal; }
+  main.p-5, main > section.p-5, main > aside.p-5 { padding: 0.75rem; }
+  main [role="tablist"] { display: flex; overflow-x: auto; overscroll-behavior-x: contain; }
+  main [role="tab"] { flex: 1 0 auto; padding-inline: 0.75rem; }
+  main input, main select { font-size: 16px; }
+  .battle-arena > img, .battle-arena > [role="img"] { height: clamp(12rem, 55vw, 18rem); }
+}
+
+@media (max-width: 359px) {
+  .header-brand > button span:first-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
 }
 
 .material-symbols-outlined {

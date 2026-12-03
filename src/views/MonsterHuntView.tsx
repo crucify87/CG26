@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
 import { HUNTING_ZONES, IMAGES } from '../data/voxeraData';
@@ -17,7 +17,8 @@ export function MonsterHuntView() {
   const [battleLog, setBattleLog] = useState(
     '코발트 킹 슬라임이 나타났습니다! 공격 버튼을 눌러 사냥을 시작하세요.'
   );
-  const [shakeTick, setShakeTick] = useState(0);
+  const arenaRef = useRef<HTMLDivElement>(null);
+  const hitAnimation = useRef<Animation | null>(null);
 
   const zone = HUNTING_ZONES[zoneIdx];
   const monster = zone.monsters[monsterIdx];
@@ -45,7 +46,14 @@ export function MonsterHuntView() {
     const dmg = isCrit ? Math.round(rawDmg * 1.4) : rawDmg;
     const nextHp = Math.max(0, curHp - dmg);
 
-    setShakeTick((n) => n + 1);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hitAnimation.current?.cancel();
+      hitAnimation.current = arenaRef.current?.animate(
+        [ { transform: 'translateX(0)' }, { transform: 'translateX(-5px)' },
+          { transform: 'translateX(5px)' }, { transform: 'translateX(0)' } ],
+        { duration: 180, easing: 'ease-out' }
+      ) || null;
+    }
     setCurHp(nextHp);
 
     if (nextHp === 0) {
@@ -115,9 +123,10 @@ export function MonsterHuntView() {
         </div>
 
         {/* Arena Image */}
-        <div key={shakeTick} className={`relative ${shakeTick > 0 ? 'animate-hit-shake' : ''}`}>
+        <div ref={arenaRef} className="relative battle-arena">
           <VoxelImage
             src={zone.img}
+            priority
             alt={zone.name}
             fallbackIcon="swords"
             className="w-full h-56 sm:h-80 object-cover border-b-2 border-light-outline dark:border-dark-outline"
