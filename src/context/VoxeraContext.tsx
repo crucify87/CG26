@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_GEAR,
   INITIAL_HR_REQUESTS,
@@ -14,11 +14,13 @@ import type {
   VoxeraState,
 } from '../types/voxera';
 import { playVoxelSound } from '../utils/sound';
+import { couponStatus, resolveHrRequest } from '../utils/welfare';
 
 const STORE_KEY = 'voxera_work_life_v1';
 
 const DEFAULT_STATE: VoxeraState = {
   points: 3200,
+  peakPoints: 3200,
   deco: 780,
   kills: 0,
   workSkillLevel: 4,
@@ -61,6 +63,7 @@ function loadInitialState(): VoxeraState {
       return {
         ...DEFAULT_STATE,
         ...parsed,
+        peakPoints: Math.max(3200, parsed.points || 0, parsed.peakPoints || 0),
         equippedIds: {
           ...DEFAULT_STATE.equippedIds,
           ...(parsed.equippedIds || {}),
@@ -134,7 +137,14 @@ interface VoxeraContextValue {
 const VoxeraContext = createContext<VoxeraContextValue | null>(null);
 
 export function VoxeraProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<VoxeraState>(loadInitialState);
+  const [state, updateState] = useState<VoxeraState>(loadInitialState);
+  const currentState = useRef(state);
+  const setState = (update: (prev: VoxeraState) => VoxeraState) => {
+    const result = update(currentState.current);
+    const next = { ...result, peakPoints: Math.max(currentState.current.peakPoints, result.points) };
+    currentState.current = next;
+    updateState(next);
+  };
   const [activeView, setActiveView] = useState<AppView>('studio');
 
   useEffect(() => {
@@ -177,7 +187,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   }, [equipped]);
 
   const achievements = useMemo<AchievementDef[]>(() => {
-    const pts = state.points || 0;
+    const pts = state.peakPoints;
     const perksCnt = state.perks.length;
     const kills = state.kills || 0;
     const hasGear = state.weaponName && state.weaponName !== '훈련용 목검' ? 1 : 0;
@@ -257,11 +267,11 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         targetView: 'wallet',
       },
     ];
-  }, [state.points, state.perks.length, state.kills, state.weaponName, state.deco]);
+  }, [state.peakPoints, state.perks.length, state.kills, state.weaponName, state.deco]);
 
   const doneAchievementsCount = useMemo(
-    () => achievements.filter((a) => a.cur >= a.max).length,
-    [achievements]
+    () => achievements.filter((a) => a.cur >= a.max || state.claimedTrophies.includes(a.id)).length,
+    [achievements, state.claimedTrophies]
   );
 
   const earnWorkPoints = (delta: number, title: string, subtitle = '업무 완료 적립') => {
@@ -294,7 +304,12 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     const coupon = WELFARE_CATALOG.find((c) => c.id === couponId);
     if (!coupon) return { ok: false, message: '존재하지 않는 복지 항목입니다.' };
 
-    if (state.points < coupon.cost) {
+    const live = currentState.current;
+    if (live.perks.includes(couponId) && !live.usedPerks.includes(couponId)) {
+      return { ok: false, message: '이미 보유하거나 승인 대기 중인 혜택입니다. 복지 지갑에서 확인하세요.' };
+    }
+
+    if (live.points < coupon.cost) {
       playVoxelSound('hit', state.muted);
       return {
         ok: false,
@@ -322,6 +337,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
               cost: coupon.cost,
               status: 'pending' as HrRequestStatus,
               couponId: coupon.id,
+              chargedToAccount: true,
             },
             ...prev.hrRequests,
           ]
@@ -349,11 +365,18 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     const coupon = WELFARE_CATALOG.find((c) => c.id === couponId);
     if (!coupon) return { ok: false, message: '쿠폰 정보를 찾을 수 없습니다.' };
 
-    if (!state.perks.includes(couponId)) {
+    const live = currentState.current;
+    if (!live.perks.includes(couponId)) {
       return redeemPerk(couponId);
     }
 
-    if (state.usedPerks.includes(couponId)) {
+    if (couponStatus(live, coupon) === 'pending') {
+      return { ok: false, message: 'HR 승인 대기 중입니다. 승인 완료 후 사용할 수 있어요.' };
+    }
+    if (couponStatus(live, coupon) === 'rejected') {
+      return { ok: false, message: '반려된 혜택입니다. 다시 신청해 주세요.' };
+    }
+    if (live.usedPerks.includes(couponId)) {
       return { ok: true, message: '이미 사용 완료 처리된 복지 쿠폰입니다.' };
     }
 
@@ -372,10 +395,10 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     decoGain: number,
     title: string
   ): { ok: boolean; message: string } => {
-    if (state.placedDecorIds.includes(decorId)) {
+    if (currentState.current.placedDecorIds.includes(decorId)) {
       return { ok: true, message: `[${title}] 항목은 이미 오피스에 배치되어 있어요!` };
     }
-    if (state.points < cost) {
+    if (currentState.current.points < cost) {
       playVoxelSound('hit', state.muted);
       return {
         ok: false,
@@ -447,7 +470,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
   const equipGear = (gearId: string): GearItem | undefined => {
     const gear = ALL_GEAR.find((g) => g.id === gearId);
-    if (!gear) return undefined;
+    if (!gear || !currentState.current.inventoryIds.includes(gearId)) return undefined;
     playVoxelSound('click', state.muted);
     setState((prev) => ({
       ...prev,
@@ -461,7 +484,10 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   };
 
   const claimTrophy = (id: string, rewardPts: number, title: string): boolean => {
-    if (state.claimedTrophies.includes(id)) return false;
+    const achievement = achievements.find((a) => a.id === id);
+    if (!achievement || achievement.cur < achievement.max || currentState.current.claimedTrophies.includes(id)) return false;
+    rewardPts = achievement.rewardPts;
+    title = achievement.title;
     playVoxelSound('victory', state.muted);
     setState((prev) => {
       const newTx: PointTransaction = {
@@ -497,10 +523,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
   const decideHrRequest = (id: number, status: HrRequestStatus) => {
     playVoxelSound(status === 'approved' ? 'coin' : 'click', state.muted);
-    setState((prev) => ({
-      ...prev,
-      hrRequests: prev.hrRequests.map((r) => (r.id === id ? { ...r, status } : r)),
-    }));
+    setState((prev) => resolveHrRequest(prev, id, status, formatNowTime()));
   };
 
   const grantHrBonus = (target: 'jiwoo' | 'all', amount: number, reason: string): string => {

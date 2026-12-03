@@ -2,20 +2,24 @@ import { useState } from 'react';
 import { useVoxera } from '../context/VoxeraContext';
 import { WELFARE_CATALOG } from '../data/voxeraData';
 import { playVoxelSound } from '../utils/sound';
+import { couponStatus } from '../utils/welfare';
 
 export function WelfareWalletView() {
   const { state, useCouponInWallet } = useVoxera();
   const [selectedId, setSelectedId] = useState<string>('coffee');
   const [walletLog, setWalletLog] = useState(
-    '사내 카페·식당 키오스크에 바코드를 스캔하면 즉시 적용됩니다.'
+    '앱 내 쿠폰함입니다. 실제 매장 결제는 추후 연결 예정입니다.'
   );
 
   const selectedCoupon =
     WELFARE_CATALOG.find((c) => c.id === selectedId) || WELFARE_CATALOG[0];
   const isSelectedOwned = state.perks.includes(selectedCoupon.id);
   const isSelectedUsed = state.usedPerks.includes(selectedCoupon.id);
+  const selectedStatus = couponStatus(state, selectedCoupon);
+  const selectedAvailable = selectedStatus === 'available';
 
-  const selectedStatusLabel = isSelectedUsed
+  const selectedStatusLabel = selectedStatus === 'pending' ? 'HR 승인 대기'
+    : selectedStatus === 'rejected' ? '반려됨' : isSelectedUsed
     ? '사용 완료'
     : isSelectedOwned
       ? '사용 가능'
@@ -32,7 +36,10 @@ export function WelfareWalletView() {
     setSelectedId(id);
     const target = WELFARE_CATALOG.find((c) => c.id === id);
     if (target) {
-      setWalletLog(`[${target.title}] 바코드가 활성화되었습니다. 키오스크에 스캔하세요.`);
+      const status = couponStatus(state, target);
+      setWalletLog(status === 'available' ? `[${target.title}] 앱 내 사용 처리가 가능합니다.`
+        : status === 'pending' ? 'HR 승인 후 사용할 수 있습니다.'
+        : status === 'used' ? '이미 사용 완료된 쿠폰입니다.' : '혜택을 먼저 발급해 주세요.');
     }
   };
 
@@ -65,9 +72,9 @@ export function WelfareWalletView() {
           </div>
 
           <div className="p-4 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded flex flex-col items-center gap-2.5">
-            <div className="w-full h-16 barcode-bars rounded-sm" aria-hidden="true" />
+            {selectedAvailable && <div className="w-full h-16 barcode-bars rounded-sm" aria-hidden="true" />}
             <span className="font-mono text-sm sm:text-base font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums tracking-wider">
-              {selectedCoupon.code}
+              {selectedAvailable ? selectedCoupon.code : selectedStatusLabel}
             </span>
             <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">
               {walletLog}
@@ -91,6 +98,8 @@ export function WelfareWalletView() {
               const isOwned = state.perks.includes(c.id);
               const isUsed = state.usedPerks.includes(c.id);
               const isActive = selectedId === c.id;
+              const status = couponStatus(state, c);
+              const isBlocked = status === 'pending' || status === 'rejected';
 
               return (
                 <article
@@ -107,7 +116,7 @@ export function WelfareWalletView() {
                         {c.cat}
                       </span>
                       <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                        {isUsed ? '사용 완료' : isOwned ? '보유 중' : `${c.cost.toLocaleString()} P`}
+                        {status === 'pending' ? 'HR 승인 대기' : status === 'rejected' ? '반려됨' : isUsed ? '사용 완료' : isOwned ? '보유 중' : `${c.cost.toLocaleString()} P`}
                       </span>
                     </div>
                     <h4 className="font-title text-sm font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
@@ -126,16 +135,16 @@ export function WelfareWalletView() {
                     <button
                       type="button"
                       onClick={() => handleUseOrIssue(c.id)}
-                      disabled={isUsed}
+                      disabled={isUsed || isBlocked}
                       className={`voxel-shadow-sm flex-1 py-1.5 border-2 border-light-outline rounded font-label text-xs font-bold ${
-                        isUsed
+                        isUsed || isBlocked
                           ? 'bg-light-surface-container dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed'
                           : isOwned
                             ? 'bg-light-secondary-container text-light-on-secondary-container cursor-pointer'
                             : 'bg-light-tertiary-container text-light-on-tertiary-container cursor-pointer'
                       }`}
                     >
-                      {isUsed ? '완료됨' : isOwned ? '사용하기' : '즉시 발급'}
+                      {status === 'pending' ? '승인 대기' : status === 'rejected' ? '반려됨' : isUsed ? '완료됨' : isOwned ? '사용하기' : c.requiresApproval ? '승인 신청' : '즉시 발급'}
                     </button>
                   </div>
                 </article>

@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cg26",
+  "account_id": "8418799974abc85a9fb5a6640cbc817d",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+}

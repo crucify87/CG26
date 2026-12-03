@@ -58,6 +58,7 @@ export interface HrRequest {
   cost: number;
   status: HrRequestStatus;
   couponId?: string;
+  chargedToAccount?: boolean;
 }
 
 export interface AchievementDef {
@@ -75,6 +76,7 @@ export interface AchievementDef {
 
 export interface VoxeraState {
   points: number;
+  peakPoints: number;
   deco: number;
   kills: number;
   workSkillLevel: number;
