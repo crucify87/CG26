@@ -1,6 +1,6 @@
 // Only the offline fallback and branding are cached. App builds stay network-fresh.
-const CACHE = 'voxera-branding-v1';
-const OFFLINE_ASSETS = ['/offline.html', '/branding/rabbit-192.png'];
+const CACHE = 'voxera-branding-v2';
+const OFFLINE_ASSETS = ['/offline.html', '/branding/rabbit-v2-192.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(OFFLINE_ASSETS)).then(() => self.skipWaiting()));
 });

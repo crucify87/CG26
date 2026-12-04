@@ -57,9 +57,9 @@ export function StudioView() {
         <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
           <div className="relative">
             <VoxelImage
-              src="/branding/rabbit-hero.webp"
+              src={IMAGES.apartment}
               priority
-              alt="VOXERA 토끼 마스코트와 아늑한 워크·라이프 공간"
+              alt="현대판 복셀 스튜디오 원룸"
               fallbackIcon="apartment"
               className="w-full h-56 sm:h-64 object-cover border-b-2 border-light-outline dark:border-dark-outline"
             />

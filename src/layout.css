@@ -87,7 +87,7 @@
 .studio-overview { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: stretch; }
 .studio-room-card { display: flex; flex-direction: column; }
 .studio-room-card > .relative { flex: 1; min-height: 170px; max-height: 210px; overflow: hidden; }
-.studio-room-card > .relative > img, .studio-room-card > .relative > [role="img"] { height: 100%; width: 100%; object-fit: cover; object-position: center top; }
+.studio-room-card > .relative > img, .studio-room-card > .relative > [role="img"] { height: 100%; width: 100%; object-fit: cover; object-position: center 52%; }
 .studio-room-card > .p-4 { padding: 18px; }
 .studio-room-card > .p-4 img { width: 40px; height: 40px; border-radius: 50%; border: 0; }
 .studio-room-card > .p-4 .font-title { font-size: 13px; }
