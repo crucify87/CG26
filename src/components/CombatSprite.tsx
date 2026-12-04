@@ -4,16 +4,16 @@ type Kind = MonsterInfo['kind'] | 'hero';
 const COLORS: Record<Kind, string> = { hero: '#4f72eb', slime: '#48c7e7', wolf: '#7f9b9f', bat: '#b286ec', golem: '#94a9b9', yeti: '#d5edf8', wisp: '#6de9ff', knight: '#727fd8', robot: '#58cfae', spider: '#e17ed8', lava: '#f28d47', dragon: '#ffc45c', imp: '#f37585' };
 
 // Local vector sprites: no image downloads or sprite-sheet decoding during combat.
-export function CombatSprite({ kind }: { kind: Kind }) {
-  return <svg viewBox="0 0 64 64" aria-hidden="true" className={`combat-sprite sprite-${kind}`} shapeRendering="crispEdges">
+export function CombatSprite({ kind, attack }: { kind: Kind; attack?: 'basic' | 'skill' }) {
+  return <svg viewBox="0 0 64 64" aria-hidden="true" className={`combat-sprite sprite-${kind} ${attack?'hero-attacking hero-attack-'+attack:''}`} shapeRendering="crispEdges">
     <ellipse cx="32" cy="57" rx="23" ry="5" fill="#092b3055"/>
     <g fill={COLORS[kind]} stroke="#152e44" strokeWidth="2" strokeLinejoin="round">
-      {kind === 'hero' ? <>
+      {kind === 'hero' ? <g className="hero-body-motion">
         <path d="M20 31h24v19H20z"/><path d="M22 48h8v9H19v-5m15-4h8v9H31v-5" fill="#263e6d"/>
         <path d="M19 12h26v20H19z" fill="#ffe0b2"/><path d="M17 9h30v9H34v-4H17z" fill="#493a49"/>
         <path d="M26 22v4m12-4v4"/><path d="M22 32l10 10 10-10" fill="#b9d8ff"/>
-        <path d="M12 35h9v16h-9z" fill="#76a1e7"/><path d="M48 44l9-26 4 2-9 26z" fill="#e7f9ff"/><path d="M44 44l12 4" stroke="#ffc358" strokeWidth="4"/>
-      </> : kind === 'slime' ? <>
+        <path d="M12 35h9v16h-9z" fill="#76a1e7"/><g className="hero-weapon-arm"><path d="M41 33h9v14h-9z" fill="#76a1e7"/><path d="M45 42h8v7h-8z" fill="#ffe0b2"/><path d="M48 44l9-26 4 2-9 26z" fill="#e7f9ff"/><path d="M44 44l12 4" stroke="#ffc358" strokeWidth="4"/></g>
+      </g> : kind === 'slime' ? <>
         <path d="M10 48V33h6V21h11v-5h15v9h7v9h5v15l-8 5H18z"/><path d="M18 29h8v-6h8" stroke="#c8faff" strokeWidth="4"/><path d="M22 38v7m19-7v7"/><path d="M28 47h9"/>
       </> : kind === 'wolf' ? <>
         <path d="M11 26l5-17 13 13h9L50 9l4 19-5 23-17 5-18-8z"/><path d="M20 37h24l-5 15H26z" fill="#d6e8e9"/><path d="M20 29h6m13 0h6" stroke="#fff3b1" strokeWidth="4"/><path d="M28 39h8l-4 5z" fill="#17283b"/>

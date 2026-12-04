@@ -21,6 +21,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
   config.current = { stats, muted, onKill };
+  const facing=useRef(1);
   const rewarded = useRef(new Set<number>());
   const field = useRef<HTMLDivElement>(null);
   const hold = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -29,6 +30,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
     const previous = current.current;
     const next = combatStep(previous, action, config.current.stats);
     if (next === previous) return;
+    if(next.attackAt!==previous.attackAt){const victim=previous.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-previous.hero.x,a.y-previous.hero.y)-Math.hypot(b.x-previous.hero.x,b.y-previous.hero.y))[0];if(victim)facing.current=victim.x<previous.hero.x?-1:1;}
     for (const enemy of next.enemies) {
       if (enemy.hp === 0 && !rewarded.current.has(enemy.id)) {
         rewarded.current.add(enemy.id);
@@ -86,7 +88,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
         {enemy.warning && enemy.hp>0 && <div className="attack-warning" aria-hidden="true"/>}
         <span className="entity-name">{enemy.info.boss?'BOSS · ':''}Lv.{enemy.info.level} {enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><CombatSprite kind={enemy.info.kind}/>
       </div>)}
-      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">{playerName} · 나</span><CombatSprite kind="hero"/>
+      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">{playerName} · 나</span><div className="hero-facing" style={{transform: `scaleX(${facing.current})`}}><CombatSprite key={battle.attackAt} kind="hero" attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/></div>
         {battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
       </div>
       {battle.effects.map(fx=><span key={fx.id} style={positionStyle(fx)} className={`damage-float ${fx.type}`} aria-hidden="true">{fx.text}</span>)}
