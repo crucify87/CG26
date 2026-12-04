@@ -1,6 +1,7 @@
 import { SELF_ID, teamLabel } from '../utils/personnel';
 import { ActivityPanel } from '../components/ActivityPanel';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './hr-reset.css';
 import { useVoxera } from '../context/VoxeraContext';
 import { POINT_EARN_POLICIES } from '../data/voxeraData';
 import type { HrRequestStatus } from '../types/voxera';
@@ -11,6 +12,12 @@ export function HrAdminView() {
   const { state, decideHrRequest, grantHrBonus, resetHrPoints } = useVoxera();
 
   const [resetTarget,setResetTarget]=useState<{id:string;label:string}|null>(null);
+  const resetDialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const dialog=resetDialog.current;
+    if(resetTarget && !dialog?.open)dialog?.showModal();
+    else if(!resetTarget && dialog?.open)dialog.close();
+  },[resetTarget]);
   const [filter, setFilter] = useState<ReqFilter>('all');
   const [target, setTarget] = useState<string>(SELF_ID);
   const [teamScope,setTeamScope]=useState('all');
@@ -255,14 +262,16 @@ export function HrAdminView() {
           <div className="equipment-card flex flex-col gap-3">
             <h3 className="font-bold text-sm">복지 포인트 초기화</h3>
             <p className="text-xs">위에서 선택한 임직원·팀·전체 대상의 잔액을 0 P로 변경합니다. 지급·사용 이력과 게임 골드, 장비는 유지됩니다.</p>
-            {resetTarget ? <div role="alert" className="flex flex-col gap-2">
-              <p className="text-sm font-bold">{resetTarget.label}의 복지 포인트를 초기화할까요?</p>
-              <p className="text-xs">초기화한 잔액은 복구할 수 없습니다.</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="px-3 py-2 rounded border-2 bg-light-error-container text-light-on-error-container" onClick={()=>{setHrLog(resetHrPoints(resetTarget.id));setResetTarget(null);}}>0 P로 초기화 확정</button>
-                <button type="button" className="px-3 py-2 rounded border-2" onClick={()=>setResetTarget(null)}>취소</button>
+            <button type="button" className="px-3 py-2 rounded border-2 bg-light-error-container text-light-on-error-container" onClick={()=>setResetTarget({id:target,label:target==='all'?'전체 임직원':target.startsWith('team:')?teamLabel(state.teams,target.slice(5)):state.members.find(m=>m.id===target)?.name||'선택한 대상'})}>선택 대상 포인트 초기화</button>
+            <dialog ref={resetDialog} className="hr-reset-dialog" aria-labelledby="hr-reset-title" aria-describedby="hr-reset-description" onCancel={()=>setResetTarget(null)} onClose={()=>setResetTarget(null)}>
+              <h2 id="hr-reset-title">포인트를 초기화하시겠습니까?</h2>
+              <p id="hr-reset-description"><strong>{resetTarget?.label}</strong>의 복지 포인트 잔액을 <strong>0 P</strong>로 변경합니다.</p>
+              <p>초기화한 잔액은 복구할 수 없습니다. 지급·사용 이력과 게임 골드·장비는 유지됩니다.</p>
+              <div className="hr-reset-actions">
+                <button type="button" autoFocus onClick={()=>resetDialog.current?.close()}>취소</button>
+                <button type="button" className="hr-reset-confirm" onClick={()=>{if(!resetTarget || !resetDialog.current?.open)return;resetDialog.current.close();setResetTarget(null);setHrLog(resetHrPoints(resetTarget.id));}}>확인 · 0 P로 초기화</button>
               </div>
-            </div> : <button type="button" className="px-3 py-2 rounded border-2 bg-light-error-container text-light-on-error-container" onClick={()=>setResetTarget({id:target,label:target==='all'?'전체 임직원':target.startsWith('team:')?teamLabel(state.teams,target.slice(5)):state.members.find(m=>m.id===target)?.name||'선택한 대상'})}>선택 대상 포인트 초기화</button>}
+            </dialog>
             <p role="status" className="text-xs">{hrLog}</p>
           </div>
 
