@@ -1,6 +1,8 @@
 export type AppView = 'studio' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'hr';
 
-export type GearSlot = 'weapon' | 'armor' | 'acc';
+export type GearSlot = 'weapon' | 'helmet' | 'armor' | 'shield' | 'boots' | 'belt' | 'ring' | 'necklace';
+export type EquippedSlot = Exclude<GearSlot, 'ring'> | 'ring1' | 'ring2';
+export type EquipmentIds = Record<EquippedSlot, string | null>;
 
 export interface GearItem {
   id: string;
@@ -84,11 +86,7 @@ export interface VoxeraState {
   workSkillLevel: number;
   workCompletedCount: number;
   weaponName: string;
-  equippedIds: {
-    weapon: string;
-    armor: string;
-    acc: string | null;
-  };
+  equippedIds: EquipmentIds;
   inventoryIds: string[];
   perks: string[];
   usedPerks: string[];

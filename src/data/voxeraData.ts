@@ -36,7 +36,7 @@ export const HUNTING_ZONES: HuntingZone[] = [
       { tier: 'STAGE 1-2', kind: 'wolf', attack: 16, name: '에메랄드 숲 늑대', maxHp: 130, reward: 380 },
       { tier: 'STAGE 1-3', kind: 'bat', attack: 10, name: '보랏빛 동굴 박쥐', maxHp: 75, reward: 240 },
     ],
-    drops: ['sword1', 'dagger1', 'acc1'],
+    drops: ['sword1', 'dagger1', 'acc1', 'helmet1', 'boots1', 'ring2'],
   },
   {
     id: 1,
@@ -50,7 +50,7 @@ export const HUNTING_ZONES: HuntingZone[] = [
       { tier: 'STAGE 2-2', kind: 'yeti', attack: 25, name: '프로스트 설산 예티', maxHp: 220, reward: 680 },
       { tier: 'STAGE 2-3', kind: 'wisp', attack: 18, name: '서리불꽃 정령', maxHp: 140, reward: 460 },
     ],
-    drops: ['bow1', 'armor1', 'acc1'],
+    drops: ['bow1', 'armor1', 'acc1', 'shield1', 'belt1', 'boots1'],
   },
   {
     id: 2,
@@ -64,7 +64,7 @@ export const HUNTING_ZONES: HuntingZone[] = [
       { tier: 'STAGE 3-2', kind: 'robot', attack: 32, name: '메카 센티넬', maxHp: 310, reward: 980 },
       { tier: 'STAGE 3-3', kind: 'spider', attack: 24, name: '네온 기계 거미', maxHp: 190, reward: 640 },
     ],
-    drops: ['gun1', 'armor2', 'acc2'],
+    drops: ['gun1', 'armor2', 'acc2', 'helmet1', 'ring2', 'necklace1'],
   },
   {
     id: 3,
@@ -78,7 +78,7 @@ export const HUNTING_ZONES: HuntingZone[] = [
       { tier: 'BOSS', kind: 'dragon', attack: 42, name: '골든 엠버 드래곤', maxHp: 450, reward: 1800 },
       { tier: 'STAGE 4-3', kind: 'imp', attack: 27, name: '불씨 꼬마 악마', maxHp: 220, reward: 780 },
     ],
-    drops: ['axe1', 'armor2', 'acc2'],
+    drops: ['axe1', 'armor2', 'acc2', 'shield1', 'belt1', 'necklace1'],
   },
 ];
 
@@ -185,8 +185,8 @@ export const ALL_GEAR: GearItem[] = [
   },
   {
     id: 'acc1',
-    slot: 'acc',
-    kind: '악세서리',
+    slot: 'ring',
+    kind: '반지',
     name: '루비 치명타 반지',
     atk: 4,
     def: 0,
@@ -195,14 +195,28 @@ export const ALL_GEAR: GearItem[] = [
   },
   {
     id: 'acc2',
-    slot: 'acc',
-    kind: '악세서리',
+    slot: 'necklace',
+    kind: '목걸이',
     name: '골든 헌터 목걸이',
     atk: 10,
     def: 10,
     crit: 10,
     stat: '올스탯 +10',
   },
+  // Starter pieces are granted once by item ID, including existing saved accounts.
+  { id: 'starter_helmet', slot: 'helmet', kind: '머리', name: '여행자의 모자', atk: 0, def: 2, crit: 0, stat: '방어 +2' },
+  { id: 'starter_shield', slot: 'shield', kind: '방패', name: '훈련용 나무 방패', atk: 0, def: 3, crit: 0, stat: '방어 +3' },
+  { id: 'starter_boots', slot: 'boots', kind: '신발', name: '가죽 여행 신발', atk: 0, def: 2, crit: 1, stat: '방어 +2 · 치명 +1%' },
+  { id: 'starter_belt', slot: 'belt', kind: '벨트', name: '모험가의 벨트', atk: 1, def: 1, crit: 0, stat: '공격 +1 · 방어 +1' },
+  { id: 'starter_ring1', slot: 'ring', kind: '반지', name: '구리 힘의 반지', atk: 2, def: 0, crit: 0, stat: '공격 +2' },
+  { id: 'starter_ring2', slot: 'ring', kind: '반지', name: '주석 수호 반지', atk: 0, def: 2, crit: 0, stat: '방어 +2' },
+  { id: 'starter_necklace', slot: 'necklace', kind: '목걸이', name: '작은 별 목걸이', atk: 1, def: 0, crit: 2, stat: '공격 +1 · 치명 +2%' },
+  { id: 'helmet1', slot: 'helmet', kind: '머리', name: '에메랄드 정찰 투구', atk: 2, def: 7, crit: 3, stat: '공격 +2 · 방어 +7 · 치명 +3%' },
+  { id: 'shield1', slot: 'shield', kind: '방패', name: '프로스트 타워 실드', atk: 0, def: 12, crit: 0, stat: '방어 +12' },
+  { id: 'boots1', slot: 'boots', kind: '신발', name: '바람 추적자 부츠', atk: 2, def: 5, crit: 5, stat: '공격 +2 · 방어 +5 · 치명 +5%' },
+  { id: 'belt1', slot: 'belt', kind: '벨트', name: '거인의 전투 벨트', atk: 4, def: 6, crit: 0, stat: '공격 +4 · 방어 +6' },
+  { id: 'ring2', slot: 'ring', kind: '반지', name: '사파이어 수호 반지', atk: 3, def: 6, crit: 5, stat: '공격 +3 · 방어 +6 · 치명 +5%' },
+  { id: 'necklace1', slot: 'necklace', kind: '목걸이', name: '불사조의 심장 목걸이', atk: 8, def: 5, crit: 8, stat: '공격 +8 · 방어 +5 · 치명 +8%' },
 ];
 
 export const WELFARE_CATALOG: WelfareCoupon[] = [

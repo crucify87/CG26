@@ -9,12 +9,14 @@ import type {
   AchievementDef,
   AppView,
   GearItem,
+  EquippedSlot,
   HrRequestStatus,
   PointTransaction,
   VoxeraState,
 } from '../types/voxera';
 import { playVoxelSound } from '../utils/sound';
 import { couponStatus, resolveHrRequest } from '../utils/welfare';
+import { equipmentStats, equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 
 const STORE_KEY = 'voxera_work_life_v1';
 
@@ -29,9 +31,9 @@ const DEFAULT_STATE: VoxeraState = {
   equippedIds: {
     weapon: 'starter_sword',
     armor: 'starter_armor',
-    acc: null,
+    helmet: null, shield: null, boots: null, belt: null, ring1: null, ring2: null, necklace: null,
   },
-  inventoryIds: ['starter_sword', 'starter_dagger', 'starter_armor'],
+  inventoryIds: ['starter_sword', 'starter_dagger', 'starter_armor', ...STARTER_KIT],
   perks: ['coffee'],
   usedPerks: [],
   placedDecorIds: ['desk_monitor'],
@@ -60,18 +62,15 @@ function loadInitialState(): VoxeraState {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<VoxeraState>;
+      const inventoryIds = [...new Set([...(Array.isArray(parsed.inventoryIds) ? parsed.inventoryIds : DEFAULT_STATE.inventoryIds), ...STARTER_KIT])];
+      const equippedIds = migrateEquipment(parsed.equippedIds || DEFAULT_STATE.equippedIds, inventoryIds);
       return {
         ...DEFAULT_STATE,
         ...parsed,
         peakPoints: Math.max(3200, parsed.points || 0, parsed.peakPoints || 0),
-        equippedIds: {
-          ...DEFAULT_STATE.equippedIds,
-          ...(parsed.equippedIds || {}),
-        },
-        inventoryIds:
-          Array.isArray(parsed.inventoryIds) && parsed.inventoryIds.length > 0
-            ? parsed.inventoryIds
-            : DEFAULT_STATE.inventoryIds,
+        equippedIds,
+        weaponName: ALL_GEAR.find(g=>g.id===equippedIds.weapon)?.name || '맨손',
+        inventoryIds,
         perks: Array.isArray(parsed.perks) ? parsed.perks : DEFAULT_STATE.perks,
         usedPerks: Array.isArray(parsed.usedPerks) ? parsed.usedPerks : DEFAULT_STATE.usedPerks,
         placedDecorIds: Array.isArray(parsed.placedDecorIds)
@@ -103,11 +102,7 @@ interface VoxeraContextValue {
   achievements: AchievementDef[];
   doneAchievementsCount: number;
   inventory: GearItem[];
-  equipped: {
-    weapon: GearItem | null;
-    armor: GearItem | null;
-    acc: GearItem | null;
-  };
+  equipped: Record<EquippedSlot, GearItem | null>;
   hunterStats: { atk: number; def: number; crit: number };
   earnWorkPoints: (delta: number, title: string, subtitle?: string) => void;
   redeemPerk: (couponId: string) => { ok: boolean; message: string };
@@ -125,7 +120,8 @@ interface VoxeraContextValue {
     reward: number,
     dropId: string
   ) => GearItem;
-  equipGear: (gearId: string) => GearItem | undefined;
+  equipGear: (gearId: string, slot?: EquippedSlot) => GearItem | undefined;
+  unequipGear: (slot: EquippedSlot) => void;
   claimTrophy: (id: string, rewardPts: number, title: string) => boolean;
   unlockSimAchievement: () => boolean;
   decideHrRequest: (id: number, status: HrRequestStatus) => void;
@@ -188,31 +184,18 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   }, [state.inventoryIds]);
 
   const equipped = useMemo(() => {
-    return {
-      weapon: ALL_GEAR.find((g) => g.id === state.equippedIds.weapon) || ALL_GEAR[0],
-      armor: ALL_GEAR.find((g) => g.id === state.equippedIds.armor) || null,
-      acc: state.equippedIds.acc
-        ? ALL_GEAR.find((g) => g.id === state.equippedIds.acc) || null
-        : null,
-    };
+    return Object.fromEntries(Object.entries(state.equippedIds).map(([slot,id])=>[slot,ALL_GEAR.find(g=>g.id===id)||null])) as Record<EquippedSlot,GearItem|null>;
   }, [state.equippedIds]);
 
   const hunterStats = useMemo(() => {
-    const w = equipped.weapon || { atk: 0, def: 0, crit: 0 };
-    const a = equipped.armor || { atk: 0, def: 0, crit: 0 };
-    const c = equipped.acc || { atk: 0, def: 0, crit: 0 };
-    return {
-      atk: 15 + w.atk + a.atk + c.atk,
-      def: w.def + a.def + c.def,
-      crit: 10 + w.crit + a.crit + c.crit,
-    };
-  }, [equipped]);
+    return equipmentStats(state.equippedIds);
+  }, [state.equippedIds]);
 
   const achievements = useMemo<AchievementDef[]>(() => {
     const pts = state.peakPoints;
     const perksCnt = state.perks.length;
     const kills = state.kills || 0;
-    const hasGear = state.weaponName && state.weaponName !== '훈련용 목검' ? 1 : 0;
+    const hasGear = state.weaponName && !['훈련용 목검', '맨손'].includes(state.weaponName) ? 1 : 0;
     const deco = state.deco || 780;
 
     return [
@@ -490,19 +473,23 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     return dropItem;
   };
 
-  const equipGear = (gearId: string): GearItem | undefined => {
+  const equipGear = (gearId: string, slot?: EquippedSlot): GearItem | undefined => {
     const gear = ALL_GEAR.find((g) => g.id === gearId);
     if (!gear || !currentState.current.inventoryIds.includes(gearId)) return undefined;
+    const nextIds = equipItem(currentState.current.equippedIds, currentState.current.inventoryIds, gearId, slot);
+    if(nextIds === currentState.current.equippedIds) return undefined;
     playVoxelSound('click', state.muted);
     setState((prev) => ({
       ...prev,
       weaponName: gear.slot === 'weapon' ? gear.name : prev.weaponName,
-      equippedIds: {
-        ...prev.equippedIds,
-        [gear.slot]: gear.id,
-      },
+      equippedIds: nextIds,
     }));
     return gear;
+  };
+
+  const unequipGear = (slot: EquippedSlot) => {
+    playVoxelSound('click', state.muted);
+    setState(prev=>({...prev, equippedIds:{...prev.equippedIds,[slot]:null}, weaponName:slot==='weapon'?'맨손':prev.weaponName}));
   };
 
   const claimTrophy = (id: string, rewardPts: number, title: string): boolean => {
@@ -598,6 +585,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     enjoyHobby,
     recordMonsterKill,
     equipGear,
+    unequipGear,
     claimTrophy,
     unlockSimAchievement,
     decideHrRequest,
