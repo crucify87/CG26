@@ -6,11 +6,6 @@ import { SLOT_LABELS, SLOTS } from '../utils/equipment';
 import './equipment.css';
 
 type Filter = 'all' | 'weapon' | 'armor' | 'accessories';
-const GROUPS: {title:string;slots:EquippedSlot[]}[] = [
-  {title:'무기',slots:['weapon']},
-  {title:'방어구 · 5부위',slots:['helmet','armor','shield','boots','belt']},
-  {title:'액세서리 · 반지 2개 / 목걸이 1개',slots:['ring1','ring2','necklace']},
-];
 export function EquipmentPanel() {
   const {state,profile,equipped,inventory,hunterStats,equipGear,unequipGear}=useVoxera();
   const [filter,setFilter]=useState<Filter>('all');
@@ -23,11 +18,25 @@ export function EquipmentPanel() {
     <section className="equipment-card" aria-label="캐릭터 장비">
       <div className="equipment-title"><div><span>CHARACTER EQUIPMENT</span><h2>{profile.name}의 장비</h2></div><small>{SLOTS.filter(s=>equipped[s]).length} / 9 착용</small></div>
       <div className="equipment-stats" data-testid="equipment-stats"><span>공격력<strong>{hunterStats.atk}</strong></span><span>방어력<strong>{hunterStats.def}</strong></span><span>치명타<strong>{hunterStats.crit}%</strong></span></div>
-      {GROUPS.map(group=><div className={`equipment-group ${group.slots.length===1?'equipment-weapon':''}`} key={group.title}><h3>{group.title}</h3><div className="equipment-slots">
-        {group.slots.map(slot=><button key={slot} className={`equipment-slot ${equipped[slot]?'is-equipped':''}`} disabled={!equipped[slot]} aria-label={`${SLOT_LABELS[slot]}: ${equipped[slot]?.name||'비어 있음'}${equipped[slot]?', 장착 해제':''}`} onClick={()=>{unequipGear(slot);setMessage(`${SLOT_LABELS[slot]} 장비를 해제했습니다. 가방에서 다시 착용할 수 있어요.`);}}>
-          <GearImage item={equipped[slot]} slot={slot==='ring1'||slot==='ring2'?'ring':slot}/><span>{SLOT_LABELS[slot]}</span><strong>{equipped[slot]?.name||'비어 있음'}</strong><small>{equipped[slot]?'누르면 해제':'장비를 착용하세요'}</small>
+      <div className="equipment-body-layout" aria-label="신체 부위별 장착 슬롯">
+        <div className="equipment-body-figure" aria-hidden="true">
+          <svg viewBox="0 0 120 300" fill="none">
+            <ellipse cx="60" cy="286" rx="45" ry="9" fill="currentColor" opacity=".08"/>
+            <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path d="M43 17l17-7 17 7 4 22-8 21H47l-8-21z" fill="currentColor" fillOpacity=".14"/>
+              <path d="M47 61h26l24 18 12 72-13 5-18-55 3 71-9 106H57l3-94-3 94H41l-2-106 3-71-18 55-13-5 12-72z" fill="currentColor" fillOpacity=".1"/>
+              <path d="M45 75l15 13 15-13M42 117h36M40 154h40M60 88v66M45 181l9 10M75 181l-9 10" opacity=".45"/>
+              <path d="M39 267h18v14H34v-6z M61 267h12l13 8v6H61z" fill="currentColor" fillOpacity=".2"/>
+            </g>
+            <circle cx="60" cy="42" r="30" stroke="currentColor" strokeDasharray="2 6" opacity=".15"/>
+          </svg>
+          <span>장비 장착</span>
+        </div>
+        {SLOTS.map(slot=><button key={slot} className={'equipment-slot body-slot body-slot-'+slot+(equipped[slot]?' is-equipped':'')+(equipped[slot]?.rarity==='legendary'?' is-legendary':'')} disabled={!equipped[slot]} title={SLOT_LABELS[slot]+': '+(equipped[slot]?.name||'비어 있음')} aria-label={SLOT_LABELS[slot]+': '+(equipped[slot]?.name||'비어 있음')+(equipped[slot]?', 장착 해제':'')} onClick={()=>{unequipGear(slot);setMessage(SLOT_LABELS[slot]+' 장비를 해제했습니다. 가방에서 다시 착용할 수 있어요.');}}>
+          <span>{SLOT_LABELS[slot]}</span><GearImage item={equipped[slot]} slot={slot==='ring1'||slot==='ring2'?'ring':slot}/><strong>{equipped[slot]?.name||'비어 있음'}</strong>
         </button>)}
-      </div></div>)}
+      </div>
+      <p className="equipment-hint">장착된 칸을 누르면 해제됩니다. 가방에서 장비를 선택해 착용하세요.</p>
     </section>
     <p className="hunt-gear-feedback" role="status">{message}</p>
     <section className="equipment-card" aria-label="장비 가방">
