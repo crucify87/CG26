@@ -1,3 +1,4 @@
+import { GearImage } from './GearImage';
 import { useState } from 'react';
 import type { EquippedSlot } from '../types/voxera';
 import { useVoxera } from '../context/VoxeraContext';
@@ -24,7 +25,7 @@ export function EquipmentPanel() {
       <div className="equipment-stats" data-testid="equipment-stats"><span>공격력<strong>{hunterStats.atk}</strong></span><span>방어력<strong>{hunterStats.def}</strong></span><span>치명타<strong>{hunterStats.crit}%</strong></span></div>
       {GROUPS.map(group=><div className={`equipment-group ${group.slots.length===1?'equipment-weapon':''}`} key={group.title}><h3>{group.title}</h3><div className="equipment-slots">
         {group.slots.map(slot=><button key={slot} className={`equipment-slot ${equipped[slot]?'is-equipped':''}`} disabled={!equipped[slot]} aria-label={`${SLOT_LABELS[slot]}: ${equipped[slot]?.name||'비어 있음'}${equipped[slot]?', 장착 해제':''}`} onClick={()=>{unequipGear(slot);setMessage(`${SLOT_LABELS[slot]} 장비를 해제했습니다. 가방에서 다시 착용할 수 있어요.`);}}>
-          <span>{SLOT_LABELS[slot]}</span><strong>{equipped[slot]?.name||'비어 있음'}</strong><small>{equipped[slot]?'누르면 해제':'장비를 착용하세요'}</small>
+          <GearImage item={equipped[slot]} slot={slot==='ring1'||slot==='ring2'?'ring':slot}/><span>{SLOT_LABELS[slot]}</span><strong>{equipped[slot]?.name||'비어 있음'}</strong><small>{equipped[slot]?'누르면 해제':'장비를 착용하세요'}</small>
         </button>)}
       </div></div>)}
     </section>
@@ -35,7 +36,7 @@ export function EquipmentPanel() {
       <div className="equipment-inventory">{filtered.length===0?<p>아직 보유한 장비가 없습니다. 사냥으로 모아보세요.</p>:filtered.map(item=>{
         const slot=SLOTS.find(s=>state.equippedIds[s]===item.id);
         return <article className={`inventory-item ${item.rarity==='legendary'?'is-legendary':''}`} key={item.id} aria-label={item.name}>
-          <div className="inventory-description"><span>{item.kind}{slot?` · ${SLOT_LABELS[slot]} 착용 중`:''}</span><h4>{item.rarity==='legendary'?'★ 전설 · ':''}{item.name}</h4><p>{item.stat}</p></div>
+          <GearImage item={item}/><div className="inventory-description"><span>{item.kind}{slot?` · ${SLOT_LABELS[slot]} 착용 중`:''}</span><h4>{item.rarity==='legendary'?'★ 전설 · ':''}{item.name}</h4><p>{item.stat}</p></div>
           <div className="inventory-actions">{item.slot==='ring'?<>
             <button disabled={slot==='ring1'} onClick={()=>wear(item.id,'ring1')} aria-label={`${item.name}, 반지 1에 착용`}>{slot==='ring1'?'반지 1 착용 중':'반지 1'}</button>
             <button disabled={slot==='ring2'} onClick={()=>wear(item.id,'ring2')} aria-label={`${item.name}, 반지 2에 착용`}>{slot==='ring2'?'반지 2 착용 중':'반지 2'}</button>

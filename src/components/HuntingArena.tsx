@@ -1,3 +1,5 @@
+import { GearImage } from './GearImage';
+import type { GearItem } from '../types/voxera';
 import { ALL_GEAR } from '../data/voxeraData';
 import { HUNT_STAGES, LEGENDARY_DROP_RATE, rollHuntDrop } from '../utils/huntWaves';
 import { useEffect, useRef, useState } from 'react';
@@ -14,7 +16,7 @@ const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 10
 
 export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
   const stage=HUNT_STAGES[zone.id];
-  const [loot,setLoot]=useState<string[]>([]);
+  const [loot,setLoot]=useState<GearItem[]>([]);
   const [battle, setBattle] = useState(() => createCombat(zone));
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
@@ -32,7 +34,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
         rewarded.current.add(enemy.id);
         const drop = rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
         const item=ALL_GEAR.find(g=>g.id===drop);
-        if(item)setLoot(previous=>[(item.rarity==='legendary'?'★ 전설 획득! ':'장비 획득 · ')+item.name,...previous].slice(0,4));
+        if(item)setLoot(previous=>[item,...previous].slice(0,4));
         config.current.onKill(enemy.info.name, zone.name, enemy.info.reward, drop);
       }
     }
@@ -100,7 +102,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div className="combat-actions"><button className="attack-button" disabled={!fighting} onClick={()=>attack(false)}><Swords size={19}/><strong>기본 공격</strong><small>J · MP +5</small></button><button className="skill-button" disabled={!fighting||battle.hero.mp<SKILL_COST} onClick={()=>attack(true)}><Sparkles size={19}/><strong>광역 필살기</strong><small>K · MP -25</small></button><button className="potion-button" disabled={!fighting||!battle.potions} onClick={()=>act({type:'potion'})}><FlaskConical size={19}/><strong>회복 물약</strong><small>H · {battle.potions}개</small></button></div>
     </div>
     <p className="combat-help">PC: 방향키 / WASD 이동 · J 공격 · K 필살기 · H 회복<br/>터치: 방향 버튼을 길게 눌러 이동 · 기본 공격 사거리 1칸 / 필살기 3칸</p>
-    {loot.length>0&&<div className="hunt-loot" role="status">{loot.map((message,i)=><p key={i} className={message.startsWith('★')?'legendary-loot':''}>{message}</p>)}</div>}
+    {loot.length>0&&<div className="hunt-loot" role="status">{loot.map((item,i)=><div key={i} className='hunt-loot-entry'><GearImage item={item}/><p className={item.rarity==='legendary'?'legendary-loot':''}>{item.rarity==='legendary'?'★ 전설 획득! ':'장비 획득 · '}{item.name}</p></div>)}</div>}
     <div className="combat-log" role="log" aria-live="polite" aria-relevant="text"><strong>전투 기록</strong>{battle.log.map((entry,i)=><p key={`${i}-${entry}`}>{entry}</p>)}</div>
   </section>;
 }
