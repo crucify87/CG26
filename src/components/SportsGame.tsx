@@ -11,14 +11,14 @@ const KEY:Record<string,string>={arrowleft:'left',a:'left',arrowright:'right',d:
 export function SportsGame({sport,onFinish}:{sport:Sport;onFinish:(score:number)=>void}){
  const {state}=useVoxera();const [game,setGame]=useState(()=>createSports(sport));const live=useRef(game);const [running,setRunning]=useState(false);const active=useRef(false);const keys=useRef(new Set<string>());const field=useRef<HTMLDivElement>(null);const [best,setBest]=useState(()=>readBest(sport));
  const finish=useRef(onFinish);finish.current=onFinish;const rewarded=useRef(false);const muted=useRef(state.muted);muted.current=state.muted;
- const commit=(next:SportsState)=>{if(next===live.current)return;if(next.eventAt!==live.current.eventAt)playVoxelSound(['GOAL!','HOME RUN!','POINT!','+2 POINTS','+3 POINTS'].includes(next.event)?'coin':'click',muted.current);live.current=next;setGame(next);};
+ const commit=(next:SportsState,paint=true)=>{if(next===live.current)return;if(next.eventAt!==live.current.eventAt)playVoxelSound(['GOAL!','HOME RUN!','POINT!','+2 POINTS','+3 POINTS'].includes(next.event)?'coin':'click',muted.current);live.current=next;if(paint)setGame(next);};
  const pause=()=>{active.current=false;keys.current.clear();commit({...live.current,charging:false,charge:0});setRunning(false);};
  const begin=()=>{if(active.current)commit(sportsPress(live.current));};
  const release=()=>{if(active.current)commit(sportsRelease(live.current));};
  const aim=(value:number)=>{commit(setSportsAim(live.current,value));field.current?.focus({preventScroll:true});};
  useEffect(()=>{
-  if(!running)return;let frame=0;let last=performance.now();active.current=true;
-  const tick=(now:number)=>{if(!active.current)return;const input=keys.current;const next=sportsTick(live.current,(now-last)/1000,Number(input.has('right'))-Number(input.has('left')),Number(input.has('down'))-Number(input.has('up')),input.has('dash'));last=now;commit(next);
+  if(!running)return;let frame=0;let last=performance.now();let lastPaint=last;const frameMs=1000/(window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches?30:60);active.current=true;
+  const tick=(now:number)=>{if(!active.current)return;const input=keys.current;const next=sportsTick(live.current,(now-last)/1000,Number(input.has('right'))-Number(input.has('left')),Number(input.has('down'))-Number(input.has('up')),input.has('dash'));last=now;const paint=now-lastPaint>=frameMs-.5||next.done||next.eventAt!==live.current.eventAt;if(paint)lastPaint=now;commit(next,paint);
    if(next.done){active.current=false;setRunning(false);keys.current.clear();if(!rewarded.current){rewarded.current=true;const record=Math.max(readBest(sport),next.score);try{localStorage.setItem('cg26_sports_best_'+sport,String(record));}catch{}setBest(record);finish.current(next.score);}return;}frame=requestAnimationFrame(tick);};
   frame=requestAnimationFrame(tick);const visibility=()=>{if(document.hidden)pause();};window.addEventListener('blur',pause);document.addEventListener('visibilitychange',visibility);
   return()=>{active.current=false;cancelAnimationFrame(frame);keys.current.clear();window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',visibility);};

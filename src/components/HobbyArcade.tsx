@@ -40,8 +40,8 @@ function RhythmGame({muted,onFinish}:{muted:boolean;onFinish:(score:number)=>voi
   setRunning(true);field.current?.focus({preventScroll:true});
  };
  useEffect(()=>{
-  if(!running)return;let frame=0;
-  const tick=()=>{const time=clock();elapsedRef.current=time;setElapsed(time);let missed=false;
+  if(!running)return;let frame=0;let lastPaint=0;
+  const tick=()=>{const time=clock();elapsedRef.current=time;if(time-lastPaint>=1/60){setElapsed(time);lastPaint=time;}let missed=false;
    const next=live.current.map(n=>{if(!n.judged&&n.time<time-.18){missed=true;return {...n,judged:'miss' as const};}return n;});
    if(missed){live.current=next;setNotes(next);comboRef.current=0;setCombo(0);setFeedback('MISS');}
    if(time>=19){setDone(true);stop();finish.current(scoreRef.current);return;}frame=requestAnimationFrame(tick);

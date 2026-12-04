@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import type { GearItem, GearSlot } from '../types/voxera';
 
 const shapes:Record<GearSlot,string>={
@@ -17,7 +18,7 @@ function weaponShape(item:GearItem){
  if(item.kind.includes('단검'))return 'M34 7l8 14-11 18-7-5z M17 33l22 9-3 6-22-9z M19 41l7 3-5 13-7-3z';
  return shapes.weapon;
 }
-export function GearImage({item,slot,className=''}:{item?:GearItem|null;slot?:GearSlot;className?:string}){
+export const GearImage=memo(function GearImage({item,slot,className=''}:{item?:GearItem|null;slot?:GearSlot;className?:string}){
  const kind=item?.slot||slot||'weapon';
  const seed=[...(item?.id||kind)].reduce((sum,c)=>sum+c.charCodeAt(0),0);
  const legend=item?.rarity==='legendary';
@@ -37,4 +38,4 @@ export function GearImage({item,slot,className=''}:{item?:GearItem|null;slot?:Ge
    {item&&<g fill={gem}><rect x="8" y="9" width="3" height="3"/><rect x="59" y={12+seed%6} width="4" height="4"/></g>}
    {legend&&<path d="M58 49l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe7a0"/>}
  </svg>;
-}
+});

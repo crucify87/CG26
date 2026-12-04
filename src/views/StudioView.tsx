@@ -1,5 +1,5 @@
-import {RoomDesigner} from '../components/RoomDesigner';
-import { HobbyArcade } from '../components/HobbyArcade';
+import {RoomDesigner} from '../components/DeferredActivities';
+import { HobbyArcade } from '../components/DeferredActivities';
 import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';

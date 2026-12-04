@@ -1,11 +1,13 @@
+import {lazy} from 'react';
+import {DeferredFeature} from './components/DeferredFeature';
 import { Header } from './components/Header';
 import { VoxeraProvider, useVoxera } from './context/VoxeraContext';
-import { AchievementsView } from './views/AchievementsView';
-import { HrAdminView } from './views/HrAdminView';
-import { MonsterHuntView } from './views/MonsterHuntView';
-import { MyHouseView } from './views/MyHouseView';
+const AchievementsView=lazy(()=>import('./views/AchievementsView').then(module=>({default:module.AchievementsView})));
+const HrAdminView=lazy(()=>import('./views/HrAdminView').then(module=>({default:module.HrAdminView})));
+const MonsterHuntView=lazy(()=>import('./views/MonsterHuntView').then(module=>({default:module.MonsterHuntView})));
+const MyHouseView=lazy(()=>import('./views/MyHouseView').then(module=>({default:module.MyHouseView})));
 import { StudioView } from './views/StudioView';
-import { WelfareWalletView } from './views/WelfareWalletView';
+const WelfareWalletView=lazy(()=>import('./views/WelfareWalletView').then(module=>({default:module.WelfareWalletView})));
 
 function VoxeraShell() {
   const { activeView } = useVoxera();
@@ -13,12 +15,14 @@ function VoxeraShell() {
   return (
     <div className="workspace-shell min-h-screen flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body">
       <Header />
+      <DeferredFeature key={activeView}>
       {activeView === 'studio' && <StudioView />}
       {activeView === 'myhouse' && <MyHouseView />}
       {activeView === 'hunt' && <MonsterHuntView />}
       {activeView === 'wallet' && <WelfareWalletView />}
       {activeView === 'trophies' && <AchievementsView />}
       {activeView === 'hr' && <HrAdminView />}
+      </DeferredFeature>
     </div>
   );
 }

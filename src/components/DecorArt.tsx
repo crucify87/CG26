@@ -1,4 +1,5 @@
-export function DecorArt({id,name}:{id:string;name:string}){
+import {memo} from 'react';
+export const DecorArt=memo(function DecorArt({id,name}:{id:string;name:string}){
  return <svg viewBox="0 0 180 160" role="img" aria-label={name} className="decor-art" strokeLinejoin="round">
   <ellipse cx="90" cy="145" rx={id==='plant'?35:72} ry="11" fill="#24374322"/>
   {id==='desk_monitor'&&<><path d="M20 108l5 38 7 3 2-40m114-3-3 35-7 4-2-36" fill="#6d6966"/><path d="M15 95l76-28 74 29-76 31z" fill="#d2a978"/><path d="M15 95v9l74 31v-8m0 0 76-31v9l-76 30" fill="#ac7d53"/><path d="M36 45l48 18v35L36 80z M92 62l48-18v35L92 98z" fill="#2d4159" stroke="#203145" strokeWidth="3"/><path d="M40 50l40 15v25L40 76z" fill="#85b7e5"/><path d="M96 65l40-15v25L96 90z" fill="#b0cee9"/><path d="M64 91v11m52-12v12" stroke="#33455b" strokeWidth="5"/><path d="M65 109l24-9 26 10-25 10z" fill="#ece7df"/><path d="M73 109l16-5 16 6" fill="none" stroke="#7d8fa5" strokeWidth="2"/></>}
@@ -9,4 +10,4 @@ export function DecorArt({id,name}:{id:string;name:string}){
   {id==='plant'&&<><path d="M57 111l10 33 22 11 27-10 10-34z" fill="#c7a986"/><ellipse cx="91" cy="112" rx="35" ry="12" fill="#e5d0ae"/><ellipse cx="91" cy="111" rx="26" ry="8" fill="#6f6149"/><path d="M90 112V47m1 45-26-36m26 22 28-41m-29 26-9-38" fill="none" stroke="#5c805b" strokeWidth="4"/><path d="M90 62Q54 50 67 26q28 5 23 36M87 79Q46 79 50 51q27-4 37 28M94 68q1-41 32-36 8 23-32 36M93 97q13-35 40-23-1 24-40 23" fill="#719e6c"/><path d="M90 62L73 36m21 32 24-26m-31 37L58 58m35 39 29-16" stroke="#a1c288" strokeWidth="2"/></>}
   {id==='rug'&&<><ellipse cx="90" cy="131" rx="79" ry="25" fill="#b9a7a7"/><ellipse cx="90" cy="127" rx="79" ry="25" fill="#eadacc"/><ellipse cx="90" cy="127" rx="67" ry="19" fill="none" stroke="#c3b1a0" strokeWidth="2"/><ellipse cx="90" cy="127" rx="51" ry="13" fill="none" stroke="#d8c2ad" strokeWidth="2"/><path d="M14 124l-8 1m8 7-7 3m157-10 9 1m-10 6 8 3" stroke="#e9d8c6" strokeWidth="3"/></>}
  </svg>;
-}
+});
