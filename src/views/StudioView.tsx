@@ -1,3 +1,4 @@
+import { HobbyArcade } from '../components/HobbyArcade';
 import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
@@ -193,7 +194,7 @@ export function StudioView() {
             onClick={() => setTab('hobbies')}
             className={tabClass('hobbies', true)}
           >
-            현대 취미 (4)
+            취미 · 스포츠 & 리듬
           </button>
         </div>
 
@@ -393,6 +394,7 @@ export function StudioView() {
         {/* GANEL 4: Detailed Modern Hobbies */}
         {tab === 'hobbies' && (
           <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            <div className="md:col-span-2"><HobbyArcade/></div>
             <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
               <div>
                 <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
@@ -412,70 +414,6 @@ export function StudioView() {
               >
                 취미 즐기기
               </button>
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                  피트니스 · 업적 달성
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  실내 클라이밍 &amp; 홈트
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  달성 조건: 3일 연속 출근 달성
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleHobby('홈트레이닝으로 체력과 컨디션이 회복됐어요!', 4, 15)}
-                className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-              >
-                취미 즐기기
-              </button>
-            </article>
-
-            <article
-              className={`p-4 border-2 rounded flex flex-col justify-between gap-4 h-full ${
-                isSynthUnlocked
-                  ? 'voxel-shadow-sm bg-light-surface dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container border-dashed border-light-outline dark:border-dark-outline'
-              }`}
-            >
-              <div>
-                <span
-                  className={`px-2 py-0.5 border-2 border-light-outline rounded-sm font-label text-[11px] font-bold ${
-                    isSynthUnlocked
-                      ? 'bg-light-secondary-container text-light-on-secondary-container'
-                      : 'bg-light-error-container text-light-on-error-container'
-                  }`}
-                >
-                  {isSynthUnlocked ? '음악 · 해금 완료' : '업적 필요'}
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  Lo-Fi 신디사이저 작곡
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  조건: 인테리어 1,000P 또는 마이 하우스 업적 달성
-                </p>
-              </div>
-              {isSynthUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() => handleHobby('Lo-Fi 신디사이저 비트를 작곡해 창의력이 올랐어요!', 15, 5)}
-                  className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                >
-                  취미 즐기기
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border-2 border-light-outline-variant dark:border-dark-outline-variant rounded font-label text-xs font-bold cursor-not-allowed"
-                >
-                  업적 달성 시 해금
-                </button>
-              )}
             </article>
 
             <article

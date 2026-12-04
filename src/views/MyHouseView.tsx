@@ -1,3 +1,4 @@
+import { HobbyArcade } from '../components/HobbyArcade';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
@@ -428,12 +429,13 @@ export function MyHouseView() {
         {/* TAB 3: Hobbies & Achievements */}
         {lifeTab === 'hobby' && (
           <div role="tabpanel" className="flex flex-col gap-4">
+            <HobbyArcade/>
             <div className="border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
               <h2 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-                업적 달성 시 해금되는 취미
+                나만의 취미 시간
               </h2>
               <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                연도별 키워드 탐험이나 퀴즈 업적을 달성하면 새로운 취미가 열립니다.
+                스포츠와 음악은 직접 플레이하고, 식물도 가꿔보세요.
               </p>
             </div>
 
@@ -455,45 +457,7 @@ export function MyHouseView() {
               </button>
             </article>
 
-            <article
-              className={`p-4 border-2 rounded flex items-center justify-between gap-3 ${
-                state.simAchUnlocked
-                  ? 'voxel-shadow-sm bg-light-surface dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container border-dashed border-light-outline dark:border-dark-outline'
-              }`}
-            >
-              <div>
-                <span
-                  className={`px-2 py-0.5 border-2 border-light-outline rounded-sm font-label text-[11px] font-bold ${
-                    state.simAchUnlocked
-                      ? 'bg-light-secondary-container text-light-on-secondary-container'
-                      : 'bg-light-error-container text-light-on-error-container'
-                  }`}
-                >
-                  {state.simAchUnlocked ? '방금 해금됨!' : '업적 필요: 키워드 퀴즈 3연승'}
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-1.5">
-                  신디사이저 작곡 &amp; 기타 연주
-                </h3>
-              </div>
-              {state.simAchUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() => handleHobby('신디사이저로 멋진 멜로디를 연주했어요!')}
-                  className="voxel-shadow-sm px-4 py-1.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-xs font-bold shrink-0 cursor-pointer"
-                >
-                  실행
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="px-4 py-1.5 bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border-2 border-light-outline-variant dark:border-dark-outline-variant rounded font-label text-xs font-bold shrink-0 cursor-not-allowed"
-                >
-                  잠금
-                </button>
-              )}
-            </article>
+
           </div>
         )}
       </aside>
