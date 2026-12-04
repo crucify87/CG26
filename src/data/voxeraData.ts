@@ -8,7 +8,7 @@ import type {
 
 export const IMAGES = {
   apartment: '/branding/studio-interior.webp',
-  character: '/branding/rabbit-v2-192.png',
+  character: '/branding/cg26-icon-192.png',
   hobbyStudio:
     'https://lh3.googleusercontent.com/aida/ALJJyrBMmB6mj7ZsJGg5rJ5incS8CMmQ2Itcg8uRKOsHu1QAooF7K1DBNKOfB603iG4WcyszcABSvTELVuzOe332X7h17SNz81nyhIwpr0VjHnzEEhqH3rc3pwLL9k6EQzeHi87Oiqge9u7Bj9-soq7ii3jIQ6Vzyd6LkCePRoqXEoxjcIkHO2rK6vpEA_pbG3Fnqe9Zev9Q4uLA8WyRdpUwQop0cn0JwKqzeJiF_Go4RV-Uy1DzrJgc50SHR7QBFZejvMEG',
   forest:

@@ -1,18 +1,18 @@
 {
   "id": "/",
-  "name": "VOXERA · 워크 & 라이프",
-  "short_name": "VOXERA",
+  "name": "CG26",
+  "short_name": "CG26",
   "description": "실제 활동으로 쌓는 복지와 게임 속 라이프를 함께 즐기는 공간",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f5f7fb",
-  "theme_color": "#dee6ff",
+  "theme_color": "#1c2635",
   "categories": ["productivity", "lifestyle"],
   "icons": [
-    { "src": "/branding/rabbit-v2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/branding/rabbit-v2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/branding/rabbit-v2-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/branding/cg26-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/branding/cg26-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/branding/cg26-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

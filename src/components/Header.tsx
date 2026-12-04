@@ -22,8 +22,8 @@ export function Header() {
   };
   return <>
     <aside className="workspace-sidebar" aria-label="워크스페이스">
-      <button className="workspace-brand" onClick={() => navigate('studio')} aria-label="VOXERA 스튜디오 홈">
-        <span className="brand-mark"><img src="/branding/rabbit-v2-64.png" width="40" height="40" alt=""/></span><span>VOXERA<small>WORK & LIFE</small></span>
+      <button className="workspace-brand" onClick={() => navigate('studio')} aria-label="CG26 스튜디오 홈">
+        <span className="brand-mark"><img src="/branding/cg26-icon-64.png" width="40" height="40" alt=""/></span><span>CG26<small>WORK & LIFE</small></span>
       </button>
       <div className="sidebar-section-label">나의 워크스페이스</div>
       <nav className="workspace-navigation" aria-label="주요 화면 이동">
@@ -36,11 +36,11 @@ export function Header() {
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><span className="note-icon"><Trophy size={19}/></span><strong>작은 성취가 쌓이는 곳</strong><p>일상의 미션을 즐기고<br/>나만의 라이프를 만들어보세요.</p></div>
-        <div className="workspace-profile"><span className="profile-avatar">지</span><div><strong>지우</strong><small>프로덕트 디자인팀</small></div><span className="profile-level">LV.{state.workSkillLevel}</span></div>
+        <div className="workspace-profile"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>지우</strong><small>프로덕트 디자인팀</small></div><span className="profile-level">LV.{state.workSkillLevel}</span></div>
       </div>
     </aside>
     <header className="workspace-topbar">
-      <div className="workspace-breadcrumb"><span className="mobile-brand"><img src="/branding/rabbit-v2-64.png" width="26" height="26" alt=""/> VOXERA</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
+      <div className="workspace-breadcrumb"><span className="mobile-brand"><img src="/branding/cg26-icon-64.png" width="26" height="26" alt=""/> CG26</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
       <div className="workspace-utilities">
         <button className="balance-pill" onClick={() => navigate('wallet')} aria-label={`복지 지갑, 잔액 ${state.points.toLocaleString()} 포인트`}><span>P</span>{state.points.toLocaleString()}<small>복지 P</small></button>
         <InstallApp/>
