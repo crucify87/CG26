@@ -1,6 +1,7 @@
-import { House, LayoutDashboard, WalletCards, Swords, Trophy, ShieldCheck, Moon, Sun, Volume2, VolumeX, Layers3, ChevronRight } from 'lucide-react';
+import { House, LayoutDashboard, WalletCards, Swords, Trophy, ShieldCheck, Moon, Sun, Volume2, VolumeX, ChevronRight } from 'lucide-react';
 import { useVoxera } from '../context/VoxeraContext';
 import type { AppView } from '../types/voxera';
+import { InstallApp } from './InstallApp';
 
 const SECTIONS = [
   { id: 'studio', label: '스튜디오', title: '나의 워크 & 라이프', description: '오늘의 업무를 끝내고, 나를 위한 작은 보상을 만나보세요.', icon: LayoutDashboard },
@@ -22,7 +23,7 @@ export function Header() {
   return <>
     <aside className="workspace-sidebar" aria-label="워크스페이스">
       <button className="workspace-brand" onClick={() => navigate('studio')} aria-label="VOXERA 스튜디오 홈">
-        <span className="brand-mark"><Layers3 size={23}/></span><span>VOXERA<small>WORK & LIFE</small></span>
+        <span className="brand-mark"><img src="/branding/rabbit-64.png" width="40" height="40" alt=""/></span><span>VOXERA<small>WORK & LIFE</small></span>
       </button>
       <div className="sidebar-section-label">나의 워크스페이스</div>
       <nav className="workspace-navigation" aria-label="주요 화면 이동">
@@ -39,9 +40,10 @@ export function Header() {
       </div>
     </aside>
     <header className="workspace-topbar">
-      <div className="workspace-breadcrumb"><span className="mobile-brand"><Layers3 size={19}/> VOXERA</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
+      <div className="workspace-breadcrumb"><span className="mobile-brand"><img src="/branding/rabbit-64.png" width="26" height="26" alt=""/> VOXERA</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
       <div className="workspace-utilities">
         <button className="balance-pill" onClick={() => navigate('wallet')} aria-label={`복지 지갑, 잔액 ${state.points.toLocaleString()} 포인트`}><span>P</span>{state.points.toLocaleString()}<small>복지 P</small></button>
+        <InstallApp/>
         <button className="utility-button" onClick={toggleDarkMode} aria-label={state.darkMode ? '라이트 모드 전환' : '다크 모드 전환'}>{state.darkMode ? <Sun size={19}/> : <Moon size={19}/>}</button>
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
       </div>

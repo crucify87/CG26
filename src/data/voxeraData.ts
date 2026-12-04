@@ -9,8 +9,7 @@ import type {
 export const IMAGES = {
   apartment:
     'https://lh3.googleusercontent.com/aida/ALJJyrCXiPLbb-nljsGLbwvnyc8W1rTnkEFLSpu6Zb-qM945mt3iH_sywyonyjyp0yNu1fbiwQPMvMgOMEUORprYevDlBHkiSBXStfVUuDatPQHwwc6qjoYtcoGy5yfHLYn4jEI_2QT3ub_y48kqd967e6HfDMrFJZn4xcB0QnQ8u5baL1U_H7Sj_DIJTZqQO-OtbUme0qhBQUG9GNxpRIHo_-9txSvX7sa0wN8sKKI5iU8D-XEllwKkPEDSq27100bm',
-  character:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDth-6mjg5as2-zqwCBtsX4zEvVmwSmcyhnPrzLjB0yHfKhIfO2qwfLrpEx0UHITj0eCSCQwWSGhZmxgZTPzXSaM-YCHVMjgPXaNXIgSAi56UTAe8pZteB8mOhze47be3oXOlPQLCzm1XklLM49EFWiawsuTz_xvp6qPx3J0nkeoulLwxC-Uni0UyXa_Bbu9G34CK_H-PYXlDKknNFAwaOvgvPh1UvASlBB51QCoYJPEKQGJc958ivw6J95G7iz1w',
+  character: '/branding/rabbit-192.png',
   hobbyStudio:
     'https://lh3.googleusercontent.com/aida/ALJJyrBMmB6mj7ZsJGg5rJ5incS8CMmQ2Itcg8uRKOsHu1QAooF7K1DBNKOfB603iG4WcyszcABSvTELVuzOe332X7h17SNz81nyhIwpr0VjHnzEEhqH3rc3pwLL9k6EQzeHi87Oiqge9u7Bj9-soq7ii3jIQ6Vzyd6LkCePRoqXEoxjcIkHO2rK6vpEA_pbG3Fnqe9Zev9Q4uLA8WyRdpUwQop0cn0JwKqzeJiF_Go4RV-Uy1DzrJgc50SHR7QBFZejvMEG',
   forest:

@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "VOXERA · 워크 & 라이프",
+  "short_name": "VOXERA",
+  "description": "실제 활동으로 쌓는 복지와 게임 속 라이프를 함께 즐기는 공간",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#dee6ff",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "/branding/rabbit-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/branding/rabbit-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/branding/rabbit-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
