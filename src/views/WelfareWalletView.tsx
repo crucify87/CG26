@@ -50,7 +50,7 @@ export function WelfareWalletView() {
   };
 
   return (
-    <main className="flex-1 p-5 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <main className="wallet-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left (7 cols): Claimed Coupons & Active Barcode Pass */}
       <section className="lg:col-span-7 flex flex-col gap-5">
         {/* Active Barcode Card */}

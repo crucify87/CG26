@@ -55,9 +55,9 @@ export function MyHouseView() {
     }`;
 
   return (
-    <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-[1440px] w-full mx-auto">
+    <main className="house-page flex-1 grid grid-cols-1 lg:grid-cols-12 w-full mx-auto">
       {/* Left: Isometric Modern Sims Apartment + Needs Bar */}
-      <section className="lg:col-span-7 p-5 bg-light-surface-container dark:bg-dark-surface-container-low border-b-2 lg:border-b-0 lg:border-r-2 border-light-outline dark:border-dark-outline flex flex-col gap-5">
+      <section className="house-scene lg:col-span-7 flex flex-col gap-5">
         {/* Top Action Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -78,7 +78,7 @@ export function MyHouseView() {
         </div>
 
         {/* Room Stage with Interactive Hotspots */}
-        <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden relative flex-1 min-h-[420px]">
+        <div className="house-room voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden relative min-h-[420px]">
           <VoxelImage
             src={IMAGES.apartment}
             priority
@@ -222,7 +222,7 @@ export function MyHouseView() {
       </section>
 
       {/* Right: 3-Tab Life Activity & Achievement Unlock Studio */}
-      <aside className="lg:col-span-5 p-5 bg-light-surface dark:bg-dark-surface flex flex-col gap-5">
+      <aside className="house-activities lg:col-span-5 flex flex-col gap-5">
         <div
           role="tablist"
           aria-label="라이프 활동"

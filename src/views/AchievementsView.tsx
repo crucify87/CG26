@@ -33,7 +33,7 @@ export function AchievementsView() {
     }`;
 
   return (
-    <main className="flex-1 p-5 max-w-7xl w-full mx-auto flex flex-col gap-6">
+    <main className="achievements-page flex-1 w-full mx-auto flex flex-col gap-6">
       {/* Top Summary Banner */}
       <section className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-6 grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
         <div className="flex items-center gap-3">

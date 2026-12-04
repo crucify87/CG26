@@ -56,10 +56,10 @@ export function StudioView() {
     }`;
 
   return (
-    <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-[1440px] w-full mx-auto">
+    <main className="studio-page flex-1 w-full mx-auto">
       {/* Left (5 cols): Live Room Cutaway + Sims Character Profile & Work/Hunt Sync */}
-      <aside className="lg:col-span-5 p-5 bg-light-surface-container dark:bg-dark-surface-container-low border-b-2 lg:border-b-0 lg:border-r-2 border-light-outline dark:border-dark-outline flex flex-col gap-5">
-        <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
+      <aside className="studio-overview">
+        <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
           <div className="relative">
             <VoxelImage
               src={IMAGES.apartment}
@@ -103,10 +103,10 @@ export function StudioView() {
         </div>
 
         {/* Detailed Modern Skills & Hunt Sync */}
-        <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4 flex flex-col gap-3">
+        <div className="studio-stats voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
             <h2 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface">
-              업무 능력치 &amp; 사냥 연동
+              나의 성장 현황
             </h2>
             <button
               type="button"
@@ -155,7 +155,8 @@ export function StudioView() {
       </aside>
 
       {/* Right (7 cols): Work Missions, Interior, Hobbies & Company Perks Mall */}
-      <section className="lg:col-span-7 p-5 bg-light-surface dark:bg-dark-surface flex flex-col gap-5">
+      <section className="studio-activities flex flex-col gap-5">
+        <div className="section-heading"><div><h2>오늘은 무엇을 해볼까요?</h2><p>업무부터 리프레시까지, 원하는 활동을 선택하세요.</p></div></div>
         {/* Main Category Tabs */}
         <div
           role="tablist"

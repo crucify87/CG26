@@ -11,7 +11,7 @@ function VoxeraShell() {
   const { activeView } = useVoxera();
 
   return (
-    <div className="min-h-screen flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body">
+    <div className="workspace-shell min-h-screen flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body">
       <Header />
       {activeView === 'studio' && <StudioView />}
       {activeView === 'myhouse' && <MyHouseView />}

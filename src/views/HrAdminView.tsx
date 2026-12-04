@@ -43,7 +43,7 @@ export function HrAdminView() {
     }`;
 
   return (
-    <main className="flex-1 p-5 max-w-7xl w-full mx-auto flex flex-col gap-6">
+    <main className="hr-page flex-1 w-full mx-auto flex flex-col gap-6">
       {/* Top KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4">

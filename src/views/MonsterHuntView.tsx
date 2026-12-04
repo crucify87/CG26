@@ -96,7 +96,7 @@ export function MonsterHuntView() {
     }`;
 
   return (
-    <main className="flex-1 p-5 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <main className="hunt-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left (7 cols): Voxel Monster Battle Stage */}
       <section className="lg:col-span-7 voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden flex flex-col">
         {/* Monster HP Header */}
