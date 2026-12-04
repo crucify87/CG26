@@ -1,3 +1,4 @@
+import {RoomDesigner} from '../components/RoomDesigner';
 import { HobbyArcade } from '../components/HobbyArcade';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
@@ -25,11 +26,6 @@ export function MyHouseView() {
   const handleDoWork = (delta: number, title: string) => {
     earnGameCoins(delta, title, '마이 하우스 근무');
     setSpeechMsg(`"업무를 완료해 ${delta.toLocaleString()} G를 벌었어요!"`);
-  };
-
-  const handleBuyHomebar = () => {
-    const res = buyDecor('homebar', 400, 200, '에스프레소 홈바');
-    setSpeechMsg(`"${res.message}"`);
   };
 
   const handleHobby = (msg: string) => {
@@ -78,77 +74,9 @@ export function MyHouseView() {
           </button>
         </div>
 
-        {/* Room Stage with Interactive Hotspots */}
-        <div className="house-room voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden relative min-h-[420px]">
-          <VoxelImage
-            src={IMAGES.apartment}
-            priority
-            alt="현대판 심즈 복셀 아파트 인테리어"
-            fallbackIcon="cottage"
-            className="w-full h-full object-cover min-h-[420px]"
-          />
-
-          {/* Hotspot 1: Work Desk (Unlocked) */}
-          <button
-            type="button"
-            onClick={() => setLifeTab('work')}
-            className="voxel-shadow-sm absolute top-1/4 left-6 sm:left-1/4 px-3 py-1.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-sm" aria-hidden="true">
-              work
-            </span>
-            <span>워크 데스크 (해금됨)</span>
-          </button>
-
-          {/* Hotspot 2: Interior Sofa/Plants (Unlocked) */}
-          <button
-            type="button"
-            onClick={() => setLifeTab('interior')}
-            className="voxel-shadow-sm absolute bottom-1/3 left-10 sm:left-1/3 px-3 py-1.5 bg-light-secondary text-light-on-secondary border-2 border-light-outline rounded font-label text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-sm" aria-hidden="true">
-              chair
-            </span>
-            <span>거실 인테리어 (해금됨)</span>
-          </button>
-
-          {/* Hotspot 3: Hobby Corner */}
-          <button
-            type="button"
-            onClick={() => setLifeTab('hobby')}
-            className="voxel-shadow-sm absolute top-1/3 right-6 sm:right-1/4 px-3 py-1.5 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border-2 border-light-outline dark:border-dark-outline rounded font-label text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-          >
-            <span
-              className={`material-symbols-outlined text-sm ${
-                state.simAchUnlocked
-                  ? 'text-light-primary dark:text-dark-primary'
-                  : 'text-light-error dark:text-dark-error'
-              }`}
-              aria-hidden="true"
-            >
-              {state.simAchUnlocked ? 'music_note' : 'lock'}
-            </span>
-            <span>{state.simAchUnlocked ? '취미 코너 (해금됨!)' : '취미 코너 (업적 필요)'}</span>
-          </button>
-
-          {/* Character Speech Bubble */}
-          <div className="voxel-shadow-sm absolute bottom-4 left-4 right-4 sm:right-auto bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded p-3 flex items-center gap-3 sm:max-w-sm">
-            <VoxelImage
-              src={IMAGES.character}
-              alt="마이 심 캐릭터"
-              fallbackIcon="face"
-              className="w-11 h-11 rounded border-2 border-light-outline dark:border-dark-outline object-cover shrink-0"
-            />
-            <div className="min-w-0">
-              <p className="font-label text-[11px] font-bold text-light-primary dark:text-dark-primary">
-                오늘의 기분 · 의욕 충만
-              </p>
-              <p className="font-body text-xs text-light-on-surface dark:text-dark-on-surface leading-snug">
-                {speechMsg}
-              </p>
-            </div>
-          </div>
-        </div>
+        <RoomDesigner initialCatalog={false}/>
+        <div className="flex flex-wrap gap-2"><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('work')}>워크 데스크 · 일하기</button><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('interior')}>인테리어 안내</button><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('hobby')}>취미 코너</button></div>
+        <p className="text-xs px-2">{speechMsg}</p>
 
         {/* Sims-Style Needs & Mood Gauges */}
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -358,73 +286,7 @@ export function MyHouseView() {
         )}
 
         {/* TAB 2: Interior */}
-        {lifeTab === 'interior' && (
-          <div role="tabpanel" className="flex flex-col gap-4">
-            <div className="border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
-              <h2 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-                모던 복셀 인테리어
-              </h2>
-              <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                모은 게임 골드와 달성 업적으로 나만의 방을 꾸며보세요.
-              </p>
-            </div>
-
-            <VoxelImage
-              src={IMAGES.hobbyStudio}
-              alt="모던 복셀 가구 세트"
-              fallbackIcon="weekend"
-              className="w-full h-44 object-cover border-2 border-light-outline dark:border-dark-outline rounded"
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="voxel-shadow-sm p-3 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-3">
-                <div>
-                  <span className="font-label text-[11px] font-bold text-light-secondary dark:text-dark-secondary">
-                    보유 중
-                  </span>
-                  <h3 className="font-title text-sm font-bold text-light-on-surface dark:text-dark-on-surface mt-0.5">
-                    듀얼 모니터 데스크
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSpeechMsg('"듀얼 모니터 데스크에서 작업 능률이 오르고 있어요!"')}
-                  className="voxel-shadow-sm w-full py-1.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold cursor-pointer"
-                >
-                  배치됨
-                </button>
-              </div>
-
-              <div className="voxel-shadow-sm p-3 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-3">
-                <div>
-                  <span className="font-label text-[11px] font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                    400 G · 해금
-                  </span>
-                  <h3 className="font-title text-sm font-bold text-light-on-surface dark:text-dark-on-surface mt-0.5">
-                    에스프레소 홈바
-                  </h3>
-                </div>
-                {state.placedDecorIds.includes('homebar') ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-1.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold"
-                  >
-                    배치 완료
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleBuyHomebar}
-                    className="voxel-shadow-sm w-full py-1.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-xs font-bold cursor-pointer"
-                  >
-                    구매 및 배치
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+        {lifeTab === 'interior' && <div role="tabpanel" className="equipment-card"><h2 className="font-bold mb-2">나만의 방 자유 배치</h2><p className="text-xs leading-relaxed">방 위의 ‘배치 편집’을 누르세요. 소품은 드래그하거나, 보관함에서 선택한 뒤 원하는 바닥 위치를 누르면 배치할 수 있습니다. 구매·보관함에서 새 소품을 구매하고, 보유한 소품은 자유롭게 옮기거나 다시 보관할 수 있습니다.</p><p className="text-xs mt-3">게임 골드 {state.gameCoins.toLocaleString()} G · 인테리어 {state.deco}점</p></div>}
 
         {/* TAB 3: Hobbies & Achievements */}
         {lifeTab === 'hobby' && (

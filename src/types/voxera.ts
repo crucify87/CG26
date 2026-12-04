@@ -1,3 +1,4 @@
+import type { DecorLayout } from '../utils/decor';
 export type AppView = 'studio' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'hr';
 
 export type GearSlot = 'weapon' | 'helmet' | 'armor' | 'shield' | 'boots' | 'belt' | 'ring' | 'necklace';
@@ -101,6 +102,7 @@ export interface VoxeraState {
   perks: string[];
   usedPerks: string[];
   placedDecorIds: string[];
+  decorLayout: DecorLayout;
   claimedTrophies: string[];
   simAchUnlocked: boolean;
   creativity: number;

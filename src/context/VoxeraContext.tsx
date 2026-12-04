@@ -1,3 +1,5 @@
+import { DECOR_ITEMS, migrateDecor, placeDecor, purchaseDecor } from '../utils/decor';
+import type {DecorPlacement} from '../utils/decor';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_GEAR,
@@ -42,6 +44,7 @@ const DEFAULT_STATE: VoxeraState = {
   perks: [],
   usedPerks: [],
   placedDecorIds: ['desk_monitor'],
+  decorLayout: migrateDecor(['desk_monitor'],undefined),
   claimedTrophies: [],
   simAchUnlocked: false,
   creativity: 50,
@@ -87,6 +90,7 @@ function loadInitialState(): VoxeraState {
         placedDecorIds: Array.isArray(parsed.placedDecorIds)
           ? parsed.placedDecorIds
           : DEFAULT_STATE.placedDecorIds,
+        decorLayout: migrateDecor(Array.isArray(parsed.placedDecorIds)?parsed.placedDecorIds:DEFAULT_STATE.placedDecorIds,parsed.decorLayout),
         claimedTrophies: Array.isArray(parsed.claimedTrophies)
           ? parsed.claimedTrophies
           : DEFAULT_STATE.claimedTrophies,
@@ -121,6 +125,7 @@ interface VoxeraContextValue {
   earnGameCoins: (delta: number, title: string, subtitle?: string) => void;
   redeemPerk: (couponId: string) => { ok: boolean; message: string };
   useCouponInWallet: (couponId: string) => { ok: boolean; message: string };
+  moveDecor: (id:string,position:DecorPlacement|null) => void;
   buyDecor: (
     decorId: string,
     cost: number,
@@ -395,36 +400,16 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     return { ok: true, message: `[${coupon.title}] 복지 혜택 사용 처리가 완료되었습니다!` };
   };
 
-  const buyDecor = (
-    decorId: string,
-    cost: number,
-    decoGain: number,
-    title: string
-  ): { ok: boolean; message: string } => {
-    if (currentState.current.placedDecorIds.includes(decorId)) {
-      return { ok: true, message: `[${title}] 항목은 이미 오피스에 배치되어 있어요!` };
-    }
-    if (currentState.current.gameCoins < cost) {
-      playVoxelSound('hit', state.muted);
-      return {
-        ok: false,
-        message: '게임 골드가 부족해요! 사냥이나 가상 직업 활동으로 골드를 모아보세요.',
-      };
-    }
-
-    playVoxelSound('redeem', state.muted);
-    setState((prev) => {
-      return {
-        ...prev,
-        gameCoins: prev.gameCoins - cost,
-        deco: prev.deco + decoGain,
-        placedDecorIds: [...prev.placedDecorIds, decorId],
-
-      };
-    });
-
-    return { ok: true, message: `[${title}]을(를) 오피스에 배치했어요! (인테리어 +${decoGain} P)` };
+  const buyDecor = (id:string,_cost:number,_gain:number,_title:string):{ok:boolean;message:string} => {
+    const before=currentState.current;const item=DECOR_ITEMS.find(i=>i.id===id);
+    if(!item)return {ok:false,message:'소품 정보를 찾을 수 없습니다.'};
+    if(before.placedDecorIds.includes(id))return {ok:true,message:'보유한 소품입니다. 방에서 위치를 선택해 배치하세요.'};
+    const next=purchaseDecor(before,id);
+    if(next===before)return {ok:false,message:'게임 골드가 부족하거나 소품의 해금 조건을 충족하지 못했습니다.'};
+    setState(()=>next);playVoxelSound('redeem',before.muted);
+    return {ok:true,message:item.name+' 구매 완료! 원하는 위치로 옮겨 배치하세요.'};
   };
+  const moveDecor=(id:string,position:DecorPlacement|null)=>setState(prev=>placeDecor(prev,id,position));
 
   const enjoyHobby = (creativityBoost: number, energyBoost: number) => {
     playVoxelSound('coin', state.muted);
@@ -556,6 +541,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     redeemPerk,
     useCouponInWallet,
     buyDecor,
+    moveDecor,
     enjoyHobby,
     recordMonsterKill,
     equipGear,

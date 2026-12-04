@@ -1,3 +1,4 @@
+import {RoomDesigner} from '../components/RoomDesigner';
 import { HobbyArcade } from '../components/HobbyArcade';
 import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
@@ -23,17 +24,10 @@ export function StudioView() {
     '게임은 골드와 장비를, 실제 사내 활동은 승인 후 복지 포인트를 지급합니다.'
   );
 
-  const isMoodLightUnlocked = state.deco >= 1000;
-  const isSynthUnlocked = state.simAchUnlocked || state.deco >= 1000;
   const isDroneUnlocked = state.gamePeakCoins >= 5000 || doneAchievementsCount >= 4;
 
   const handleRedeem = (id: string) => {
     const res = redeemPerk(id);
-    setLogMsg(res.message);
-  };
-
-  const handleDecor = (decorId: string, cost: number, gain: number, title: string) => {
-    const res = buyDecor(decorId, cost, gain, title);
     setLogMsg(res.message);
   };
 
@@ -185,7 +179,7 @@ export function StudioView() {
             onClick={() => setTab('decor')}
             className={tabClass('decor')}
           >
-            인테리어 (4)
+            인테리어 · 자유 배치
           </button>
           <button
             type="button"
@@ -251,145 +245,7 @@ export function StudioView() {
         )}
 
         {/* GANEL 3: Detailed Modern Interior */}
-        {tab === 'decor' && (
-          <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                  데스크테리어 · 배치됨
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  울트라와이드 듀얼 모니터
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  효과: 작업 효율 +15% · 인테리어 +180P
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLogMsg('울트라와이드 듀얼 모니터가 현재 데스크에 배치되어 있어요!')}
-                className="w-full py-2 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded font-label text-xs font-bold text-light-on-surface dark:text-dark-on-surface cursor-pointer"
-              >
-                현재 배치 중
-              </button>
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <span className="px-2 py-0.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold tabular-nums">
-                  거실 · 450 G
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  모듈러 소파 &amp; 플랜테리어
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  효과: 휴식 회복 +20% · 인테리어 +220P
-                </p>
-              </div>
-              {state.placedDecorIds.includes('sofa') ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold"
-                >
-                  배치 완료
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleDecor('sofa', 450, 220, '모듈러 소파 & 플랜테리어')}
-                  className="voxel-shadow-sm w-full py-2 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                >
-                  구매 및 배치
-                </button>
-              )}
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <span className="px-2 py-0.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold tabular-nums">
-                  홈카페 · 600 G
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  스페셜티 에스프레소 머신
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  효과: 에너지 회복 +30% · 인테리어 +260P
-                </p>
-              </div>
-              {state.placedDecorIds.includes('espresso') ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold"
-                >
-                  배치 완료
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleDecor('espresso', 600, 260, '스페셜티 에스프레소 머신')}
-                  className="voxel-shadow-sm w-full py-2 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                >
-                  구매 및 배치
-                </button>
-              )}
-            </article>
-
-            <article
-              className={`p-4 border-2 rounded flex flex-col justify-between gap-4 h-full ${
-                isMoodLightUnlocked
-                  ? 'voxel-shadow-sm bg-light-surface dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container border-dashed border-light-outline dark:border-dark-outline'
-              }`}
-            >
-              <div>
-                <span
-                  className={`px-2 py-0.5 border-2 border-light-outline rounded-sm font-label text-[11px] font-bold ${
-                    isMoodLightUnlocked
-                      ? 'bg-light-secondary-container text-light-on-secondary-container'
-                      : 'bg-light-error-container text-light-on-error-container'
-                  }`}
-                >
-                  {isMoodLightUnlocked ? '조명 · 800 G (해금됨)' : '업적 필요'}
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  스마트 무드 조명 &amp; 사운드바
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  조건: 인테리어 지수 1,000P 달성 (현재 {state.deco.toLocaleString()}P)
-                </p>
-              </div>
-              {state.placedDecorIds.includes('moodlight') ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold"
-                >
-                  배치 완료
-                </button>
-              ) : isMoodLightUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleDecor('moodlight', 800, 320, '스마트 무드 조명 & 사운드바')
-                  }
-                  className="voxel-shadow-sm w-full py-2 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                >
-                  구매 및 배치
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border-2 border-light-outline-variant dark:border-dark-outline-variant rounded font-label text-xs font-bold cursor-not-allowed"
-                >
-                  업적 달성 시 해금
-                </button>
-              )}
-            </article>
-          </div>
-        )}
+        {tab === 'decor' && <div role="tabpanel"><RoomDesigner/></div>}
 
         {/* GANEL 4: Detailed Modern Hobbies */}
         {tab === 'hobbies' && (
