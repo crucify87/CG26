@@ -1,3 +1,4 @@
+import { HUNT_STAGES, waveMonsters } from './huntWaves';
 import type { HuntingZone, MonsterInfo } from '../types/voxera';
 
 export const FIELD = { width: 9, height: 7 };
@@ -17,9 +18,10 @@ export type CombatAction = { type: 'start' | 'pause' | 'tick' | 'potion' }
   | { type: 'attack'; skill: boolean; roll?: number };
 export const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
 export function createCombat(zone: HuntingZone, wave = 1): CombatState {
+  wave=Math.max(1,Math.min(HUNT_STAGES[zone.id].waves,Math.floor(wave)||1));
   return {
     hero: { x: 2, y: 3, hp: 200, mp: 100 },
-    enemies: zone.monsters.map((info, id) => ({ id, info, x: 6 + id % 2, y: 1 + id * 2,
+    enemies: waveMonsters(zone,wave).map((info, id) => ({ id, info, x: 6 + id % 2, y: 1 + id % 3 * 2,
       hp: Math.round(info.maxHp * (1 + (wave - 1) * .12)), maxHp: Math.round(info.maxHp * (1 + (wave - 1) * .12)),
       nextAction: 1100 + id * 350, warning: false })),
     status: 'ready', clock: 0, cooldown: 0, moveAt: 0, potions: 3, wave,

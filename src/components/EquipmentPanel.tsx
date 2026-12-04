@@ -34,8 +34,8 @@ export function EquipmentPanel() {
       <div className="equipment-filters" aria-label="장비 분류">{([{id:'all',label:'전체'},{id:'weapon',label:'무기'},{id:'armor',label:'방어구'},{id:'accessories',label:'액세서리'}] as const).map(f=><button key={f.id} aria-pressed={filter===f.id} onClick={()=>setFilter(f.id)}>{f.label}</button>)}</div>
       <div className="equipment-inventory">{filtered.length===0?<p>아직 보유한 장비가 없습니다. 사냥으로 모아보세요.</p>:filtered.map(item=>{
         const slot=SLOTS.find(s=>state.equippedIds[s]===item.id);
-        return <article className="inventory-item" key={item.id} aria-label={item.name}>
-          <div className="inventory-description"><span>{item.kind}{slot?` · ${SLOT_LABELS[slot]} 착용 중`:''}</span><h4>{item.name}</h4><p>{item.stat}</p></div>
+        return <article className={`inventory-item ${item.rarity==='legendary'?'is-legendary':''}`} key={item.id} aria-label={item.name}>
+          <div className="inventory-description"><span>{item.kind}{slot?` · ${SLOT_LABELS[slot]} 착용 중`:''}</span><h4>{item.rarity==='legendary'?'★ 전설 · ':''}{item.name}</h4><p>{item.stat}</p></div>
           <div className="inventory-actions">{item.slot==='ring'?<>
             <button disabled={slot==='ring1'} onClick={()=>wear(item.id,'ring1')} aria-label={`${item.name}, 반지 1에 착용`}>{slot==='ring1'?'반지 1 착용 중':'반지 1'}</button>
             <button disabled={slot==='ring2'} onClick={()=>wear(item.id,'ring2')} aria-label={`${item.name}, 반지 2에 착용`}>{slot==='ring2'?'반지 2 착용 중':'반지 2'}</button>

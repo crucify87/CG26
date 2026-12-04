@@ -73,7 +73,7 @@ export const HUNTING_ZONES: HuntingZone[] = [
     img: IMAGES.volcano,
     monsters: [
       { tier: 'STAGE 4-1', kind: 'lava', attack: 36, name: '용암 옵시디언 기사', maxHp: 350, reward: 1200 },
-      { tier: 'BOSS', kind: 'dragon', attack: 42, name: '골든 엠버 드래곤', maxHp: 450, reward: 1800 },
+      { tier: 'STAGE 4-2', kind: 'dragon', attack: 42, name: '엠버 비룡', maxHp: 450, reward: 1800 },
       { tier: 'STAGE 4-3', kind: 'imp', attack: 27, name: '불씨 꼬마 악마', maxHp: 220, reward: 780 },
     ],
     drops: ['axe1', 'armor2', 'acc2', 'shield1', 'belt1', 'necklace1'],
@@ -81,6 +81,10 @@ export const HUNTING_ZONES: HuntingZone[] = [
 ];
 
 export const ALL_GEAR: GearItem[] = [
+  {id:'legend_forest',rarity:'legendary',slot:'weapon',kind:'전설 검',name:'세계수의 서약',atk:46,def:8,crit:15,stat:'공격 +46 · 방어 +8 · 치명 +15%'},
+  {id:'legend_frost',rarity:'legendary',slot:'armor',kind:'전설 갑옷',name:'영겁의 서리 갑옷',atk:8,def:38,crit:5,stat:'공격 +8 · 방어 +38 · 치명 +5%'},
+  {id:'legend_neon',rarity:'legendary',slot:'ring',kind:'전설 반지',name:'제로 코어의 인장',atk:24,def:16,crit:22,stat:'공격 +24 · 방어 +16 · 치명 +22%'},
+  {id:'legend_ember',rarity:'legendary',slot:'weapon',kind:'전설 도끼',name:'종말의 용염',atk:85,def:12,crit:20,stat:'공격 +85 · 방어 +12 · 치명 +20%'},
   {
     id: 'starter_sword',
     slot: 'weapon',

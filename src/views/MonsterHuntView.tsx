@@ -1,3 +1,4 @@
+import { HUNT_STAGES } from '../utils/huntWaves';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { HuntingArena } from '../components/HuntingArena';
@@ -24,7 +25,7 @@ export function MonsterHuntView() {
               사냥터 선택
             </h3>
             <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              4개 지역 · 12종 몬스터
+              4개 레벨 구간 · 지역별 보스
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -69,7 +70,7 @@ export function MonsterHuntView() {
                           : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                       }`}
                     >
-                      {z.dropHint}
+                      {HUNT_STAGES[z.id].waves}웨이브 · 최종 보스 · 전설 20%
                     </span>
                   </div>
                 </button>

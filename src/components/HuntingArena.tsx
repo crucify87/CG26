@@ -1,3 +1,5 @@
+import { ALL_GEAR } from '../data/voxeraData';
+import { HUNT_STAGES, LEGENDARY_DROP_RATE, rollHuntDrop } from '../utils/huntWaves';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, FlaskConical, Heart, Pause, Play, RotateCcw, Sparkles, Swords, Zap } from 'lucide-react';
 import type { HuntingZone } from '../types/voxera';
@@ -11,6 +13,8 @@ type Props = { playerName: string; zone: HuntingZone; stats: CombatStats; muted:
 const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 100}%`, top: `${(p.y + .5) / FIELD.height * 100}%` });
 
 export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
+  const stage=HUNT_STAGES[zone.id];
+  const [loot,setLoot]=useState<string[]>([]);
   const [battle, setBattle] = useState(() => createCombat(zone));
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
@@ -26,7 +30,9 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
     for (const enemy of next.enemies) {
       if (enemy.hp === 0 && !rewarded.current.has(enemy.id)) {
         rewarded.current.add(enemy.id);
-        const drop = zone.drops[Math.floor(Math.random() * zone.drops.length)];
+        const drop = rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
+        const item=ALL_GEAR.find(g=>g.id===drop);
+        if(item)setLoot(previous=>[(item.rarity==='legendary'?'★ 전설 획득! ':'장비 획득 · ')+item.name,...previous].slice(0,4));
         config.current.onKill(enemy.info.name, zone.name, enemy.info.reward, drop);
       }
     }
@@ -47,7 +53,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   const startHold = (dx: number, dy: number) => { stopHold(); move(dx, dy); hold.current = setInterval(() => actionRef.current({ type: 'move', dx, dy }), 130); };
   const attack = (skill: boolean) => act({ type: 'attack', skill, roll: Math.random() });
   const reset = (nextWave: boolean) => {
-    stopHold(); rewarded.current.clear(); commit(createCombat(zone, nextWave ? current.current.wave + 1 : current.current.wave));
+    stopHold(); rewarded.current.clear(); setLoot([]); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave));
   };
   const fighting = battle.status === 'fighting';
   const alive = battle.enemies.filter(e => e.hp > 0);
@@ -64,7 +70,8 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   };
 
   return <section className="hunting-game" data-status={battle.status} aria-label="실시간 몬스터 사냥" onKeyDown={keyDown}>
-    <div className="hunt-game-top"><div><span className="hunt-eyebrow">LIVE HUNT · WAVE {battle.wave}</span><h2>{zone.name}</h2></div><button className="hunt-icon-button" disabled={!fighting && battle.status !== 'paused'} onClick={() => act({ type: fighting ? 'pause' : 'start' })} aria-label={fighting ? '전투 일시정지' : '전투 재개'}>{fighting ? <Pause size={17}/> : <Play size={17}/>}</button></div>
+    <div className="hunt-game-top"><div><span className="hunt-eyebrow">Lv.{stage.level+battle.wave-1} · WAVE {battle.wave} / {stage.waves}{battle.wave===stage.waves?' · BOSS':''}</span><h2>{zone.name}</h2></div><button className="hunt-icon-button" disabled={!fighting && battle.status !== 'paused'} onClick={() => act({ type: fighting ? 'pause' : 'start' })} aria-label={fighting ? '전투 일시정지' : '전투 재개'}>{fighting ? <Pause size={17}/> : <Play size={17}/>}</button></div>
+    <p className="combat-help">최종 {stage.waves}웨이브: {stage.boss.name} · 보스 처치 시 전설 장비 {LEGENDARY_DROP_RATE*100}% 확률<br/>전설 보상: {ALL_GEAR.find(g=>g.id===stage.legend)?.name}</p>
     <div className="hunter-vitals" aria-label="내 전투 상태">
       <div><div><span><Heart size={13}/> 내 HP</span><strong data-testid="hero-hp">{battle.hero.hp} / 200</strong></div><div className="vital-track" role="progressbar" aria-label="내 HP" aria-valuenow={battle.hero.hp} aria-valuemin={0} aria-valuemax={200}><i style={{width:`${battle.hero.hp/2}%`}}/></div></div>
       <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / 100</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={100}><i style={{width:`${battle.hero.mp}%`}}/></div></div>
@@ -73,16 +80,16 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div className="field-grid" aria-hidden="true"/>
       <span className="field-tag">{zone.diff} · 남은 몬스터 {alive.length} / {battle.enemies.length}</span>
       {[{x:0,y:0},{x:8,y:0},{x:0,y:6},{x:8,y:6}].map((p,i)=><span className="field-decoration" style={positionStyle(p)} key={i} aria-hidden="true">{zone.id===0?'♣':zone.id===1?'◆':zone.id===2?'▥':'▲'}</span>)}
-      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={positionStyle(enemy)} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
+      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${enemy.info.boss?'is-boss':''} ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={positionStyle(enemy)} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
         {enemy.warning && enemy.hp>0 && <div className="attack-warning" aria-hidden="true"/>}
-        <span className="entity-name">{enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><CombatSprite kind={enemy.info.kind}/>
+        <span className="entity-name">{enemy.info.boss?'BOSS · ':''}Lv.{enemy.info.level} {enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><CombatSprite kind={enemy.info.kind}/>
       </div>)}
       <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">{playerName} · 나</span><CombatSprite kind="hero"/>
         {battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
       </div>
       {battle.effects.map(fx=><span key={fx.id} style={positionStyle(fx)} className={`damage-float ${fx.type}`} aria-hidden="true">{fx.text}</span>)}
-      {!fighting && <div className="combat-overlay"><span className="overlay-symbol">{battle.status==='victory'?<Sparkles/>:battle.status==='defeated'?<Heart/>:<Swords/>}</span><h3>{({ ready: '사냥을 시작할까요?', paused: '잠시 쉬어가는 중', victory: '사냥 성공!', defeated: '다시 도전해보세요' } as Record<string,string>)[battle.status]}</h3><p>{battle.status==='ready'?'이동하며 공격하고, 붉은 원을 피하세요.':battle.status==='victory'?'게임 골드와 장비가 지급되었습니다. 복지 포인트와 별개입니다.':battle.status==='defeated'?'HP가 모두 소진됐어요. 회복 후 다시 출발하세요.':'전투가 멈춰 있습니다. 준비되면 이어서 플레이하세요.'}</p>
-        {battle.status==='ready'||battle.status==='paused'?<button className="hunt-primary" onClick={()=>{act({type:'start'}); field.current?.focus({preventScroll:true});}}><Play size={15}/>{battle.status==='paused'?'전투 재개':'전투 시작'}</button>:<button className="hunt-primary" onClick={()=>reset(battle.status==='victory')}><RotateCcw size={15}/>{battle.status==='victory'?'다음 웨이브':'회복 후 재도전'}</button>}
+      {!fighting && <div className="combat-overlay"><span className="overlay-symbol">{battle.status==='victory'?<Sparkles/>:battle.status==='defeated'?<Heart/>:<Swords/>}</span><h3>{({ ready: '사냥을 시작할까요?', paused: '잠시 쉬어가는 중', victory: battle.wave===stage.waves?'최종 보스 토벌 완료!':'웨이브 클리어!', defeated: '다시 도전해보세요' } as Record<string,string>)[battle.status]}</h3><p>{battle.status==='ready'?'이동하며 공격하고, 붉은 원을 피하세요.':battle.status==='victory'?'게임 골드와 장비가 지급되었습니다. 복지 포인트와 별개입니다.':battle.status==='defeated'?'HP가 모두 소진됐어요. 회복 후 다시 출발하세요.':'전투가 멈춰 있습니다. 준비되면 이어서 플레이하세요.'}</p>
+        {battle.status==='ready'||battle.status==='paused'?<button className="hunt-primary" onClick={()=>{act({type:'start'}); field.current?.focus({preventScroll:true});}}><Play size={15}/>{battle.status==='paused'?'전투 재개':'전투 시작'}</button>:<button className="hunt-primary" onClick={()=>reset(battle.status==='victory')}><RotateCcw size={15}/>{battle.status==='victory'?(battle.wave===stage.waves?'1웨이브부터 다시 도전':'다음 웨이브'):'회복 후 재도전'}</button>}
       </div>}
     </div>
     <div className="combat-target"><Crosshair size={15}/><span>{target ? `가까운 적 · ${target.info.name}` : '모든 몬스터 처치 완료'}</span><strong>{target ? `${target.hp} / ${target.maxHp} HP` : 'CLEAR'}</strong></div>
@@ -93,6 +100,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div className="combat-actions"><button className="attack-button" disabled={!fighting} onClick={()=>attack(false)}><Swords size={19}/><strong>기본 공격</strong><small>J · MP +5</small></button><button className="skill-button" disabled={!fighting||battle.hero.mp<SKILL_COST} onClick={()=>attack(true)}><Sparkles size={19}/><strong>광역 필살기</strong><small>K · MP -25</small></button><button className="potion-button" disabled={!fighting||!battle.potions} onClick={()=>act({type:'potion'})}><FlaskConical size={19}/><strong>회복 물약</strong><small>H · {battle.potions}개</small></button></div>
     </div>
     <p className="combat-help">PC: 방향키 / WASD 이동 · J 공격 · K 필살기 · H 회복<br/>터치: 방향 버튼을 길게 눌러 이동 · 기본 공격 사거리 1칸 / 필살기 3칸</p>
+    {loot.length>0&&<div className="hunt-loot" role="status">{loot.map((message,i)=><p key={i} className={message.startsWith('★')?'legendary-loot':''}>{message}</p>)}</div>}
     <div className="combat-log" role="log" aria-live="polite" aria-relevant="text"><strong>전투 기록</strong>{battle.log.map((entry,i)=><p key={`${i}-${entry}`}>{entry}</p>)}</div>
   </section>;
 }

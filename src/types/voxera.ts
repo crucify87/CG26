@@ -5,6 +5,7 @@ export type EquippedSlot = Exclude<GearSlot, 'ring'> | 'ring1' | 'ring2';
 export type EquipmentIds = Record<EquippedSlot, string | null>;
 
 export interface GearItem {
+  rarity?: 'legendary';
   id: string;
   slot: GearSlot;
   kind: string;
@@ -16,6 +17,8 @@ export interface GearItem {
 }
 
 export interface MonsterInfo {
+  boss?: boolean;
+  level?: number;
   kind: 'slime' | 'wolf' | 'bat' | 'golem' | 'yeti' | 'wisp' | 'knight' | 'robot' | 'spider' | 'lava' | 'dragon' | 'imp';
   attack: number;
   tier: string;

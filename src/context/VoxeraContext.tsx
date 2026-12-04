@@ -436,7 +436,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   };
 
   const recordMonsterKill = (monsterName: string, zoneName: string, reward: number, dropId: string): GearItem => {
-    const dropItem=ALL_GEAR.find(g=>g.id===dropId)||ALL_GEAR[3];
+    const dropItem=ALL_GEAR.find(g=>g.id===dropId)||ALL_GEAR.find(g=>g.id==='sword1')!;
     playVoxelSound('victory',state.muted);
     setState(prev=>({...awardGameCoins(prev,reward),kills:prev.kills+1,
       inventoryIds:prev.inventoryIds.includes(dropItem.id)?prev.inventoryIds:[dropItem.id,...prev.inventoryIds]}));
