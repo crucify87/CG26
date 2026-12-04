@@ -17,7 +17,7 @@ import { couponStatus, resolveHrRequest } from '../utils/welfare';
 import { ACTIVITY_POLICIES, seoulToday } from '../data/activityPolicies';
 import { awardGameCoins, resolveActivity, validateActivity } from '../utils/rewards';
 import type { ActivityRequest } from '../types/voxera';
-import { DEFAULT_MEMBERS, DEFAULT_TEAMS, SELF_ID, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from '../utils/personnel';
+import { DEFAULT_MEMBERS, DEFAULT_TEAMS, SELF_ID, resetMemberPoints, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from '../utils/personnel';
 import type { CompanyMember } from '../types/voxera';
 import { equipmentStats, equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 
@@ -139,6 +139,7 @@ interface VoxeraContextValue {
   claimTrophy: (id: string, rewardPts: number, title: string) => boolean;
   unlockSimAchievement: () => boolean;
   decideHrRequest: (id: number, status: HrRequestStatus) => void;
+  resetHrPoints: (target:string) => string;
   grantHrBonus: (target: string, amount: number, reason: string) => string;
   submitActivity: (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {ok:boolean;message:string};
   reviewActivity: (id:string,status:'approved'|'rejected',note:string) => boolean;
@@ -496,6 +497,13 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     const label=target==='all' ? '등록 임직원 '+before.members.length+'명' : target.startsWith('team:') ? teamLabel(before.teams,target.slice(5))+' '+next.pointGrants[0].memberIds.length+'명' : before.members.find(m=>m.id===target)?.name;
     return label+'에게 1인당 '+amount.toLocaleString()+' P를 지급했습니다.';
   };
+  const resetHrPoints = (target:string) => {
+    const before=currentState.current;
+    const next=resetMemberPoints(before,target,crypto.randomUUID(),formatNowTime());
+    if(next===before)return '초기화할 복지 포인트가 없습니다.';
+    setState(()=>next);
+    return '선택한 대상의 복지 포인트 잔액을 0 P로 초기화했습니다.';
+  };
   const updateMember = (id:string|undefined,name:string,teamId:string) => {
     const before=currentState.current;const next=saveMember(before,id||crypto.randomUUID(),name,teamId);
     if(next===before)return {ok:false,message:'이름은 1~30자로 입력하고 소속 팀을 선택해 주세요.'};
@@ -556,6 +564,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     unlockSimAchievement,
     decideHrRequest,
     grantHrBonus,
+    resetHrPoints,
     submitActivity,
     reviewActivity,
     toggleDarkMode,

@@ -8,8 +8,9 @@ import type { HrRequestStatus } from '../types/voxera';
 type ReqFilter = 'all' | 'pending' | 'approved';
 
 export function HrAdminView() {
-  const { state, decideHrRequest, grantHrBonus } = useVoxera();
+  const { state, decideHrRequest, grantHrBonus, resetHrPoints } = useVoxera();
 
+  const [resetTarget,setResetTarget]=useState<{id:string;label:string}|null>(null);
   const [filter, setFilter] = useState<ReqFilter>('all');
   const [target, setTarget] = useState<string>(SELF_ID);
   const [teamScope,setTeamScope]=useState('all');
@@ -249,6 +250,20 @@ export function HrAdminView() {
                 </button>
               </div>
             </div>
+          </div>
+
+          <div className="equipment-card flex flex-col gap-3">
+            <h3 className="font-bold text-sm">복지 포인트 초기화</h3>
+            <p className="text-xs">위에서 선택한 임직원·팀·전체 대상의 잔액을 0 P로 변경합니다. 지급·사용 이력과 게임 골드, 장비는 유지됩니다.</p>
+            {resetTarget ? <div role="alert" className="flex flex-col gap-2">
+              <p className="text-sm font-bold">{resetTarget.label}의 복지 포인트를 초기화할까요?</p>
+              <p className="text-xs">초기화한 잔액은 복구할 수 없습니다.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="px-3 py-2 rounded border-2 bg-light-error-container text-light-on-error-container" onClick={()=>{setHrLog(resetHrPoints(resetTarget.id));setResetTarget(null);}}>0 P로 초기화 확정</button>
+                <button type="button" className="px-3 py-2 rounded border-2" onClick={()=>setResetTarget(null)}>취소</button>
+              </div>
+            </div> : <button type="button" className="px-3 py-2 rounded border-2 bg-light-error-container text-light-on-error-container" onClick={()=>setResetTarget({id:target,label:target==='all'?'전체 임직원':target.startsWith('team:')?teamLabel(state.teams,target.slice(5)):state.members.find(m=>m.id===target)?.name||'선택한 대상'})}>선택 대상 포인트 초기화</button>}
+            <p role="status" className="text-xs">{hrLog}</p>
           </div>
 
           <div className="equipment-card"><h3 className="font-bold text-sm mb-3">등록 임직원 포인트</h3><p className="hr-target-summary">다른 임직원에게 지급하면 내 복지 잔액은 증가하지 않습니다. 이름·팀 설정에서 지급 대상을 추가하거나 수정하세요.</p><div className="hr-member-balances">{state.members.map(member=><div key={member.id}><span>{member.name}<br/><small>{teamLabel(state.teams,member.teamId)}</small></span><strong>{(member.id===SELF_ID?state.points:member.points).toLocaleString()} P</strong></div>)}</div></div>

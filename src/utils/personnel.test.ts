@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { VoxeraState } from '../types/voxera';
-import { grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from './personnel';
+import { resetMemberPoints, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from './personnel';
 function fixture():VoxeraState {
   return {teams:[{id:'design',name:'디자인팀'},{id:'dev',name:'개발팀'}],members:[{id:'self',name:'지우',teamId:'design',points:1000},{id:'other',name:'민수',teamId:'dev',points:50}],points:1000,peakPoints:1000,totalIssued:1050,deptBonus:0,transactions:[],pointGrants:[],gameCoins:3200} as unknown as VoxeraState;
 }
@@ -38,4 +38,16 @@ test('팀 지급은 해당 팀 구성원에게만 반영',()=>{
 });
 test('없는 대상·빈 사유·음수 지급은 차단',()=>{
   const s=fixture();assert.equal(grantMemberPoints(s,'missing',300,'성과','a','now'),s);assert.equal(grantMemberPoints(s,'all',-1,'성과','a','now'),s);assert.equal(grantMemberPoints(s,'all',300,'','a','now'),s);
+});
+
+test('다른 직원 초기화는 내 잔액과 게임 및 발행 이력을 보존',()=>{
+ const before=fixture();const s=resetMemberPoints(before,'other','r','now');
+ assert.equal(s.points,1000);assert.equal(s.members[1].points,0);assert.equal(s.gameCoins,before.gameCoins);assert.equal(s.totalIssued,before.totalIssued);assert.equal(s.transactions.length,0);assert.equal(s.pointGrants[0].amount,-50);
+});
+test('팀 초기화는 선택 팀만 초기화하고 내 지갑 동기화',()=>{
+ const s=resetMemberPoints(fixture(),'team:design','r','now');assert.equal(s.points,0);assert.deepEqual(s.members.map(m=>m.points),[0,50]);assert.equal(s.transactions[0].amount,-1000);
+});
+test('전체 초기화와 중복 초기화 및 잘못된 대상 처리',()=>{
+ const before=fixture();assert.equal(resetMemberPoints(before,'missing','r','now'),before);
+ const s=resetMemberPoints(before,'all','r','now');assert.equal(s.points,0);assert.deepEqual(s.members.map(m=>m.points),[0,0]);assert.equal(resetMemberPoints(s,'all','r2','now'),s);
 });

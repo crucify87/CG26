@@ -43,3 +43,13 @@ export function grantMemberPoints(state:VoxeraState,target:string,amount:number,
     pointGrants:[{id,memberIds:recipients.map(m=>m.id),amount,reason:clean,timestamp},...state.pointGrants].slice(0,100),
     transactions:selfIncluded?[{id:`grant-${id}`,title:`HR 특별 지급 · ${clean}`,subtitle:`${self.name} · ${teamLabel(state.teams,self.teamId)}`,amount,timestamp},...state.transactions].slice(0,32):state.transactions};
 }
+
+export function resetMemberPoints(state:VoxeraState,target:string,id:string,timestamp:string):VoxeraState {
+  const recipients=(target==='all'?state.members:target.startsWith('team:')?state.members.filter(m=>m.teamId===target.slice(5)):state.members.filter(m=>m.id===target)).filter(m=>(m.id===SELF_ID?state.points:m.points)>0);
+  if(!recipients.length)return state;
+  const own=recipients.some(m=>m.id===SELF_ID);
+  return {...state,points:own?0:state.points,
+    members:state.members.map(m=>recipients.some(r=>r.id===m.id)?{...m,points:0}:m),
+    pointGrants:[...recipients.map(m=>({id:id+'-'+m.id,memberIds:[m.id],amount:-(m.id===SELF_ID?state.points:m.points),reason:'관리자 복지 포인트 초기화',timestamp})),...state.pointGrants].slice(0,100),
+    transactions:own?[{id:'reset-'+id,title:'복지 포인트 초기화',subtitle:'관리자 잔액 초기화',amount:-state.points,timestamp},...state.transactions].slice(0,32):state.transactions};
+}
