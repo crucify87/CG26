@@ -51,14 +51,14 @@ function RhythmGame({muted,onFinish}:{muted:boolean;onFinish:(score:number)=>voi
  const hit=(lane:number)=>{if(!running)return;const result=judgeNote(live.current,lane,clock());live.current=result.notes;setNotes(result.notes);scoreRef.current+=result.points;setScore(scoreRef.current);comboRef.current=result.points?comboRef.current+1:0;setCombo(comboRef.current);setFeedback(result.judgement);};
  const hits=notes.filter(n=>n.judged==='perfect'||n.judged==='good').length;
  return <div><div className="arcade-score"><strong>♫ NEON GROOVE · 120 BPM</strong><span>{score}점 · {combo} COMBO</span></div>
-  <div className="rhythm-field" ref={field} tabIndex={0} role="group" aria-label="음악 리듬 게임. D F J K 키로 각 레인의 노트를 맞추세요." onKeyDown={e=>{const lane=['d','f','j','k'].indexOf(e.key.toLowerCase());if(lane>=0){e.preventDefault();if(!e.repeat)hit(lane);}}}>
-   <div className="rhythm-lanes">{[0,1,2,3].map(lane=><div className="rhythm-lane" key={lane}><span>{['D','F','J','K'][lane]}</span></div>)}</div>
+  <div className="rhythm-field" ref={field} tabIndex={0} role="group" aria-label="음악 리듬 게임. A S D F 키로 각 레인의 노트를 맞추세요." onKeyDown={e=>{const lane=['a','s','d','f'].indexOf(e.key.toLowerCase());if(lane>=0){e.preventDefault();if(!e.repeat)hit(lane);}}}>
+   <div className="rhythm-lanes">{[0,1,2,3].map(lane=><div className="rhythm-lane" key={lane}><span>{['A','S','D','F'][lane]}</span></div>)}</div>
    {notes.filter(n=>!n.judged&&n.time-elapsed<2&&n.time-elapsed>-.2).map(n=><div key={n.time} className={'rhythm-note lane-'+n.lane} style={{left:n.lane*25+2+'%',top:(78.2-(n.time-elapsed)*38)+'%'}}/>)}
    <div className="rhythm-hit-line"/><strong className="rhythm-judgement">{running?feedback:''}</strong>
-   {!running&&<div className="arcade-overlay"><h3>{done?'연주 완료!':'음악 리듬 챌린지'}</h3><p>{done?hits+' / 32 노트 적중 · '+score+'점':'4개 레인 · D F J K · 터치 지원'}</p><button onClick={start}>{done?'다시 연주':elapsed>0?'이어하기':'리듬 시작'}</button></div>}
+   {!running&&<div className="arcade-overlay"><h3>{done?'연주 완료!':'음악 리듬 챌린지'}</h3><p>{done?hits+' / 32 노트 적중 · '+score+'점':'4개 레인 · A S D F · 터치 지원'}</p><button onClick={start}>{done?'다시 연주':elapsed>0?'이어하기':'리듬 시작'}</button></div>}
   </div>
-  <div className="rhythm-buttons">{['D','F','J','K'].map((key,lane)=><button key={key} disabled={!running} onPointerDown={e=>{e.preventDefault();hit(lane);}} onClick={e=>{if(e.detail===0)hit(lane);}} aria-label={(lane+1)+'번 레인 '+key}>{key}</button>)}</div>
+  <div className="rhythm-buttons">{['A','S','D','F'].map((key,lane)=><button key={key} disabled={!running} onPointerDown={e=>{e.preventDefault();hit(lane);}} onClick={e=>{if(e.detail===0)hit(lane);}} aria-label={(lane+1)+'번 레인 '+key}>{key}</button>)}</div>
   <div className="arcade-score"><span>진행 {Math.min(19,elapsed).toFixed(1)} / 19초 · 적중 {hits}/32</span><button disabled={!running} onClick={stop}>일시정지</button></div>
-  <p className="arcade-help">판정선에 노트가 닿을 때 D·F·J·K 또는 해당 터치 버튼을 누르세요. PERFECT ±75ms / GOOD ±180ms. {muted?'현재 음소거 상태입니다. 상단 소리 버튼으로 켤 수 있습니다.':'직접 만든 신디사이저 멜로디와 박자를 따라 연주하세요.'}</p>
+  <p className="arcade-help">판정선에 노트가 닿을 때 A·S·D·F 또는 해당 터치 버튼을 누르세요. PERFECT ±75ms / GOOD ±180ms. {muted?'현재 음소거 상태입니다. 상단 소리 버튼으로 켤 수 있습니다.':'직접 만든 신디사이저 멜로디와 박자를 따라 연주하세요.'}</p>
  </div>;
 }
