@@ -1,186 +1,24 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
+import { HuntingArena } from '../components/HuntingArena';
 import { useVoxera } from '../context/VoxeraContext';
 import { HUNTING_ZONES, IMAGES } from '../data/voxeraData';
 import type { GearSlot } from '../types/voxera';
-import { playVoxelSound } from '../utils/sound';
 
 type GearFilter = 'all' | GearSlot;
-
 export function MonsterHuntView() {
   const { state, inventory, equipped, hunterStats, recordMonsterKill, equipGear } = useVoxera();
-
   const [zoneIdx, setZoneIdx] = useState(0);
-  const [monsterIdx, setMonsterIdx] = useState(0);
-  const [curHp, setCurHp] = useState(HUNTING_ZONES[0].monsters[0].maxHp);
   const [gearFilter, setGearFilter] = useState<GearFilter>('all');
-  const [battleLog, setBattleLog] = useState(
-    '코발트 킹 슬라임이 나타났습니다! 공격 버튼을 눌러 사냥을 시작하세요.'
-  );
-  const arenaRef = useRef<HTMLDivElement>(null);
-  const hitAnimation = useRef<Animation | null>(null);
-
+  const [gearLog, setGearLog] = useState('몬스터 처치로 획득한 장비를 장착해 전투 능력치를 높이세요.');
   const zone = HUNTING_ZONES[zoneIdx];
-  const monster = zone.monsters[monsterIdx];
-  const hpPct = Math.max(0, Math.round((curHp / monster.maxHp) * 100));
-
-  const handleSelectZone = (idx: number) => {
-    const nextZone = HUNTING_ZONES[idx];
-    playVoxelSound('click', state.muted);
-    setZoneIdx(idx);
-    setMonsterIdx(0);
-    setCurHp(nextZone.monsters[0].maxHp);
-    setBattleLog(
-      `[${nextZone.name}] 사냥터에 입장했습니다! ${nextZone.monsters[0].name}이(가) 나타났습니다.`
-    );
-  };
-
-  const handleAttack = (baseDmg: number, label: string) => {
-    if (curHp <= 0) {
-      setBattleLog('이미 처치했습니다! [다음 몬스터]를 눌러 새로운 적을 만나세요.');
-      return;
-    }
-
-    const isCrit = Math.random() * 100 < hunterStats.crit;
-    const rawDmg = baseDmg + Math.floor(hunterStats.atk * 0.5);
-    const dmg = isCrit ? Math.round(rawDmg * 1.4) : rawDmg;
-    const nextHp = Math.max(0, curHp - dmg);
-
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      hitAnimation.current?.cancel();
-      hitAnimation.current = arenaRef.current?.animate(
-        [ { transform: 'translateX(0)' }, { transform: 'translateX(-5px)' },
-          { transform: 'translateX(5px)' }, { transform: 'translateX(0)' } ],
-        { duration: 180, easing: 'ease-out' }
-      ) || null;
-    }
-    setCurHp(nextHp);
-
-    if (nextHp === 0) {
-      const dropId = zone.drops[Math.floor(Math.random() * zone.drops.length)];
-      const dropItem = recordMonsterKill(monster.name, zone.name, monster.reward, dropId);
-      setBattleLog(
-        `${monster.name} 처치! 복지 포인트 +${monster.reward.toLocaleString()} P 및 [${dropItem.kind}: ${dropItem.name}] 획득!`
-      );
-    } else {
-      playVoxelSound(isCrit ? 'crit' : 'hit', state.muted);
-      setBattleLog(
-        `${label} (장비 보너스 포함 ${dmg} 피해${isCrit ? ' · 치명타!' : ''})`
-      );
-    }
-  };
-
-  const handleNextMonster = () => {
-    playVoxelSound('click', state.muted);
-    const nextIdx = (monsterIdx + 1) % zone.monsters.length;
-    const nextMonster = zone.monsters[nextIdx];
-    setMonsterIdx(nextIdx);
-    setCurHp(nextMonster.maxHp);
-    setBattleLog(`${nextMonster.name}이(가) 등장했습니다!`);
-  };
-
-  const handleEquip = (id: string) => {
-    const item = equipGear(id);
-    if (item) {
-      setBattleLog(`[${item.name}] 장비를 착용했습니다!`);
-    }
-  };
-
-  const filteredGear = inventory.filter((g) => gearFilter === 'all' || g.slot === gearFilter);
-
-  const filterBtnClass = (f: GearFilter) =>
-    `px-2 py-1 border border-light-outline dark:border-dark-outline rounded-sm font-label text-[11px] font-bold cursor-pointer whitespace-nowrap ${
-      gearFilter === f
-        ? 'bg-light-primary-container text-light-on-primary-container'
-        : 'bg-light-surface dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface'
-    }`;
-
+  const handleSelectZone = (id: number) => setZoneIdx(id);
+  const handleEquip = (id: string) => { const item = equipGear(id); if(item) setGearLog(item.name + ' 장착 완료! 전투 능력치에 반영됩니다.'); };
+  const filteredGear = inventory.filter(g => gearFilter === 'all' || g.slot === gearFilter);
+  const filterBtnClass = (f: GearFilter) => 'px-2 py-1 border border-light-outline dark:border-dark-outline rounded font-label text-xs ' + (gearFilter === f ? 'bg-light-primary-container text-light-on-primary-container' : 'bg-light-surface dark:bg-dark-surface');
   return (
-    <main className="hunt-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left (7 cols): Voxel Monster Battle Stage */}
-      <section className="lg:col-span-7 voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden flex flex-col">
-        {/* Monster HP Header */}
-        <div className="p-4 bg-light-surface-container-low dark:bg-dark-surface-container border-b-2 border-light-outline dark:border-dark-outline flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                {monster.tier}
-              </span>
-              <h2 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-                {monster.name}
-              </h2>
-            </div>
-            <span className="font-label text-sm font-bold text-light-error dark:text-dark-error tabular-nums">
-              HP {curHp} / {monster.maxHp}
-            </span>
-          </div>
-          <div className="h-4 bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-sm overflow-hidden">
-            <div
-              className="h-full bg-light-error transition-all duration-100"
-              style={{ width: `${hpPct}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Arena Image */}
-        <div ref={arenaRef} className="relative battle-arena">
-          <VoxelImage
-            src={zone.img}
-            priority
-            alt={zone.name}
-            fallbackIcon="swords"
-            className="w-full h-56 sm:h-80 object-cover border-b-2 border-light-outline dark:border-dark-outline"
-          />
-          <span className="voxel-shadow-sm absolute top-3 left-3 px-3 py-1 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border-2 border-light-outline dark:border-dark-outline rounded font-label text-xs font-bold">
-            {zone.name} · {zone.diff}
-          </span>
-          <div className="voxel-shadow-sm absolute bottom-3 left-3 right-3 bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded p-3 flex items-center justify-between gap-3">
-            <p className="font-body text-xs sm:text-sm text-light-on-surface dark:text-dark-on-surface leading-snug">
-              {battleLog}
-            </p>
-            <span className="px-2 py-1 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-xs font-bold shrink-0 tabular-nums">
-              보상 +{monster.reward.toLocaleString()} P
-            </span>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="p-4 grid grid-cols-3 gap-3 bg-light-surface dark:bg-dark-surface">
-          <button
-            type="button"
-            onClick={() => handleAttack(25, '기본 검격으로 공격했습니다!')}
-            className="voxel-shadow-sm py-3 px-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              swords
-            </span>
-            <span>기본 공격 (-25)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleAttack(50, '스킬 [복셀 버스트]를 발동했습니다!')}
-            className="voxel-shadow-sm py-3 px-2 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              bolt
-            </span>
-            <span>필살기 (-50)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNextMonster}
-            className="voxel-shadow-sm py-3 px-2 bg-light-surface dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border-2 border-light-outline dark:border-dark-outline rounded font-label text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer whitespace-nowrap"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              skip_next
-            </span>
-            <span>다음 몬스터</span>
-          </button>
-        </div>
-      </section>
-
+    <main className="hunt-page live-hunt-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="lg:col-span-7"><HuntingArena key={zone.id} zone={zone} stats={hunterStats} muted={state.muted} onKill={recordMonsterKill}/></div>
       {/* Right (5 cols): Equipped Gear, Loot Inventory & Monster List */}
       <aside className="lg:col-span-5 flex flex-col gap-5">
         {/* Hero & Equipped Slots Card */}
@@ -234,6 +72,7 @@ export function MonsterHuntView() {
           </div>
         </div>
 
+        <p className="hunt-gear-feedback" role="status">{gearLog}</p>
         {/* Gear Inventory */}
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2 border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
@@ -315,7 +154,7 @@ export function MonsterHuntView() {
               사냥터 선택
             </h3>
             <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              4개 지역 · 특산 드롭
+              4개 지역 · 12종 몬스터
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">

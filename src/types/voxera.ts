@@ -14,6 +14,8 @@ export interface GearItem {
 }
 
 export interface MonsterInfo {
+  kind: 'slime' | 'wolf' | 'bat' | 'golem' | 'yeti' | 'wisp' | 'knight' | 'robot' | 'spider' | 'lava' | 'dragon' | 'imp';
+  attack: number;
   tier: string;
   name: string;
   maxHp: number;

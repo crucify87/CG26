@@ -1,0 +1,90 @@
+import type { HuntingZone, MonsterInfo } from '../types/voxera';
+
+export const FIELD = { width: 9, height: 7 };
+export const SKILL_COST = 25;
+export type Position = { x: number; y: number };
+export type CombatStats = { atk: number; def: number; crit: number };
+export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean };
+export type CombatState = {
+  hero: Position & { hp: number; mp: number }; enemies: Enemy[];
+  status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
+  clock: number; cooldown: number; moveAt: number; potions: number; wave: number;
+  log: string[]; effects: { id: number; x: number; y: number; text: string; type: 'hit' | 'hurt' | 'heal'; at: number }[];
+  sequence: number; attackKind: 'basic' | 'skill'; attackAt: number;
+};
+export type CombatAction = { type: 'start' | 'pause' | 'tick' | 'potion' }
+  | { type: 'move'; dx: number; dy: number }
+  | { type: 'attack'; skill: boolean; roll?: number };
+export const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
+export function createCombat(zone: HuntingZone, wave = 1): CombatState {
+  return {
+    hero: { x: 2, y: 3, hp: 200, mp: 100 },
+    enemies: zone.monsters.map((info, id) => ({ id, info, x: 6 + id % 2, y: 1 + id * 2,
+      hp: Math.round(info.maxHp * (1 + (wave - 1) * .12)), maxHp: Math.round(info.maxHp * (1 + (wave - 1) * .12)),
+      nextAction: 1100 + id * 350, warning: false })),
+    status: 'ready', clock: 0, cooldown: 0, moveAt: 0, potions: 3, wave,
+    log: ['전투를 시작하세요. 붉은 원이 나타나면 이동해 공격을 피하세요.'],
+    effects: [], sequence: 0, attackKind: 'basic', attackAt: -1000,
+  };
+}
+function log(state: CombatState, message: string) { state.log = [message, ...state.log].slice(0, 4); }
+function effect(state: CombatState, position: Position, text: string, type: 'hit' | 'hurt' | 'heal') {
+  state.effects.push({ ...position, id: ++state.sequence, text, type, at: state.clock });
+}
+export function combatStep(previous: CombatState, action: CombatAction, stats: CombatStats): CombatState {
+  if (action.type === 'start') return previous.status === 'ready' || previous.status === 'paused'
+    ? { ...previous, status: 'fighting', log: ['사냥 시작! 방향키 / WASD로 이동하세요.', ...previous.log].slice(0, 4) } : previous;
+  if (action.type === 'pause') return previous.status === 'fighting' ? { ...previous, status: 'paused' } : previous;
+  if (previous.status !== 'fighting') return previous;
+  const state = { ...previous, hero: { ...previous.hero }, enemies: previous.enemies.map(e => ({ ...e })), effects: previous.effects.filter(e => previous.clock - e.at < 1200) };
+  if (action.type === 'move') {
+    // Reject invalid input; movement and attacks have independent cooldowns.
+    if (Math.abs(action.dx) + Math.abs(action.dy) !== 1 || state.clock < state.moveAt) return previous;
+    const next = { x: Math.max(0, Math.min(FIELD.width - 1, state.hero.x + action.dx)), y: Math.max(0, Math.min(FIELD.height - 1, state.hero.y + action.dy)) };
+    if (state.enemies.some(e => e.hp > 0 && e.x === next.x && e.y === next.y)) return previous;
+    state.hero = { ...state.hero, ...next }; state.moveAt = state.clock + 125;
+  } else if (action.type === 'potion') {
+    if (!state.potions || (state.hero.hp === 200 && state.hero.mp === 100)) return previous;
+    state.potions--; state.hero.hp = Math.min(200, state.hero.hp + 70); state.hero.mp = Math.min(100, state.hero.mp + 35);
+    effect(state, state.hero, '+HP · MP', 'heal'); log(state, '회복 물약: HP +70 / MP +35');
+  } else if (action.type === 'attack') {
+    if (state.clock < state.cooldown) return previous;
+    if (action.skill && state.hero.mp < SKILL_COST) { log(state, 'MP가 부족합니다. 기본 공격 적중 또는 회복 물약으로 MP를 회복하세요.'); return state; }
+    const targets = state.enemies.filter(e => e.hp > 0 && distance(e, state.hero) <= (action.skill ? 3.3 : 1.5)).sort((a,b) => distance(a,state.hero) - distance(b,state.hero));
+    if (!targets.length) { log(state, '사거리 밖입니다. 몬스터에게 가까이 이동하세요.'); return state; }
+    const crit = (action.roll ?? .5) * 100 < Math.min(75, stats.crit);
+    const damage = Math.round((stats.atk + (action.skill ? 38 : 12)) * (crit ? 1.5 : 1));
+    state.hero.mp = action.skill ? state.hero.mp - SKILL_COST : Math.min(100, state.hero.mp + 5);
+    state.cooldown = state.clock + (action.skill ? 750 : 375); state.attackAt = state.clock; state.attackKind = action.skill ? 'skill' : 'basic';
+    for (const enemy of action.skill ? targets : targets.slice(0, 1)) {
+      enemy.hp = Math.max(0, enemy.hp - damage); effect(state, enemy, `${crit ? 'CRIT ' : ''}-${damage}`, 'hit');
+      log(state, enemy.hp ? `${enemy.info.name}에게 ${damage} 피해!` : `${enemy.info.name} 처치! +${enemy.info.reward} P · 장비 획득`);
+    }
+    if (state.enemies.every(e => e.hp === 0)) { state.status = 'victory'; log(state, '사냥 완료! 모든 몬스터를 처치했습니다.'); }
+  } else if (action.type === 'tick') {
+    state.clock += 125;
+    if (state.clock % 1000 === 0) state.hero.mp = Math.min(100, state.hero.mp + 1);
+    for (const enemy of state.enemies) {
+      if (enemy.hp === 0 || enemy.nextAction > state.clock) continue;
+      if (enemy.warning) {
+        if (distance(enemy, state.hero) <= 1.5) {
+          const damage = Math.max(3, Math.round(enemy.info.attack * (1 + (state.wave - 1) * .08) - stats.def * .65));
+          state.hero.hp = Math.max(0, state.hero.hp - damage); effect(state, state.hero, `-${damage}`, 'hurt'); log(state, `${enemy.info.name}의 반격! HP -${damage}`);
+        } else { effect(state, enemy, '회피!', 'heal'); }
+        enemy.warning = false; enemy.nextAction = state.clock + 875;
+      } else if (distance(enemy, state.hero) <= 1.5) {
+        enemy.warning = true; enemy.nextAction = state.clock + 750;
+      } else {
+        const dx = Math.sign(state.hero.x - enemy.x), dy = Math.sign(state.hero.y - enemy.y);
+        const candidates = Math.abs(state.hero.x - enemy.x) >= Math.abs(state.hero.y - enemy.y)
+          ? [{ x: enemy.x + dx, y: enemy.y }, { x: enemy.x, y: enemy.y + dy }]
+          : [{ x: enemy.x, y: enemy.y + dy }, { x: enemy.x + dx, y: enemy.y }];
+        const next = candidates.find(p => !(p.x === state.hero.x && p.y === state.hero.y) && !state.enemies.some(other => other.id !== enemy.id && other.hp > 0 && other.x === p.x && other.y === p.y));
+        if (next) { enemy.x = next.x; enemy.y = next.y; }
+        enemy.nextAction = state.clock + (enemy.info.kind === 'wolf' || enemy.info.kind === 'bat' ? 500 : 750);
+      }
+      if (state.hero.hp === 0) { state.status = 'defeated'; log(state, '쓰러졌습니다. 회복 후 재도전할 수 있습니다.'); break; }
+    }
+  }
+  return state;
+}
