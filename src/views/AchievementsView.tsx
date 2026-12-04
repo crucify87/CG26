@@ -21,7 +21,7 @@ export function AchievementsView() {
   const handleClaim = (id: string, rewardPts: number, title: string) => {
     const ok = claimTrophy(id, rewardPts, title);
     if (ok) {
-      setTrophyLog(`[${title}] 보상 +${rewardPts.toLocaleString()} P 지급 완료!`);
+      setTrophyLog(`[${title}] 보상 +${rewardPts.toLocaleString()} G 지급 완료!`);
     }
   };
 
@@ -55,7 +55,7 @@ export function AchievementsView() {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <span className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              사내 등급 승급까지
+              게임 업적 진행률
             </span>
             <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
               {pctTotal}%
@@ -82,7 +82,7 @@ export function AchievementsView() {
           전체 업적 ({achievements.length})
         </button>
         <button type="button" onClick={() => setFilter('work')} className={tabClass('work')}>
-          사내 업무 · 복지
+          라이프 활동
         </button>
         <button type="button" onClick={() => setFilter('hunt')} className={tabClass('hunt')}>
           몬스터 사냥

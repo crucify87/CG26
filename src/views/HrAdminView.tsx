@@ -1,3 +1,4 @@
+import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { useVoxera } from '../context/VoxeraContext';
 import { POINT_EARN_POLICIES } from '../data/voxeraData';
@@ -17,7 +18,7 @@ export function HrAdminView() {
 
   const pendingCount = state.hrRequests.filter((r) => r.status === 'pending').length;
   const approvedCount = state.hrRequests.filter((r) => r.status === 'approved').length;
-  const usageRate = Math.min(98, 72 + approvedCount * 4 + state.perks.length * 2);
+  const usageRate = state.hrRequests.length ? Math.round(approvedCount / state.hrRequests.length * 100) : 0;
 
   const filteredRequests = state.hrRequests.filter(
     (r) => filter === 'all' || r.status === filter
@@ -44,6 +45,7 @@ export function HrAdminView() {
 
   return (
     <main className="hr-page flex-1 w-full mx-auto flex flex-col gap-6">
+      <ActivityPanel review/>
       {/* Top KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4">
@@ -64,7 +66,7 @@ export function HrAdminView() {
         </div>
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4">
           <span className="font-label text-xs font-bold text-light-secondary dark:text-dark-secondary block">
-            이달의 복지 사용률
+            복지 신청 승인율
           </span>
           <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums mt-1 block">
             {usageRate}%
@@ -72,10 +74,10 @@ export function HrAdminView() {
         </div>
         <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4">
           <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant block">
-            참여 임직원 수
+            현재 등록 계정
           </span>
           <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums mt-1 block">
-            48 명
+            1 명
           </span>
         </div>
       </section>
@@ -201,7 +203,7 @@ export function HrAdminView() {
                 className="bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded px-2.5 py-2 font-body text-sm text-light-on-surface dark:text-dark-on-surface"
               >
                 <option value="jiwoo">지우 · 프로덕트 디자인팀 (내 계정 연동)</option>
-                <option value="all">전체 임직원 (48명 일괄 지급)</option>
+                <option value="all">현재 등록 계정 (1명)</option>
               </select>
 
               <label
@@ -272,41 +274,7 @@ export function HrAdminView() {
             </div>
           </div>
 
-          {/* Department Point Ranking */}
-          <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-5 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
-              <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface">
-                부서별 복지 포인트 랭킹
-              </h3>
-              <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary">
-                12월 누적
-              </span>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <div className="p-2.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded flex items-center justify-between">
-                <span className="font-title text-sm font-bold">1위 · 프로덕트 디자인팀</span>
-                <span className="font-label text-xs font-bold tabular-nums">
-                  {(42300 + state.deptBonus).toLocaleString()} P
-                </span>
-              </div>
-              <div className="p-2.5 bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded flex items-center justify-between">
-                <span className="font-body text-xs text-light-on-surface dark:text-dark-on-surface">
-                  2위 · AI 리서치팀
-                </span>
-                <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                  38,900 P
-                </span>
-              </div>
-              <div className="p-2.5 bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded flex items-center justify-between">
-                <span className="font-body text-xs text-light-on-surface dark:text-dark-on-surface">
-                  3위 · 백엔드 플랫폼팀
-                </span>
-                <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                  34,150 P
-                </span>
-              </div>
-            </div>
-          </div>
+          <div className="activity-selected"><strong>실제 활동 승인 현황</strong><p>승인 {state.activityRequests.filter(r=>r.status==='approved').length}건 · 대기 {state.activityRequests.filter(r=>r.status==='pending').length}건 · 반려 {state.activityRequests.filter(r=>r.status==='rejected').length}건</p></div>
         </aside>
       </div>
     </main>

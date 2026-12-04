@@ -10,7 +10,7 @@ export function MyHouseView() {
     state,
     doneAchievementsCount,
     achievements,
-    earnWorkPoints,
+    earnGameCoins,
     buyDecor,
     enjoyHobby,
     unlockSimAchievement,
@@ -18,12 +18,12 @@ export function MyHouseView() {
 
   const [lifeTab, setLifeTab] = useState<LifeTab>('work');
   const [speechMsg, setSpeechMsg] = useState(
-    '"일을 해서 포인트를 모으고, 업적을 깨서 새 취미를 열어봐요!"'
+    '"일을 해서 게임 골드를 모으고, 업적을 깨서 새 취미를 열어봐요!"'
   );
 
   const handleDoWork = (delta: number, title: string) => {
-    earnWorkPoints(delta, title, '마이 하우스 근무');
-    setSpeechMsg(`"업무를 완료해 ${delta.toLocaleString()} P를 벌었어요!"`);
+    earnGameCoins(delta, title, '마이 하우스 근무');
+    setSpeechMsg(`"업무를 완료해 ${delta.toLocaleString()} G를 벌었어요!"`);
   };
 
   const handleBuyHomebar = () => {
@@ -208,7 +208,7 @@ export function MyHouseView() {
                 인테리어 지수
               </span>
               <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                {state.deco.toLocaleString()} P
+                {state.deco.toLocaleString()} 점
               </span>
             </div>
             <div className="h-3 bg-light-surface-container dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded-sm overflow-hidden">
@@ -262,10 +262,10 @@ export function MyHouseView() {
           <div role="tabpanel" className="flex flex-col gap-4">
             <div className="border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
               <h2 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-                현대 직업 &amp; 리모트 워크
+                가상 직업 체험
               </h2>
               <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                업적을 달성하면 더 높은 보수의 전문 직업을 선택할 수 있습니다.
+                게임 속 가상 활동입니다. 보상은 게임 골드이며 복지 포인트로 전환되지 않습니다.
               </p>
             </div>
 
@@ -278,7 +278,7 @@ export function MyHouseView() {
                   AI 프롬프트 디자이너
                 </h3>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +250 P · 1회 근무
+                  보상: +250 G · 1회 근무
                 </p>
               </div>
               <button
@@ -299,7 +299,7 @@ export function MyHouseView() {
                   복셀 공간 크리에이터
                 </h3>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +320 P · 창의력 UP
+                  보상: +320 G · 창의력 UP
                 </p>
               </div>
               <button
@@ -332,7 +332,7 @@ export function MyHouseView() {
                   우주 미션 데이터 분석가
                 </h3>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +600 P · 프리미엄 직업
+                  보상: +600 G · 프리미엄 직업
                 </p>
               </div>
               {state.simAchUnlocked ? (
@@ -364,7 +364,7 @@ export function MyHouseView() {
                 모던 복셀 인테리어
               </h2>
               <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                모은 포인트와 달성 업적으로 나만의 방을 꾸며보세요.
+                모은 게임 골드와 달성 업적으로 나만의 방을 꾸며보세요.
               </p>
             </div>
 
@@ -397,7 +397,7 @@ export function MyHouseView() {
               <div className="voxel-shadow-sm p-3 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-3">
                 <div>
                   <span className="font-label text-[11px] font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                    400 P · 해금
+                    400 G · 해금
                   </span>
                   <h3 className="font-title text-sm font-bold text-light-on-surface dark:text-dark-on-surface mt-0.5">
                     에스프레소 홈바

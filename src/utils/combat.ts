@@ -58,7 +58,7 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
     state.cooldown = state.clock + (action.skill ? 750 : 375); state.attackAt = state.clock; state.attackKind = action.skill ? 'skill' : 'basic';
     for (const enemy of action.skill ? targets : targets.slice(0, 1)) {
       enemy.hp = Math.max(0, enemy.hp - damage); effect(state, enemy, `${crit ? 'CRIT ' : ''}-${damage}`, 'hit');
-      log(state, enemy.hp ? `${enemy.info.name}에게 ${damage} 피해!` : `${enemy.info.name} 처치! +${enemy.info.reward} P · 장비 획득`);
+      log(state, enemy.hp ? `${enemy.info.name}에게 ${damage} 피해!` : `${enemy.info.name} 처치! +${enemy.info.reward} G · 장비 획득`);
     }
     if (state.enemies.every(e => e.hp === 0)) { state.status = 'victory'; log(state, '사냥 완료! 모든 몬스터를 처치했습니다.'); }
   } else if (action.type === 'tick') {

@@ -288,8 +288,8 @@ export const INITIAL_TRANSACTIONS: PointTransaction[] = [
 ];
 
 export const POINT_EARN_POLICIES = [
-  { label: '데일리 스탠드업 · 이슈 해결', reward: '+180 P', accent: 'primary' as const },
-  { label: 'AI 업무 자동화 워크플로우', reward: '+320 P', accent: 'primary' as const },
-  { label: '사내 디자인 시스템 리뷰', reward: '+450 P', accent: 'primary' as const },
-  { label: '복셀 몬스터 사냥 (리프레시)', reward: '+300 ~ 1,800 P', accent: 'secondary' as const },
+  { label: '직무 교육·사내 지식 공유', reward: 'HR 승인 후 +200 P', accent: 'primary' as const },
+  { label: '업무 개선·자동화 적용', reward: 'HR 승인 후 +320 P', accent: 'primary' as const },
+  { label: '협업 기여·동료 지원', reward: 'HR 승인 후 +450 P', accent: 'primary' as const },
+  { label: '프로젝트 성과·목표 달성', reward: 'HR 승인 후 +750 P', accent: 'secondary' as const },
 ];

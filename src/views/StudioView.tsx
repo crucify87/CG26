@@ -1,3 +1,4 @@
+import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
@@ -10,7 +11,6 @@ export function StudioView() {
     state,
     doneAchievementsCount,
     setActiveView,
-    earnWorkPoints,
     redeemPerk,
     buyDecor,
     enjoyHobby,
@@ -18,18 +18,12 @@ export function StudioView() {
 
   const [tab, setTab] = useState<StudioTab>('jobs');
   const [logMsg, setLogMsg] = useState(
-    '사내 업무와 몬스터 사냥으로 복지 포인트를 모아 사내 혜택으로 교환하세요.'
+    '게임은 골드와 장비를, 실제 사내 활동은 승인 후 복지 포인트를 지급합니다.'
   );
 
-  const isLeadUnlocked = state.workSkillLevel >= 6;
   const isMoodLightUnlocked = state.deco >= 1000;
   const isSynthUnlocked = state.simAchUnlocked || state.deco >= 1000;
-  const isDroneUnlocked = state.points >= 5000 || doneAchievementsCount >= 4;
-
-  const handleEarn = (delta: number, title: string, msg: string) => {
-    earnWorkPoints(delta, title, '사내 업무 적립');
-    setLogMsg(msg);
-  };
+  const isDroneUnlocked = state.gamePeakCoins >= 5000 || doneAchievementsCount >= 4;
 
   const handleRedeem = (id: string) => {
     const res = redeemPerk(id);
@@ -58,6 +52,7 @@ export function StudioView() {
   return (
     <main className="studio-page flex-1 w-full mx-auto">
       {/* Left (5 cols): Live Room Cutaway + Sims Character Profile & Work/Hunt Sync */}
+      <div className="reward-separation"><div><strong>{state.points.toLocaleString()} P</strong><span>복지 포인트 · 실제 사내 활동·성과의 HR 승인으로 적립</span></div><div><strong>{state.gameCoins.toLocaleString()} G</strong><span>게임 골드 · 사냥·게임 업적 보상 / 인테리어에 사용</span></div></div>
       <aside className="studio-overview">
         <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
           <div className="relative">
@@ -89,10 +84,10 @@ export function StudioView() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface truncate">
-                  지우 (프로덕트 디자이너)
+                  지우 · 게임 캐릭터
                 </span>
                 <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold whitespace-nowrap shrink-0">
-                  업무 집중
+                  라이프 플레이
                 </span>
               </div>
               <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 leading-relaxed">
@@ -106,7 +101,7 @@ export function StudioView() {
         <div className="studio-stats voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
             <h2 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface">
-              나의 성장 현황
+              게임 성장 현황
             </h2>
             <button
               type="button"
@@ -120,7 +115,7 @@ export function StudioView() {
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded">
               <span className="font-label text-[11px] font-bold text-light-primary dark:text-dark-primary block">
-                업무·AI 스킬
+                게임 활동 레벨
               </span>
               <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">
                 LV. {state.workSkillLevel}
@@ -131,7 +126,7 @@ export function StudioView() {
                 오피스 인테리어
               </span>
               <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                {state.deco.toLocaleString()} P
+                {state.deco.toLocaleString()} 점
               </span>
             </div>
             <div className="p-3 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded">
@@ -156,7 +151,7 @@ export function StudioView() {
 
       {/* Right (7 cols): Work Missions, Interior, Hobbies & Company Perks Mall */}
       <section className="studio-activities flex flex-col gap-5">
-        <div className="section-heading"><div><h2>오늘은 무엇을 해볼까요?</h2><p>업무부터 리프레시까지, 원하는 활동을 선택하세요.</p></div></div>
+        <div className="section-heading"><div><h2>활동·성과와 나의 라이프</h2><p>실제 활동을 기록하거나, 게임에서 잠깐의 휴식을 즐기세요.</p></div></div>
         {/* Main Category Tabs */}
         <div
           role="tablist"
@@ -170,7 +165,7 @@ export function StudioView() {
             onClick={() => setTab('jobs')}
             className={tabClass('jobs')}
           >
-            사내 업무 (4)
+            활동·성과
           </button>
           <button
             type="button"
@@ -201,160 +196,7 @@ export function StudioView() {
           </button>
         </div>
 
-        {/* PANEL 1: Company Work Missions */}
-        {tab === 'jobs' && (
-          <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                    데일리 · 완료 가능
-                  </span>
-                  <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                    +180 P
-                  </span>
-                </div>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  데일리 스탠드업 &amp; 이슈 해결
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  지라/슬랙 티켓 3건 처리 · 복지 포인트 지급
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  handleEarn(
-                    180,
-                    '데일리 스탠드업 & 이슈 해결',
-                    '오늘의 업무 이슈를 해결해 복지 포인트 +180 P를 적립했어요!'
-                  )
-                }
-                className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-              >
-                업무 완료 보고
-              </button>
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                    자동화 · 완료 가능
-                  </span>
-                  <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                    +320 P
-                  </span>
-                </div>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  AI 업무 자동화 워크플로우
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  팀 리포트 자동 생성 · AI 스킬 상승
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  handleEarn(
-                    320,
-                    'AI 업무 자동화 워크플로우',
-                    'AI 업무 자동화 워크플로우를 배포해 +320 P를 적립했어요!'
-                  )
-                }
-                className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-              >
-                업무 완료 보고
-              </button>
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                    협업 · 완료 가능
-                  </span>
-                  <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary tabular-nums">
-                    +450 P
-                  </span>
-                </div>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  사내 디자인 시스템 리뷰
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  동료 PR 피드백 &amp; 에셋 검수 · 협업 지수 상승
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  handleEarn(
-                    450,
-                    '사내 디자인 시스템 리뷰',
-                    '사내 디자인 시스템 리뷰를 마쳐 +450 P를 적립했어요!'
-                  )
-                }
-                className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-              >
-                업무 완료 보고
-              </button>
-            </article>
-
-            <article
-              className={`p-4 border-2 rounded flex flex-col justify-between gap-4 h-full ${
-                isLeadUnlocked
-                  ? 'voxel-shadow-sm bg-light-surface dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container border-dashed border-light-outline dark:border-dark-outline'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`px-2 py-0.5 border-2 border-light-outline rounded-sm font-label text-[11px] font-bold ${
-                      isLeadUnlocked
-                        ? 'bg-light-secondary-container text-light-on-secondary-container'
-                        : 'bg-light-error-container text-light-on-error-container'
-                    }`}
-                  >
-                    {isLeadUnlocked ? '해금 완료' : '업적 필요'}
-                  </span>
-                  <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    +750 P
-                  </span>
-                </div>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                  분기 핵심 프로젝트 리드
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  조건: 업무·AI 스킬 LV.6 달성 (현재 LV.{state.workSkillLevel})
-                </p>
-              </div>
-              {isLeadUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleEarn(
-                      750,
-                      '분기 핵심 프로젝트 리드',
-                      '분기 핵심 프로젝트 리드를 성공적으로 완수해 +750 P를 적립했어요!'
-                    )
-                  }
-                  className="voxel-shadow-sm w-full py-2 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                >
-                  업무 완료 보고
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2 bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border-2 border-light-outline-variant dark:border-dark-outline-variant rounded font-label text-xs font-bold cursor-not-allowed"
-                >
-                  업적 달성 시 해금
-                </button>
-              )}
-            </article>
-          </div>
-        )}
+        {tab === 'jobs' && <ActivityPanel/>}
 
         {/* PANEL 2: Company Perks Mall (사내 복지몰) */}
         {tab === 'perks' && (
@@ -406,7 +248,7 @@ export function StudioView() {
           </div>
         )}
 
-        {/* PANEL 3: Detailed Modern Interior */}
+        {/* GANEL 3: Detailed Modern Interior */}
         {tab === 'decor' && (
           <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
@@ -433,7 +275,7 @@ export function StudioView() {
             <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
               <div>
                 <span className="px-2 py-0.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold tabular-nums">
-                  거실 · 450 P
+                  거실 · 450 G
                 </span>
                 <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
                   모듈러 소파 &amp; 플랜테리어
@@ -464,7 +306,7 @@ export function StudioView() {
             <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
               <div>
                 <span className="px-2 py-0.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold tabular-nums">
-                  홈카페 · 600 P
+                  홈카페 · 600 G
                 </span>
                 <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
                   스페셜티 에스프레소 머신
@@ -507,7 +349,7 @@ export function StudioView() {
                       : 'bg-light-error-container text-light-on-error-container'
                   }`}
                 >
-                  {isMoodLightUnlocked ? '조명 · 800 P (해금됨)' : '업적 필요'}
+                  {isMoodLightUnlocked ? '조명 · 800 G (해금됨)' : '업적 필요'}
                 </span>
                 <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
                   스마트 무드 조명 &amp; 사운드바
@@ -547,7 +389,7 @@ export function StudioView() {
           </div>
         )}
 
-        {/* PANEL 4: Detailed Modern Hobbies */}
+        {/* GANEL 4: Detailed Modern Hobbies */}
         {tab === 'hobbies' && (
           <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full">
@@ -559,7 +401,7 @@ export function StudioView() {
                   홈 브루잉 핸드드립 커피
                 </h3>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  달성 조건: 첫 복지 포인트 1,000P 적립
+                  달성 조건: 게임 골드 1,000 G 적립
                 </p>
               </div>
               <button
@@ -656,7 +498,7 @@ export function StudioView() {
                   드론 항공 촬영 &amp; 브이로그
                 </h3>
                 <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                  조건: 누적 복지 포인트 5,000P 달성
+                  조건: 게임 골드 5,000 G 달성
                 </p>
               </div>
               {isDroneUnlocked ? (

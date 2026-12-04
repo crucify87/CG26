@@ -79,6 +79,9 @@ export interface AchievementDef {
 }
 
 export interface VoxeraState {
+  gameCoins: number;
+  gamePeakCoins: number;
+  activityRequests: ActivityRequest[];
   points: number;
   peakPoints: number;
   deco: number;
@@ -102,4 +105,17 @@ export interface VoxeraState {
   deptBonus: number;
   darkMode: boolean;
   muted: boolean;
+}
+
+export interface ActivityRequest {
+  id: string;
+  policyId: string;
+  title: string;
+  date: string;
+  evidence: string;
+  reference: string;
+  status: HrRequestStatus;
+  submittedAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
 }

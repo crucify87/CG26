@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_GEAR,
-  INITIAL_HR_REQUESTS,
-  INITIAL_TRANSACTIONS,
   WELFARE_CATALOG,
 } from '../data/voxeraData';
 import type {
@@ -16,13 +14,17 @@ import type {
 } from '../types/voxera';
 import { playVoxelSound } from '../utils/sound';
 import { couponStatus, resolveHrRequest } from '../utils/welfare';
+import { ACTIVITY_POLICIES, seoulToday } from '../data/activityPolicies';
+import { awardGameCoins, resolveActivity, validateActivity } from '../utils/rewards';
+import type { ActivityRequest } from '../types/voxera';
 import { equipmentStats, equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 
 const STORE_KEY = 'voxera_work_life_v1';
 
 const DEFAULT_STATE: VoxeraState = {
-  points: 3200,
-  peakPoints: 3200,
+  gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [],
+  points: 0,
+  peakPoints: 0,
   deco: 780,
   kills: 0,
   workSkillLevel: 4,
@@ -34,7 +36,7 @@ const DEFAULT_STATE: VoxeraState = {
     helmet: null, shield: null, boots: null, belt: null, ring1: null, ring2: null, necklace: null,
   },
   inventoryIds: ['starter_sword', 'starter_dagger', 'starter_armor', ...STARTER_KIT],
-  perks: ['coffee'],
+  perks: [],
   usedPerks: [],
   placedDecorIds: ['desk_monitor'],
   claimedTrophies: [],
@@ -42,9 +44,9 @@ const DEFAULT_STATE: VoxeraState = {
   creativity: 50,
   energy: 85,
   achievementMood: 70,
-  transactions: INITIAL_TRANSACTIONS,
-  hrRequests: INITIAL_HR_REQUESTS,
-  totalIssued: 142800,
+  transactions: [],
+  hrRequests: [],
+  totalIssued: 0,
   deptBonus: 0,
   darkMode: false,
   muted: false,
@@ -67,7 +69,10 @@ function loadInitialState(): VoxeraState {
       return {
         ...DEFAULT_STATE,
         ...parsed,
-        peakPoints: Math.max(3200, parsed.points || 0, parsed.peakPoints || 0),
+        peakPoints: Math.max(0, parsed.points || 0, parsed.peakPoints || 0),
+        gameCoins: Number.isFinite(parsed.gameCoins) ? parsed.gameCoins! : 3200,
+        gamePeakCoins: Math.max(3200, parsed.gameCoins || 0, parsed.gamePeakCoins || 0),
+        activityRequests: Array.isArray(parsed.activityRequests) ? parsed.activityRequests : [],
         equippedIds,
         weaponName: ALL_GEAR.find(g=>g.id===equippedIds.weapon)?.name || '맨손',
         inventoryIds,
@@ -104,7 +109,7 @@ interface VoxeraContextValue {
   inventory: GearItem[];
   equipped: Record<EquippedSlot, GearItem | null>;
   hunterStats: { atk: number; def: number; crit: number };
-  earnWorkPoints: (delta: number, title: string, subtitle?: string) => void;
+  earnGameCoins: (delta: number, title: string, subtitle?: string) => void;
   redeemPerk: (couponId: string) => { ok: boolean; message: string };
   useCouponInWallet: (couponId: string) => { ok: boolean; message: string };
   buyDecor: (
@@ -126,6 +131,8 @@ interface VoxeraContextValue {
   unlockSimAchievement: () => boolean;
   decideHrRequest: (id: number, status: HrRequestStatus) => void;
   grantHrBonus: (target: 'jiwoo' | 'all', amount: number, reason: string) => string;
+  submitActivity: (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {ok:boolean;message:string};
+  reviewActivity: (id:string,status:'approved'|'rejected',note:string) => boolean;
   toggleDarkMode: () => void;
   toggleMuted: () => void;
 }
@@ -192,8 +199,8 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   }, [state.equippedIds]);
 
   const achievements = useMemo<AchievementDef[]>(() => {
-    const pts = state.peakPoints;
-    const perksCnt = state.perks.length;
+    const pts = state.gamePeakCoins;
+    const perksCnt = state.workCompletedCount;
     const kills = state.kills || 0;
     const hasGear = state.weaponName && !['훈련용 목검', '맨손'].includes(state.weaponName) ? 1 : 0;
     const deco = state.deco || 780;
@@ -202,26 +209,26 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
       {
         id: 't_pts3000',
         cat: 'work',
-        title: '첫 복지 포인트 3,000 P 달성',
-        desc: '사내 업무 또는 사냥으로 복지 포인트 3,000P를 모으세요.',
+        title: '게임 골드 3,000 G 달성',
+        desc: '게임 활동과 사냥으로 골드를 모으세요. 복지 포인트와 별개입니다.',
         cur: Math.min(pts, 3000),
         max: 3000,
-        unit: 'P',
+        unit: 'G',
         rewardPts: 300,
-        rewardLabel: '보너스 +300 P',
+        rewardLabel: '게임 골드 +300 G',
         targetView: 'studio',
       },
       {
         id: 't_perk1',
         cat: 'work',
-        title: '사내 복지몰 첫 혜택 교환',
-        desc: '사내 복지몰에서 카페 쿠폰이나 식대 등 혜택을 1회 이상 교환하세요.',
+        title: '라이프 첫 가상 직업 활동',
+        desc: '마이 하우스에서 가상 직업 활동을 1회 완료하세요.',
         cur: Math.min(perksCnt, 1),
         max: 1,
         unit: '회',
         rewardPts: 400,
-        rewardLabel: '보너스 +400 P',
-        targetView: 'wallet',
+        rewardLabel: '게임 골드 +400 G',
+        targetView: 'myhouse',
       },
       {
         id: 't_hunt3',
@@ -232,7 +239,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         max: 3,
         unit: '마리',
         rewardPts: 500,
-        rewardLabel: '보너스 +500 P',
+        rewardLabel: '게임 골드 +500 G',
         targetView: 'hunt',
       },
       {
@@ -244,65 +251,46 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         max: 1,
         unit: '개',
         rewardPts: 600,
-        rewardLabel: '보너스 +600 P',
+        rewardLabel: '게임 골드 +600 G',
         targetView: 'hunt',
       },
       {
         id: 't_deco1000',
         cat: 'life',
-        title: '오피스 인테리어 1,000 P 달성',
-        desc: '데스크와 라운지 인테리어 지수를 1,000P 이상으로 꾸미세요.',
+        title: '인테리어 지수 1,000점 달성',
+        desc: '게임 속 인테리어 지수를 1,000점 이상으로 꾸미세요.',
         cur: Math.min(deco, 1000),
         max: 1000,
-        unit: 'P',
+        unit: '점',
         rewardPts: 500,
-        rewardLabel: '보너스 +500 P',
+        rewardLabel: '게임 골드 +500 G',
         targetView: 'studio',
       },
       {
         id: 't_pts5000',
         cat: 'life',
-        title: '워케이션 마스터 (5,000 P)',
-        desc: '복지 포인트 5,000P를 달성해 유급 휴가 및 워케이션을 준비하세요.',
+        title: '게임 골드 수집가 (5,000 G)',
+        desc: '게임 골드 5,000 G를 모아 라이프 콘텐츠를 즐기세요.',
         cur: Math.min(pts, 5000),
         max: 5000,
-        unit: 'P',
+        unit: 'G',
         rewardPts: 1000,
-        rewardLabel: '보너스 +1,000 P',
-        targetView: 'wallet',
+        rewardLabel: '게임 골드 +1,000 G',
+        targetView: 'myhouse',
       },
     ];
-  }, [state.peakPoints, state.perks.length, state.kills, state.weaponName, state.deco]);
+  }, [state.gamePeakCoins, state.workCompletedCount, state.kills, state.weaponName, state.deco]);
 
   const doneAchievementsCount = useMemo(
     () => achievements.filter((a) => a.cur >= a.max || state.claimedTrophies.includes(a.id)).length,
     [achievements, state.claimedTrophies]
   );
 
-  const earnWorkPoints = (delta: number, title: string, subtitle = '업무 완료 적립') => {
-    playVoxelSound('coin', state.muted);
-    setState((prev) => {
-      const nextCount = prev.workCompletedCount + (delta > 0 ? 1 : 0);
-      const nextSkill = Math.min(10, 4 + Math.floor(nextCount / 2));
-      const newTx: PointTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title,
-        subtitle,
-        amount: delta,
-        timestamp: formatNowTime(),
-      };
-      return {
-        ...prev,
-        points: prev.points + delta,
-        workCompletedCount: nextCount,
-        workSkillLevel: nextSkill,
-        achievementMood: Math.min(100, prev.achievementMood + 6),
-        creativity: Math.min(100, prev.creativity + 4),
-        deptBonus: prev.deptBonus + Math.max(0, delta),
-        totalIssued: prev.totalIssued + Math.max(0, delta),
-        transactions: delta > 0 ? [newTx, ...prev.transactions].slice(0, 16) : prev.transactions,
-      };
-    });
+  const earnGameCoins = (delta: number, _title: string, _subtitle = '가상 직업 활동') => {
+    playVoxelSound('coin',state.muted);
+    setState(prev=>({...awardGameCoins(prev,delta), workCompletedCount:prev.workCompletedCount+1,
+      workSkillLevel:Math.min(10,4+Math.floor((prev.workCompletedCount+1)/2)),
+      achievementMood:Math.min(100,prev.achievementMood+6),creativity:Math.min(100,prev.creativity+4)}));
   };
 
   const redeemPerk = (couponId: string): { ok: boolean; message: string } => {
@@ -318,7 +306,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
       playVoxelSound('hit', state.muted);
       return {
         ok: false,
-        message: '복지 포인트가 부족해요! 사내 업무나 몬스터 사냥으로 포인트를 모아보세요.',
+        message: '복지 포인트가 부족해요! 실제 사내 활동을 제출하고 HR 승인을 받아보세요.',
       };
     }
 
@@ -403,29 +391,22 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     if (currentState.current.placedDecorIds.includes(decorId)) {
       return { ok: true, message: `[${title}] 항목은 이미 오피스에 배치되어 있어요!` };
     }
-    if (currentState.current.points < cost) {
+    if (currentState.current.gameCoins < cost) {
       playVoxelSound('hit', state.muted);
       return {
         ok: false,
-        message: '복지 포인트가 부족해요! 업무를 완료해 포인트를 모아보세요.',
+        message: '게임 골드가 부족해요! 사냥이나 가상 직업 활동으로 골드를 모아보세요.',
       };
     }
 
     playVoxelSound('redeem', state.muted);
     setState((prev) => {
-      const newTx: PointTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title,
-        subtitle: `인테리어 배치 (+${decoGain} P)`,
-        amount: -cost,
-        timestamp: formatNowTime(),
-      };
       return {
         ...prev,
-        points: prev.points - cost,
+        gameCoins: prev.gameCoins - cost,
         deco: prev.deco + decoGain,
         placedDecorIds: [...prev.placedDecorIds, decorId],
-        transactions: [newTx, ...prev.transactions].slice(0, 16),
+
       };
     });
 
@@ -441,35 +422,11 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const recordMonsterKill = (
-    monsterName: string,
-    zoneName: string,
-    reward: number,
-    dropId: string
-  ): GearItem => {
-    const dropItem = ALL_GEAR.find((g) => g.id === dropId) || ALL_GEAR[3];
-    playVoxelSound('victory', state.muted);
-    setState((prev) => {
-      const nextInventory = prev.inventoryIds.includes(dropItem.id)
-        ? prev.inventoryIds
-        : [dropItem.id, ...prev.inventoryIds];
-      const newTx: PointTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title: `${zoneName} · ${monsterName}`,
-        subtitle: '몬스터 처치 보상',
-        amount: reward,
-        timestamp: formatNowTime(),
-      };
-      return {
-        ...prev,
-        points: prev.points + reward,
-        kills: prev.kills + 1,
-        inventoryIds: nextInventory,
-        deptBonus: prev.deptBonus + reward,
-        totalIssued: prev.totalIssued + reward,
-        transactions: [newTx, ...prev.transactions].slice(0, 16),
-      };
-    });
+  const recordMonsterKill = (monsterName: string, zoneName: string, reward: number, dropId: string): GearItem => {
+    const dropItem=ALL_GEAR.find(g=>g.id===dropId)||ALL_GEAR[3];
+    playVoxelSound('victory',state.muted);
+    setState(prev=>({...awardGameCoins(prev,reward),kills:prev.kills+1,
+      inventoryIds:prev.inventoryIds.includes(dropItem.id)?prev.inventoryIds:[dropItem.id,...prev.inventoryIds]}));
     return dropItem;
   };
 
@@ -498,23 +455,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     rewardPts = achievement.rewardPts;
     title = achievement.title;
     playVoxelSound('victory', state.muted);
-    setState((prev) => {
-      const newTx: PointTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title: `업적 보상 · ${title}`,
-        subtitle: '업적 달성 보너스',
-        amount: rewardPts,
-        timestamp: formatNowTime(),
-      };
-      return {
-        ...prev,
-        points: prev.points + rewardPts,
-        claimedTrophies: [...prev.claimedTrophies, id],
-        deptBonus: prev.deptBonus + rewardPts,
-        totalIssued: prev.totalIssued + rewardPts,
-        transactions: [newTx, ...prev.transactions].slice(0, 16),
-      };
-    });
+    setState(prev=>({...awardGameCoins(prev,rewardPts),claimedTrophies:[...prev.claimedTrophies,id]}));
     return true;
   };
 
@@ -537,9 +478,10 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
   const grantHrBonus = (target: 'jiwoo' | 'all', amount: number, reason: string): string => {
     playVoxelSound('victory', state.muted);
-    const cleanReason = reason.trim() || '특별 복지 보너스';
+    const cleanReason = reason.trim();
+    if (!cleanReason || !Number.isFinite(amount) || amount <= 0) return '지급 사유와 올바른 포인트를 입력해 주세요.';
     setState((prev) => {
-      const issuedDelta = target === 'jiwoo' ? amount : amount * 48;
+      const issuedDelta = amount;
       const newTx: PointTransaction = {
         id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         title: `HR 특별 지급 · ${cleanReason}`,
@@ -558,7 +500,23 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
     return target === 'jiwoo'
       ? `지우 계정에 특별 복지 포인트 +${amount.toLocaleString()} P (${cleanReason})를 즉시 지급했습니다!`
-      : `전체 임직원 48명에게 +${amount.toLocaleString()} P (${cleanReason}) 일괄 지급 완료!`;
+      : `현재 등록 계정에 +${amount.toLocaleString()} P (${cleanReason}) 일괄 지급 완료!`;
+  };
+
+  const submitActivity = (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {
+    const clean={...input,evidence:input.evidence.trim(),reference:input.reference.trim()};
+    const error=validateActivity(currentState.current,clean,seoulToday());
+    if(error)return {ok:false,message:error};
+    const policy=ACTIVITY_POLICIES.find(p=>p.id===clean.policyId)!;
+    const request:ActivityRequest={...clean,id:crypto.randomUUID(),title:policy.title,status:'pending',submittedAt:new Date().toISOString()};
+    setState(prev=>({...prev,activityRequests:[request,...prev.activityRequests]}));
+    return {ok:true,message:'활동을 제출했습니다. HR 승인 후 복지 포인트가 적립됩니다.'};
+  };
+  const reviewActivity = (id:string,status:'approved'|'rejected',note:string) => {
+    const before=currentState.current;
+    const next=resolveActivity(before,id,status,note,formatNowTime());
+    if(next===before)return false;
+    setState(()=>next);return true;
   };
 
   const toggleDarkMode = () => {
@@ -578,7 +536,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     inventory,
     equipped,
     hunterStats,
-    earnWorkPoints,
+    earnGameCoins,
     redeemPerk,
     useCouponInWallet,
     buyDecor,
@@ -590,6 +548,8 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     unlockSimAchievement,
     decideHrRequest,
     grantHrBonus,
+    submitActivity,
+    reviewActivity,
     toggleDarkMode,
     toggleMuted,
   };

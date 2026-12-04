@@ -5,8 +5,8 @@ import type { AppView } from '../types/voxera';
 const SECTIONS = [
   { id: 'studio', label: '스튜디오', title: '나의 워크 & 라이프', description: '오늘의 업무를 끝내고, 나를 위한 작은 보상을 만나보세요.', icon: LayoutDashboard },
   { id: 'myhouse', label: '마이 하우스', title: '마이 하우스', description: '나만의 공간에서 일하고, 꾸미고, 새로운 취미를 발견하세요.', icon: House },
-  { id: 'wallet', label: '복지 지갑', title: '복지 지갑', description: '모아둔 포인트와 교환한 혜택을 한곳에서 관리하세요.', icon: WalletCards },
-  { id: 'hunt', label: '몬스터 사냥', title: '몬스터 사냥', description: '잠깐의 리프레시. 몬스터를 처치하고 장비와 포인트를 모으세요.', icon: Swords },
+  { id: 'wallet', label: '복지 지갑', title: '복지 지갑', description: '실제 사내 활동으로 적립한 복지 포인트와 혜택을 관리하세요.', icon: WalletCards },
+  { id: 'hunt', label: '몬스터 사냥', title: '몬스터 사냥', description: '잠깐의 리프레시. 몬스터를 처치하고 게임 골드와 장비를 모으세요.', icon: Swords },
   { id: 'trophies', label: '업적', title: '나의 업적', description: '차곡차곡 쌓인 성장을 확인하고 달성 보상을 받아보세요.', icon: Trophy },
   { id: 'hr', label: 'HR 관리', title: 'HR 관리', description: '복지 신청을 검토하고 포인트 지급 현황을 확인하세요.', icon: ShieldCheck },
 ] as const;
@@ -14,7 +14,7 @@ const SECTIONS = [
 export function Header() {
   const { state, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements } = useVoxera();
   const section = SECTIONS.find((s) => s.id === activeView)!;
-  const pending = state.hrRequests.filter((r) => r.status === 'pending').length;
+  const pending = state.hrRequests.filter((r) => r.status === 'pending').length + state.activityRequests.filter(r=>r.status==='pending').length;
   const navigate = (view: AppView) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -41,11 +41,11 @@ export function Header() {
     <header className="workspace-topbar">
       <div className="workspace-breadcrumb"><span className="mobile-brand"><Layers3 size={19}/> VOXERA</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
       <div className="workspace-utilities">
-        <button className="balance-pill" onClick={() => navigate('wallet')} aria-label={`복지 지갑, 잔액 ${state.points.toLocaleString()} 포인트`}><span>P</span>{state.points.toLocaleString()}<small>포인트</small></button>
+        <button className="balance-pill" onClick={() => navigate('wallet')} aria-label={`복지 지갑, 잔액 ${state.points.toLocaleString()} 포인트`}><span>P</span>{state.points.toLocaleString()}<small>복지 P</small></button>
         <button className="utility-button" onClick={toggleDarkMode} aria-label={state.darkMode ? '라이트 모드 전환' : '다크 모드 전환'}>{state.darkMode ? <Sun size={19}/> : <Moon size={19}/>}</button>
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
       </div>
     </header>
-    <div className="workspace-page-heading"><div><p>MY WORKSPACE</p><h1>{section.title}</h1><span>{section.description}</span></div><div className="heading-status"><span/> 나의 라이프, 플레이 중</div></div>
+    <div className="workspace-page-heading"><div><p>MY WORKSPACE</p><h1>{section.title}</h1><span>{section.description}{['hunt','myhouse','trophies'].includes(activeView)&&` · 게임 골드 ${state.gameCoins.toLocaleString()} G`}</span></div><div className="heading-status"><span/> 나의 라이프, 플레이 중</div></div>
   </>;
 }
