@@ -72,7 +72,7 @@ export function StudioView() {
               <span className="material-symbols-outlined text-sm" aria-hidden="true">
                 swords
               </span>
-              <span>사냥터 입장</span>
+              <img src={IMAGES.forest} alt="" width={40} height={28} className="rounded object-cover"/><span>숲 사냥터 입장</span>
             </button>
           </div>
           <div className="p-4 flex items-center gap-3">

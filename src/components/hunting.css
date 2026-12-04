@@ -59,3 +59,5 @@
 @media (prefers-reduced-motion:reduce) { .combat-sprite,.attack-warning { animation: none; }.field-entity,.vital-track i,.enemy-health i { transition: none; }.damage-float { animation: none; opacity: 1; font-size: 11px; }.hero-strike { animation: none; opacity: .4; } }
 
 .monster-entity.is-boss .combat-sprite{filter:drop-shadow(0 0 9px #ffb53d);transform:scale(1.3)}.monster-entity.is-boss .entity-name{color:#ffd26a;font-weight:800}.monster-entity.is-boss .enemy-health{height:7px;background:#4a2334}.hunt-loot{padding:10px 14px;border:1px solid #8992ab;border-radius:10px;font-size:12px}.legendary-loot{color:#b77900;font-weight:800}.dark .legendary-loot{color:#ffd26a}
+
+.combat-field[class*="zone-"]{background-size:100% 100%;background-position:center;background-repeat:no-repeat}.field-decoration{display:none}.field-grid{background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px)}

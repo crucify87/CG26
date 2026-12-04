@@ -46,7 +46,7 @@ export function MonsterHuntView() {
                     src={z.img}
                     alt={z.name}
                     fallbackIcon="terrain"
-                    className="w-12 h-12 rounded border border-light-outline object-cover shrink-0"
+                    className="w-16 h-16 rounded border border-light-outline object-cover shrink-0"
                   />
                   <div className="min-w-0">
                     <span

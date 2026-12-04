@@ -78,7 +78,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div><div><span><Heart size={13}/> 내 HP</span><strong data-testid="hero-hp">{battle.hero.hp} / 200</strong></div><div className="vital-track" role="progressbar" aria-label="내 HP" aria-valuenow={battle.hero.hp} aria-valuemin={0} aria-valuemax={200}><i style={{width:`${battle.hero.hp/2}%`}}/></div></div>
       <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / 100</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={100}><i style={{width:`${battle.hero.mp}%`}}/></div></div>
     </div>
-    <div className={`combat-field zone-${zone.id}`} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K 필살기, H 회복, Escape 일시정지">
+    <div className={`combat-field zone-${zone.id}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K 필살기, H 회복, Escape 일시정지">
       <div className="field-grid" aria-hidden="true"/>
       <span className="field-tag">{zone.diff} · 남은 몬스터 {alive.length} / {battle.enemies.length}</span>
       {[{x:0,y:0},{x:8,y:0},{x:0,y:6},{x:8,y:6}].map((p,i)=><span className="field-decoration" style={positionStyle(p)} key={i} aria-hidden="true">{zone.id===0?'♣':zone.id===1?'◆':zone.id===2?'▥':'▲'}</span>)}
