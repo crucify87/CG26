@@ -1,3 +1,4 @@
+import { SELF_ID, teamLabel } from '../utils/personnel';
 import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { useVoxera } from '../context/VoxeraContext';
@@ -10,7 +11,9 @@ export function HrAdminView() {
   const { state, decideHrRequest, grantHrBonus } = useVoxera();
 
   const [filter, setFilter] = useState<ReqFilter>('all');
-  const [target, setTarget] = useState<'jiwoo' | 'all'>('jiwoo');
+  const [target, setTarget] = useState<string>(SELF_ID);
+  const [teamScope,setTeamScope]=useState('all');
+  const targetMembers=state.members.filter(m=>teamScope==='all'||m.teamId===teamScope);
   const [reason, setReason] = useState('월간 우수 프로젝트 & 팀 협업 감사 보너스');
   const [hrLog, setHrLog] = useState(
     '임직원이 포인트로 신청한 복지 혜택을 검토하고 즉시 승인할 수 있습니다.'
@@ -77,7 +80,7 @@ export function HrAdminView() {
             현재 등록 계정
           </span>
           <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums mt-1 block">
-            1 명
+            {state.members.length} 명
           </span>
         </div>
       </section>
@@ -190,6 +193,8 @@ export function HrAdminView() {
             </h3>
 
             <div className="flex flex-col gap-2.5">
+              <label className="font-label text-xs" htmlFor="hr-team">대상 팀</label>
+              <select id="hr-team" className="bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline rounded p-2" value={teamScope} onChange={e=>{const value=e.target.value;setTeamScope(value);setTarget(value==='all'?'all':'team:'+value);}}><option value="all">모든 팀</option>{state.teams.map(team=><option key={team.id} value={team.id}>{team.name}</option>)}</select>
               <label
                 className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant"
                 htmlFor="hr-target"
@@ -199,11 +204,11 @@ export function HrAdminView() {
               <select
                 id="hr-target"
                 value={target}
-                onChange={(e) => setTarget(e.target.value as 'jiwoo' | 'all')}
+                onChange={(e) => setTarget(e.target.value)}
                 className="bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded px-2.5 py-2 font-body text-sm text-light-on-surface dark:text-dark-on-surface"
               >
-                <option value="jiwoo">지우 · 프로덕트 디자인팀 (내 계정 연동)</option>
-                <option value="all">현재 등록 계정 (1명)</option>
+                {targetMembers.map(member=><option key={member.id} value={member.id}>{member.name} · {teamLabel(state.teams,member.teamId)}{member.id===SELF_ID?' (내 계정)':''}</option>)}
+                <option value={teamScope==='all'?'all':'team:'+teamScope}>{teamScope==='all'?'전체 임직원':'선택한 팀 전체'} ({targetMembers.length}명)</option>
               </select>
 
               <label
@@ -246,6 +251,7 @@ export function HrAdminView() {
             </div>
           </div>
 
+          <div className="equipment-card"><h3 className="font-bold text-sm mb-3">등록 임직원 포인트</h3><p className="hr-target-summary">다른 임직원에게 지급하면 내 복지 잔액은 증가하지 않습니다. 이름·팀 설정에서 지급 대상을 추가하거나 수정하세요.</p><div className="hr-member-balances">{state.members.map(member=><div key={member.id}><span>{member.name}<br/><small>{teamLabel(state.teams,member.teamId)}</small></span><strong>{(member.id===SELF_ID?state.points:member.points).toLocaleString()} P</strong></div>)}</div></div>
           {/* Point Policy */}
           <div className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-5 flex flex-col gap-2.5">
             <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">

@@ -9,6 +9,7 @@ type StudioTab = 'jobs' | 'perks' | 'decor' | 'hobbies';
 export function StudioView() {
   const {
     state,
+    profile,
     doneAchievementsCount,
     setActiveView,
     redeemPerk,
@@ -77,14 +78,14 @@ export function StudioView() {
           <div className="p-4 flex items-center gap-3">
             <VoxelImage
               src={IMAGES.character}
-              alt="내 캐릭터 지우"
+              alt={`내 캐릭터 ${profile.name}`}
               fallbackIcon="face"
               className="w-14 h-14 rounded border-2 border-light-outline dark:border-dark-outline object-cover shrink-0 voxel-shadow-sm"
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface truncate">
-                  지우 · 게임 캐릭터
+                  {profile.name} · 게임 캐릭터
                 </span>
                 <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold whitespace-nowrap shrink-0">
                   라이프 플레이

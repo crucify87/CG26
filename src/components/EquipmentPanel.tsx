@@ -11,7 +11,7 @@ const GROUPS: {title:string;slots:EquippedSlot[]}[] = [
   {title:'액세서리 · 반지 2개 / 목걸이 1개',slots:['ring1','ring2','necklace']},
 ];
 export function EquipmentPanel() {
-  const {state,equipped,inventory,hunterStats,equipGear,unequipGear}=useVoxera();
+  const {state,profile,equipped,inventory,hunterStats,equipGear,unequipGear}=useVoxera();
   const [filter,setFilter]=useState<Filter>('all');
   const [message,setMessage]=useState('새 기본 장비 7종이 가방에 지급되었습니다. 장착한 슬롯을 누르면 해제할 수 있어요.');
   const filtered=inventory.filter(g=>filter==='all'||(filter==='accessories'?g.slot==='ring'||g.slot==='necklace':filter==='armor'?!['weapon','ring','necklace'].includes(g.slot):g.slot==='weapon'));
@@ -20,7 +20,7 @@ export function EquipmentPanel() {
   };
   return <>
     <section className="equipment-card" aria-label="캐릭터 장비">
-      <div className="equipment-title"><div><span>CHARACTER EQUIPMENT</span><h2>지우의 장비</h2></div><small>{SLOTS.filter(s=>equipped[s]).length} / 9 착용</small></div>
+      <div className="equipment-title"><div><span>CHARACTER EQUIPMENT</span><h2>{profile.name}의 장비</h2></div><small>{SLOTS.filter(s=>equipped[s]).length} / 9 착용</small></div>
       <div className="equipment-stats" data-testid="equipment-stats"><span>공격력<strong>{hunterStats.atk}</strong></span><span>방어력<strong>{hunterStats.def}</strong></span><span>치명타<strong>{hunterStats.crit}%</strong></span></div>
       {GROUPS.map(group=><div className={`equipment-group ${group.slots.length===1?'equipment-weapon':''}`} key={group.title}><h3>{group.title}</h3><div className="equipment-slots">
         {group.slots.map(slot=><button key={slot} className={`equipment-slot ${equipped[slot]?'is-equipped':''}`} disabled={!equipped[slot]} aria-label={`${SLOT_LABELS[slot]}: ${equipped[slot]?.name||'비어 있음'}${equipped[slot]?', 장착 해제':''}`} onClick={()=>{unequipGear(slot);setMessage(`${SLOT_LABELS[slot]} 장비를 해제했습니다. 가방에서 다시 착용할 수 있어요.`);}}>

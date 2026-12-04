@@ -17,11 +17,14 @@ import { couponStatus, resolveHrRequest } from '../utils/welfare';
 import { ACTIVITY_POLICIES, seoulToday } from '../data/activityPolicies';
 import { awardGameCoins, resolveActivity, validateActivity } from '../utils/rewards';
 import type { ActivityRequest } from '../types/voxera';
+import { DEFAULT_MEMBERS, DEFAULT_TEAMS, SELF_ID, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from '../utils/personnel';
+import type { CompanyMember } from '../types/voxera';
 import { equipmentStats, equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 
 const STORE_KEY = 'voxera_work_life_v1';
 
 const DEFAULT_STATE: VoxeraState = {
+  teams: DEFAULT_TEAMS, members: DEFAULT_MEMBERS, pointGrants: [],
   gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [],
   points: 0,
   peakPoints: 0,
@@ -64,15 +67,18 @@ function loadInitialState(): VoxeraState {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<VoxeraState>;
+      const personnel = migratePersonnel(parsed);
       const inventoryIds = [...new Set([...(Array.isArray(parsed.inventoryIds) ? parsed.inventoryIds : DEFAULT_STATE.inventoryIds), ...STARTER_KIT])];
       const equippedIds = migrateEquipment(parsed.equippedIds || DEFAULT_STATE.equippedIds, inventoryIds);
       return {
         ...DEFAULT_STATE,
         ...parsed,
+        ...personnel,
+        pointGrants: Array.isArray(parsed.pointGrants) ? parsed.pointGrants : [],
         peakPoints: Math.max(0, parsed.points || 0, parsed.peakPoints || 0),
         gameCoins: Number.isFinite(parsed.gameCoins) ? parsed.gameCoins! : 3200,
         gamePeakCoins: Math.max(3200, parsed.gameCoins || 0, parsed.gamePeakCoins || 0),
-        activityRequests: Array.isArray(parsed.activityRequests) ? parsed.activityRequests : [],
+        activityRequests: snapshotApplicants(Array.isArray(parsed.activityRequests) ? parsed.activityRequests : [],personnel.members,personnel.teams),
         equippedIds,
         weaponName: ALL_GEAR.find(g=>g.id===equippedIds.weapon)?.name || '맨손',
         inventoryIds,
@@ -102,6 +108,9 @@ function loadInitialState(): VoxeraState {
 
 interface VoxeraContextValue {
   state: VoxeraState;
+  profile: CompanyMember & {teamName:string};
+  updateMember: (id:string|undefined,name:string,teamId:string) => {ok:boolean;message:string};
+  updateTeam: (id:string|undefined,name:string) => {ok:boolean;message:string};
   activeView: AppView;
   setActiveView: (view: AppView) => void;
   achievements: AchievementDef[];
@@ -130,7 +139,7 @@ interface VoxeraContextValue {
   claimTrophy: (id: string, rewardPts: number, title: string) => boolean;
   unlockSimAchievement: () => boolean;
   decideHrRequest: (id: number, status: HrRequestStatus) => void;
-  grantHrBonus: (target: 'jiwoo' | 'all', amount: number, reason: string) => string;
+  grantHrBonus: (target: string, amount: number, reason: string) => string;
   submitActivity: (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {ok:boolean;message:string};
   reviewActivity: (id:string,status:'approved'|'rejected',note:string) => boolean;
   toggleDarkMode: () => void;
@@ -144,10 +153,12 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   const currentState = useRef(state);
   const setState = (update: (prev: VoxeraState) => VoxeraState) => {
     const result = update(currentState.current);
-    const next = { ...result, peakPoints: Math.max(currentState.current.peakPoints, result.points) };
+    const next = { ...result, peakPoints: Math.max(currentState.current.peakPoints, result.points), members: result.members.map(m=>m.id===SELF_ID?{...m,points:result.points}:m) };
     currentState.current = next;
     updateState(next);
   };
+  const self = state.members.find(m=>m.id===SELF_ID)!;
+  const profile = {...self,teamName:teamLabel(state.teams,self.teamId)};
   const [activeView, setActiveView] = useState<AppView>('studio');
 
   useEffect(() => {
@@ -325,7 +336,8 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         ? [
             {
               id: Date.now(),
-              user: '지우 · 프로덕트 디자인팀',
+              memberId: SELF_ID,
+              user: `${profile.name} · ${profile.teamName}`,
               perk: coupon.title,
               cost: coupon.cost,
               status: 'pending' as HrRequestStatus,
@@ -476,31 +488,23 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => resolveHrRequest(prev, id, status, formatNowTime()));
   };
 
-  const grantHrBonus = (target: 'jiwoo' | 'all', amount: number, reason: string): string => {
-    playVoxelSound('victory', state.muted);
-    const cleanReason = reason.trim();
-    if (!cleanReason || !Number.isFinite(amount) || amount <= 0) return '지급 사유와 올바른 포인트를 입력해 주세요.';
-    setState((prev) => {
-      const issuedDelta = amount;
-      const newTx: PointTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title: `HR 특별 지급 · ${cleanReason}`,
-        subtitle: target === 'jiwoo' ? '지우 계정 지급' : '전 직원 일괄 지급',
-        amount,
-        timestamp: formatNowTime(),
-      };
-      return {
-        ...prev,
-        points: prev.points + amount,
-        totalIssued: prev.totalIssued + issuedDelta,
-        deptBonus: prev.deptBonus + amount,
-        transactions: [newTx, ...prev.transactions].slice(0, 16),
-      };
-    });
-
-    return target === 'jiwoo'
-      ? `지우 계정에 특별 복지 포인트 +${amount.toLocaleString()} P (${cleanReason})를 즉시 지급했습니다!`
-      : `현재 등록 계정에 +${amount.toLocaleString()} P (${cleanReason}) 일괄 지급 완료!`;
+  const grantHrBonus = (target: string, amount: number, reason: string): string => {
+    const before=currentState.current;
+    const next=grantMemberPoints(before,target,amount,reason,crypto.randomUUID(),formatNowTime());
+    if(next===before)return '지급 대상·사유·포인트를 확인해 주세요.';
+    setState(()=>next);playVoxelSound('victory',state.muted);
+    const label=target==='all' ? '등록 임직원 '+before.members.length+'명' : target.startsWith('team:') ? teamLabel(before.teams,target.slice(5))+' '+next.pointGrants[0].memberIds.length+'명' : before.members.find(m=>m.id===target)?.name;
+    return label+'에게 1인당 '+amount.toLocaleString()+' P를 지급했습니다.';
+  };
+  const updateMember = (id:string|undefined,name:string,teamId:string) => {
+    const before=currentState.current;const next=saveMember(before,id||crypto.randomUUID(),name,teamId);
+    if(next===before)return {ok:false,message:'이름은 1~30자로 입력하고 소속 팀을 선택해 주세요.'};
+    setState(()=>next);return {ok:true,message:'이름과 소속 팀을 저장했습니다.'};
+  };
+  const updateTeam = (id:string|undefined,name:string) => {
+    const before=currentState.current;const next=saveTeam(before,id||crypto.randomUUID(),name);
+    if(next===before)return {ok:false,message:'팀 이름을 1~40자로 입력해 주세요. 같은 이름의 팀은 중복 등록할 수 없습니다.'};
+    setState(()=>next);return {ok:true,message:'사내 팀을 저장했습니다.'};
   };
 
   const submitActivity = (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {
@@ -508,7 +512,8 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     const error=validateActivity(currentState.current,clean,seoulToday());
     if(error)return {ok:false,message:error};
     const policy=ACTIVITY_POLICIES.find(p=>p.id===clean.policyId)!;
-    const request:ActivityRequest={...clean,id:crypto.randomUUID(),title:policy.title,status:'pending',submittedAt:new Date().toISOString()};
+    const currentMember=currentState.current.members.find(m=>m.id===SELF_ID)!;
+    const request:ActivityRequest={...clean,memberId:SELF_ID,applicantName:currentMember.name,applicantTeam:teamLabel(currentState.current.teams,currentMember.teamId),id:crypto.randomUUID(),title:policy.title,status:'pending',submittedAt:new Date().toISOString()};
     setState(prev=>({...prev,activityRequests:[request,...prev.activityRequests]}));
     return {ok:true,message:'활동을 제출했습니다. HR 승인 후 복지 포인트가 적립됩니다.'};
   };
@@ -529,6 +534,9 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
   const value: VoxeraContextValue = {
     state,
+    profile,
+    updateMember,
+    updateTeam,
     activeView,
     setActiveView,
     achievements,

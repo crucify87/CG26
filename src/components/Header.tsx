@@ -1,4 +1,6 @@
-import { House, LayoutDashboard, WalletCards, Swords, Trophy, ShieldCheck, Moon, Sun, Volume2, VolumeX, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { PeopleSettings } from './PeopleSettings';
+import { House, LayoutDashboard, WalletCards, Swords, Trophy, ShieldCheck, Moon, Sun, Volume2, VolumeX, ChevronRight, UserRoundCog } from 'lucide-react';
 import { useVoxera } from '../context/VoxeraContext';
 import type { AppView } from '../types/voxera';
 import { InstallApp } from './InstallApp';
@@ -13,7 +15,8 @@ const SECTIONS = [
 ] as const;
 
 export function Header() {
-  const { state, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements } = useVoxera();
+  const { state, profile, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements } = useVoxera();
+  const [settingsOpen,setSettingsOpen]=useState(false);
   const section = SECTIONS.find((s) => s.id === activeView)!;
   const pending = state.hrRequests.filter((r) => r.status === 'pending').length + state.activityRequests.filter(r=>r.status==='pending').length;
   const navigate = (view: AppView) => {
@@ -21,6 +24,7 @@ export function Header() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   return <>
+    <PeopleSettings open={settingsOpen} onClose={()=>setSettingsOpen(false)}/>
     <aside className="workspace-sidebar" aria-label="워크스페이스">
       <button className="workspace-brand" onClick={() => navigate('studio')} aria-label="CG26 스튜디오 홈">
         <span className="brand-mark"><img src="/branding/cg26-icon-64.png" width="40" height="40" alt=""/></span><span>CG26<small>WORK & LIFE</small></span>
@@ -36,13 +40,14 @@ export function Header() {
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><span className="note-icon"><Trophy size={19}/></span><strong>작은 성취가 쌓이는 곳</strong><p>일상의 미션을 즐기고<br/>나만의 라이프를 만들어보세요.</p></div>
-        <div className="workspace-profile"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>지우</strong><small>프로덕트 디자인팀</small></div><span className="profile-level">LV.{state.workSkillLevel}</span></div>
+        <button type="button" className="workspace-profile" onClick={()=>setSettingsOpen(true)} aria-label="내 프로필 이름·팀 수정"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>{profile.name}</strong><small>{profile.teamName}</small></div><span className="profile-level">LV.{state.workSkillLevel}</span></button>
       </div>
     </aside>
     <header className="workspace-topbar">
       <div className="workspace-breadcrumb"><span className="mobile-brand"><img src="/branding/cg26-icon-64.png" width="26" height="26" alt=""/> CG26</span><span className="desktop-breadcrumb">워크스페이스 <ChevronRight size={13}/></span><span className="breadcrumb-current">{section.label}</span></div>
       <div className="workspace-utilities">
         <button className="balance-pill" onClick={() => navigate('wallet')} aria-label={`복지 지갑, 잔액 ${state.points.toLocaleString()} 포인트`}><span>P</span>{state.points.toLocaleString()}<small>복지 P</small></button>
+        <button className="utility-button" onClick={()=>setSettingsOpen(true)} aria-label="이름·팀 설정"><UserRoundCog size={19}/></button>
         <InstallApp/>
         <button className="utility-button" onClick={toggleDarkMode} aria-label={state.darkMode ? '라이트 모드 전환' : '다크 모드 전환'}>{state.darkMode ? <Sun size={19}/> : <Moon size={19}/>}</button>
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>

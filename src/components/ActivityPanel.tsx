@@ -4,7 +4,7 @@ import { useVoxera } from '../context/VoxeraContext';
 import './activities.css';
 
 export function ActivityPanel({ review = false }: { review?: boolean }) {
-  const {state,submitActivity,reviewActivity}=useVoxera();
+  const {state,profile,submitActivity,reviewActivity}=useVoxera();
   const [policyId,setPolicyId]=useState<string>(ACTIVITY_POLICIES[0].id);
   const [date,setDate]=useState(seoulToday);
   const [evidence,setEvidence]=useState('');
@@ -34,7 +34,7 @@ export function ActivityPanel({ review = false }: { review?: boolean }) {
     <div className="activity-requests">{state.activityRequests.length===0?<p className="activity-empty">아직 제출한 활동이 없습니다.</p>:state.activityRequests.map(request=>{
       const points=ACTIVITY_POLICIES.find(p=>p.id===request.policyId)?.points||0;
       return <article className="activity-request" key={request.id}>
-        <div className="activity-request-top"><div><span>{request.date} · 지우</span><h4>{request.title}</h4></div><strong className={`activity-badge ${request.status}`}>{request.status==='pending'?'승인 대기':request.status==='approved'?`승인 · +${points} P`:'반려 · 미지급'}</strong></div>
+        <div className="activity-request-top"><div><span>{request.date} · {request.applicantName||profile.name} · {request.applicantTeam||profile.teamName}</span><h4>{request.title}</h4></div><strong className={`activity-badge ${request.status}`}>{request.status==='pending'?'승인 대기':request.status==='approved'?`승인 · +${points} P`:'반려 · 미지급'}</strong></div>
         <p className="activity-evidence">{request.evidence}</p>
         {request.reference&&<a href={request.reference} target="_blank" rel="noreferrer">참고 자료 열기 ↗</a>}
         {request.reviewNote&&<p className="activity-review-result">검토: {request.reviewNote} · {request.reviewedAt}</p>}

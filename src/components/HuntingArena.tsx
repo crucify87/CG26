@@ -7,10 +7,10 @@ import { CombatSprite } from './CombatSprite';
 import { playVoxelSound } from '../utils/sound';
 import './hunting.css';
 
-type Props = { zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string) => unknown };
+type Props = { playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string) => unknown };
 const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 100}%`, top: `${(p.y + .5) / FIELD.height * 100}%` });
 
-export function HuntingArena({ zone, stats, muted, onKill }: Props) {
+export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
   const [battle, setBattle] = useState(() => createCombat(zone));
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
@@ -77,7 +77,7 @@ export function HuntingArena({ zone, stats, muted, onKill }: Props) {
         {enemy.warning && enemy.hp>0 && <div className="attack-warning" aria-hidden="true"/>}
         <span className="entity-name">{enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><CombatSprite kind={enemy.info.kind}/>
       </div>)}
-      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">지우 · 나</span><CombatSprite kind="hero"/>
+      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">{playerName} · 나</span><CombatSprite kind="hero"/>
         {battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
       </div>
       {battle.effects.map(fx=><span key={fx.id} style={positionStyle(fx)} className={`damage-float ${fx.type}`} aria-hidden="true">{fx.text}</span>)}

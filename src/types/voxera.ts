@@ -56,6 +56,7 @@ export interface PointTransaction {
 export type HrRequestStatus = 'pending' | 'approved' | 'rejected';
 
 export interface HrRequest {
+  memberId?: string;
   id: number;
   user: string;
   perk: string;
@@ -79,6 +80,9 @@ export interface AchievementDef {
 }
 
 export interface VoxeraState {
+  teams: CompanyTeam[];
+  members: CompanyMember[];
+  pointGrants: PointGrant[];
   gameCoins: number;
   gamePeakCoins: number;
   activityRequests: ActivityRequest[];
@@ -108,6 +112,9 @@ export interface VoxeraState {
 }
 
 export interface ActivityRequest {
+  memberId?: string;
+  applicantName?: string;
+  applicantTeam?: string;
   id: string;
   policyId: string;
   title: string;
@@ -119,3 +126,7 @@ export interface ActivityRequest {
   reviewedAt?: string;
   reviewNote?: string;
 }
+
+export interface CompanyTeam { id: string; name: string; }
+export interface CompanyMember { id: string; name: string; teamId: string; points: number; }
+export interface PointGrant { id: string; memberIds: string[]; amount: number; reason: string; timestamp: string; }
