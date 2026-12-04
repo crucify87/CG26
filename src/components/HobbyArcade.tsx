@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useVoxera } from '../context/VoxeraContext';
-import { createSports, goalieX, judgeNote, makeChart, shotPower, sportsAction, sportsTick, SPORTS } from '../utils/hobbyGames';
-import type { Sport, SportsState } from '../utils/hobbyGames';
+import { judgeNote, makeChart } from '../utils/hobbyGames';
+import { SPORTS } from '../utils/sportsSimulation';
+import { SportsGame } from './SportsGame';
+import type { Sport } from '../utils/sportsSimulation';
 import './hobby-arcade.css';
 
 export function HobbyArcade(){
@@ -9,51 +11,11 @@ export function HobbyArcade(){
  const [mode,setMode]=useState<Sport|'rhythm'>('soccer');
  const [reward,setReward]=useState('');
  return <section className="hobby-arcade" aria-label="직접 플레이하는 취미 게임">
-  <div className="arcade-heading"><span>HOBBY ARCADE</span><h2>직접 즐기는 스포츠 & 리듬</h2><p>운동은 30초 경기, 음악은 120 BPM 리듬 챌린지입니다.</p></div>
+  <div className="arcade-heading"><span>HOBBY ARCADE</span><h2>직접 즐기는 스포츠 & 리듬</h2><p>종목마다 다른 움직임과 경기 규칙 · 스포츠 60초 / 음악 120 BPM</p></div>
   <div className="arcade-tabs" aria-label="취미 게임 선택">{([...Object.keys(SPORTS),'rhythm'] as (Sport|'rhythm')[]).map(id=><button type="button" key={id} aria-pressed={mode===id} onClick={()=>{setMode(id);setReward('');}}>{id==='rhythm'?'♫ 음악 리듬':SPORTS[id].name}</button>)}</div>
   {mode==='rhythm'?<RhythmGame key={mode} muted={state.muted} onFinish={score=>{if(score>0){enjoyHobby(15,5);setReward('리듬 완주! 창의력 +15 · 컨디션 +5');}else setReward('다음에는 노트를 맞혀보세요!');}}/>:<SportsGame key={mode} sport={mode} onFinish={score=>{if(score>0){enjoyHobby(4,15);setReward('운동 완료! 창의력 +4 · 컨디션 +15');}else setReward('다시 도전해서 첫 득점을 올려보세요!');}}/>}
   <p className="arcade-reward" role="status">{reward||'점수를 얻고 경기를 끝내면 취미 능력치가 올라갑니다. 복지 포인트와 별개입니다.'}</p>
  </section>;
-}
-
-function SportsGame({sport,onFinish}:{sport:Sport;onFinish:(score:number)=>void}){
- const [game,setGame]=useState(()=>createSports(sport));const live=useRef(game);
- const [running,setRunning]=useState(false);const directions=useRef(new Set<string>());const field=useRef<HTMLDivElement>(null);
- const finish=useRef(onFinish);finish.current=onFinish;const rewarded=useRef(false);
- const commit=(s:SportsState)=>{live.current=s;setGame(s);};
- const action=()=>{if(running){commit(sportsAction(live.current));field.current?.focus({preventScroll:true});}};
- useEffect(()=>{
-  if(!running)return;let frame=0;let previous=performance.now();
-  const tick=(now:number)=>{const keys=directions.current;const next=sportsTick(live.current,(now-previous)/1000,Number(keys.has('right'))-Number(keys.has('left')),Number(keys.has('down'))-Number(keys.has('up')));previous=now;commit(next);
-   if(next.done){setRunning(false);if(!rewarded.current){rewarded.current=true;finish.current(next.score);}return;}frame=requestAnimationFrame(tick);};
-  frame=requestAnimationFrame(tick);const pause=()=>{if(document.hidden){setRunning(false);directions.current.clear();}};document.addEventListener('visibilitychange',pause);
-  return ()=>{cancelAnimationFrame(frame);directions.current.clear();document.removeEventListener('visibilitychange',pause);};
- },[running]);
- const key=(k:string)=>({ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'}[k]);
- const ball=game.sport==='basketball'&&!game.shot?{x:game.player.x+3,y:73}:game.ball;
- return <div>
-  <div className="arcade-score"><strong>{SPORTS[sport].name} · {game.score}점</strong><span>남은 시간 {Math.ceil(30-game.time)}초</span></div>
-  <div className="sports-field" ref={field} tabIndex={0} role="group" aria-label={SPORTS[sport].help}
-   onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))directions.current.clear();}}
-   onKeyDown={e=>{const k=key(e.key.toLowerCase().startsWith('arrow')?e.key:e.key.toLowerCase());if(k){e.preventDefault();directions.current.add(k);}if(e.code==='Space'){e.preventDefault();if(!e.repeat)action();}}}
-   onKeyUp={e=>{const k=key(e.key.toLowerCase().startsWith('arrow')?e.key:e.key.toLowerCase());if(k){e.preventDefault();directions.current.delete(k);}}}>
-   <svg viewBox="0 0 100 100" className={'sports-court court-'+sport} role="img" aria-label={SPORTS[sport].name+' 경기장'}>
-    <rect width="100" height="100" rx="3" fill={sport==='basketball'?'#a66c46':sport==='baseball'?'#38664c':sport==='tennis'?'#376c94':'#327154'}/>
-    <g fill="none" stroke="#f1f6e4" strokeWidth=".5" opacity=".65"><rect x="6" y="7" width="88" height="87"/><path d="M6 50h88"/><circle cx="50" cy="50" r="12"/></g>
-    {sport==='soccer'&&<><path d="M30 15V5h40v10M30 8h40M40 5v10M50 5v10M60 5v10" fill="none" stroke="white" strokeWidth="1"/><path d="M23 7v24h54V7" fill="none" stroke="white" strokeWidth=".5"/><rect x={goalieX(game.time)-6} y="12" width="12" height="4" rx="1" fill="#ffb65d"/></>}
-    {sport==='basketball'&&<><path d="M65 16h20v3H65z" fill="white"/><ellipse cx="75" cy="23" rx="6" ry="2" fill="none" stroke="#ff663f" strokeWidth="1.5"/><path d="M70 24l2 7h6l2-7" fill="none" stroke="white" strokeWidth=".6"/><path d="M40 15v30q35 25 50 0V15" fill="none" stroke="white" strokeWidth=".5"/></>}
-    {sport==='baseball'&&<><path d="M50 27l28 27-28 28-28-28z" fill="#bd9067" stroke="#f5ede1" strokeWidth=".5"/><path d="M20 77h60" stroke="#ffd16c" strokeDasharray="2 2"/><rect x="47" y="22" width="6" height="9" rx="2" fill="#ffb65d"/><text x="50" y="93" textAnchor="middle" fill="white" fontSize="3">타격선에 맞춰 스윙</text></>}
-    {sport==='tennis'&&<><path d="M16 10v80h68V10M16 50h68M50 10v80" stroke="white" strokeWidth=".6" fill="none"/><path d="M6 50h88" stroke="#c4dce9" strokeWidth="2"/><rect x={game.ball.x-7} y="12" width="14" height="3" rx="1" fill="#ffb65d"/></>}
-    <g transform={'translate('+game.player.x+' '+game.player.y+')'}><ellipse cy="6" rx="5" ry="2" fill="#11233955"/><path d="M-3 1v6m6-6v6" stroke="#172d4d" strokeWidth="2"/><rect x="-4" y="-5" width="8" height="8" rx="2" fill="#729cff"/><circle cy="-7" r="3" fill="#ffe2b6"/>{sport==='tennis'&&<ellipse cx="7" cy="-2" rx="3" ry="5" fill="none" stroke="#d3efb0"/>}{sport==='baseball'&&<path d="M6 0l4-12" stroke="#ffe0a0" strokeWidth="2" transform={game.cooldown>game.time?'rotate(65 6 0)':undefined}/>}</g>
-    <circle cx={ball.x} cy={ball.y} r={sport==='basketball'?2.3:1.6} fill={sport==='basketball'?'#ffb150':sport==='tennis'?'#dbff60':'white'} stroke="#21324c" strokeWidth=".4"/>
-   </svg>
-   {!running&&<div className="arcade-overlay"><h3>{game.done?'경기 종료 · '+game.score+'점':game.time>0?'잠시 쉬는 중':SPORTS[sport].name+' 챌린지'}</h3><p>{game.done?'다시 시작해 기록을 높여보세요.':'시작 후 방향 버튼과 '+SPORTS[sport].action+' 버튼으로 조작하세요.'}</p><button onClick={()=>{if(game.done){rewarded.current=false;commit(createSports(sport));}setRunning(true);field.current?.focus({preventScroll:true});}}>{game.done?'다시 시작':game.time>0?'이어하기':'경기 시작'}</button></div>}
-  </div>
-  {sport==='basketball'&&<div className="shot-meter" aria-label="슛 타이밍 게이지"><span>슛 타이밍</span><div><b/><i style={{left:shotPower(game.time)*100+'%'}}/></div><small>초록 영역에서 슛!</small></div>}
-  <p className="arcade-feedback" role="status">{game.message}</p>
-  <div className="sports-controls"><div className="sports-directions">{(['left','up','down','right'] as const).map((dir,i)=><button key={dir} aria-label={{left:'왼쪽 이동',right:'오른쪽 이동',up:'위로 이동',down:'아래로 이동'}[dir]} disabled={!running||sport!=='soccer'&&(dir==='up'||dir==='down')} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);directions.current.add(dir);}} onPointerUp={()=>directions.current.delete(dir)} onPointerCancel={()=>directions.current.delete(dir)} onLostPointerCapture={()=>directions.current.delete(dir)}>{['←','↑','↓','→'][i]}</button>)}</div><button className="arcade-action" disabled={!running} onClick={action}>{SPORTS[sport].action}<small>Space</small></button><button disabled={!running} onClick={()=>setRunning(false)}>일시정지</button></div>
-  <p className="arcade-help">{SPORTS[sport].help} 모바일은 아래 버튼을 길게 눌러 이동하세요.</p>
- </div>;
 }
 
 function RhythmGame({muted,onFinish}:{muted:boolean;onFinish:(score:number)=>void}){
