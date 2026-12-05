@@ -77,7 +77,7 @@ function loadInitialState(): VoxeraState {
       const personnel = migratePersonnel(parsed);
       const inventoryIds = [...new Set([...(Array.isArray(parsed.inventoryIds) ? parsed.inventoryIds : DEFAULT_STATE.inventoryIds), ...STARTER_KIT])];
       const equippedIds = migrateEquipment(parsed.equippedIds || DEFAULT_STATE.equippedIds, inventoryIds);
-      return {
+      return migrateGameWallet({
         ...DEFAULT_STATE,
         ...parsed,
         walletSeparationVersion: parsed.walletSeparationVersion,
@@ -108,7 +108,7 @@ function loadInitialState(): VoxeraState {
           Array.isArray(parsed.hrRequests) && parsed.hrRequests.length > 0
             ? parsed.hrRequests
             : DEFAULT_STATE.hrRequests,
-      };
+      });
     }
   } catch {
     // Fallback to default state
