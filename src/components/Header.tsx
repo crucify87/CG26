@@ -8,10 +8,10 @@ import { InstallApp } from './InstallApp';
 const SECTIONS = [
   { id: 'studio', label: '스튜디오', title: '나의 워크 & 라이프', description: '오늘의 업무를 끝내고, 나를 위한 작은 보상을 만나보세요.', icon: LayoutDashboard },
   { id: 'myhouse', label: '마이 하우스', title: '마이 하우스', description: '나만의 공간에서 일하고, 꾸미고, 새로운 취미를 발견하세요.', icon: House },
-  { id: 'wallet', label: '사내 쿠폰·지갑', title: '사내 쿠폰·복지 지갑', description: '실제 사내 활동으로 적립한 복지 포인트와 혜택을 관리하세요.', icon: WalletCards },
+  { id: 'wallet', label: '사내 쿠폰·포인트', title: '사내 쿠폰·복지 지갑', description: '실제 사내 활동으로 적립한 복지 포인트와 혜택을 관리하세요.', icon: WalletCards },
   { id: 'hunt', label: '몬스터 사냥', title: '몬스터 사냥', description: '잠깐의 리프레시. 몬스터를 처치하고 게임 골드와 장비를 모으세요.', icon: Swords },
   { id: 'trophies', label: '게임 업적', title: '게임 업적', description: '사냥과 라이프 활동의 업적을 달성하고 게임 골드를 받으세요.', icon: Trophy },
-  { id: 'gameWallet', label: '게임 지갑', title: '게임 지갑', description: '게임 골드 잔액과 사용처를 확인하세요.', icon: Coins },
+  { id: 'gameWallet', label: '게임 포인트', title: '게임 지갑', description: '게임 골드 잔액과 사용처를 확인하세요.', icon: Coins },
   { id: 'companyTrophies', label: '사내 업적', title: '사내 업적', description: '실제 사내 활동·프로젝트·협업의 승인 실적을 확인하세요.', icon: Trophy },
   { id: 'hr', label: 'HR 관리', title: 'HR 관리', description: '복지 신청을 검토하고 포인트 지급 현황을 확인하세요.', icon: ShieldCheck },
 ] as const;
