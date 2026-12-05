@@ -1,3 +1,4 @@
+import {migrateGameWallet} from '../utils/gameWallet';
 import {awardHunterXp,hunterCombatStats,hunterProgress as getHunterProgress,migrateHunterXp} from '../utils/progression';
 import type {HunterCombatStats} from '../utils/progression';
 import { DECOR_ITEMS, migrateDecor, placeDecor, purchaseDecor } from '../utils/decor';
@@ -30,7 +31,7 @@ const STORE_KEY = 'voxera_work_life_v1';
 const DEFAULT_STATE: VoxeraState = {
   hunterXp: 0,
   teams: DEFAULT_TEAMS, members: DEFAULT_MEMBERS, pointGrants: [],
-  gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [],
+  gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [], gameTransactions: [], walletSeparationVersion: 1,
   points: 0,
   peakPoints: 0,
   deco: 780,
@@ -79,6 +80,7 @@ function loadInitialState(): VoxeraState {
       return {
         ...DEFAULT_STATE,
         ...parsed,
+        walletSeparationVersion: parsed.walletSeparationVersion,
         ...personnel,
         hunterXp: migrateHunterXp(parsed),
         pointGrants: Array.isArray(parsed.pointGrants) ? parsed.pointGrants : [],
@@ -312,7 +314,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
 
   const earnGameCoins = (delta: number, _title: string, _subtitle = '가상 직업 활동') => {
     playVoxelSound('coin',state.muted);
-    setState(prev=>({...awardGameCoins(prev,delta), workCompletedCount:prev.workCompletedCount+1,
+    setState(prev=>({...awardGameCoins(prev,delta,_title,_subtitle), workCompletedCount:prev.workCompletedCount+1,
       workSkillLevel:Math.min(10,4+Math.floor((prev.workCompletedCount+1)/2)),
       achievementMood:Math.min(100,prev.achievementMood+6),creativity:Math.min(100,prev.creativity+4)}));
   };
@@ -430,7 +432,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   const recordMonsterKill = (monsterName: string, zoneName: string, reward: number, dropId: string, experience: number): GearItem => {
     const dropItem=ALL_GEAR.find(g=>g.id===dropId)||ALL_GEAR.find(g=>g.id==='sword1')!;
     playVoxelSound('victory',state.muted);
-    setState(prev=>({...awardHunterXp(awardGameCoins(prev,reward),experience),kills:prev.kills+1,
+    setState(prev=>({...awardHunterXp(awardGameCoins(prev,reward,zoneName+' · '+monsterName,'몬스터 처치 보상'),experience),kills:prev.kills+1,
       inventoryIds:prev.inventoryIds.includes(dropItem.id)?prev.inventoryIds:[dropItem.id,...prev.inventoryIds]}));
     return dropItem;
   };
@@ -460,7 +462,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     rewardPts = achievement.rewardPts;
     title = achievement.title;
     playVoxelSound('victory', state.muted);
-    setState(prev=>({...awardGameCoins(prev,rewardPts),claimedTrophies:[...prev.claimedTrophies,id]}));
+    setState(prev=>({...awardGameCoins(prev,rewardPts,title,'게임 업적 보상'),claimedTrophies:[...prev.claimedTrophies,id]}));
     return true;
   };
 

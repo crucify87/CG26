@@ -1,3 +1,4 @@
+import {gameTransaction} from './gameWallet';
 import type {VoxeraState} from '../types/voxera';
 export type DecorPlacement={x:number;y:number;flipped:boolean};
 export type DecorLayout=Record<string,DecorPlacement|null>;
@@ -25,7 +26,7 @@ export function migrateDecor(owned:string[],saved:unknown):DecorLayout{
 export function purchaseDecor(s:VoxeraState,id:string):VoxeraState{
  const item=DECOR_ITEMS.find(i=>i.id===id);
  if(!item||s.placedDecorIds.includes(id)||s.gameCoins<item.cost||('requiredDeco' in item&&s.deco<(item.requiredDeco||0)))return s;
- return {...s,gameCoins:s.gameCoins-item.cost,deco:s.deco+item.gain,placedDecorIds:[...s.placedDecorIds,id],decorLayout:{...s.decorLayout,[id]:{...item.position,flipped:false}}};
+ return {...s,gameCoins:s.gameCoins-item.cost,gameTransactions:[gameTransaction(item.name,'인테리어 구매',-item.cost),...(s.gameTransactions||[])].slice(0,100),deco:s.deco+item.gain,placedDecorIds:[...s.placedDecorIds,id],decorLayout:{...s.decorLayout,[id]:{...item.position,flipped:false}}};
 }
 export function placeDecor(s:VoxeraState,id:string,position:DecorPlacement|null):VoxeraState{
  if(!DECOR_ITEMS.some(i=>i.id===id)||!s.placedDecorIds.includes(id)||position&&(!Number.isFinite(position.x)||!Number.isFinite(position.y)))return s;

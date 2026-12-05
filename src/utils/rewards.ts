@@ -1,10 +1,11 @@
+import {gameTransaction} from './gameWallet';
 import { ACTIVITY_POLICIES,RECOMMENDATION_POLICIES } from '../data/activityPolicies';
 import type { ActivityRequest,ActivitySubmission,VoxeraState } from '../types/voxera';
 import {MEMBER_ROLES,SELF_ID,memberRole,teamLabel} from './personnel';
-export function awardGameCoins(state: VoxeraState, amount: number): VoxeraState {
+export function awardGameCoins(state: VoxeraState, amount: number, title='게임 보상', subtitle='게임 골드 적립'): VoxeraState {
   if (!Number.isFinite(amount) || amount <= 0) return state;
   const gameCoins = state.gameCoins + Math.floor(amount);
-  return { ...state, gameCoins, gamePeakCoins: Math.max(state.gamePeakCoins, gameCoins) };
+  return { ...state, gameCoins, gamePeakCoins: Math.max(state.gamePeakCoins, gameCoins), gameTransactions:[gameTransaction(title,subtitle,Math.floor(amount)),...(state.gameTransactions||[])].slice(0,100) };
 }
 export function validateActivity(state: VoxeraState, input: ActivitySubmission, today: string): string | null {
   const recommendation=input.kind==='recommendation';

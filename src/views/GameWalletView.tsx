@@ -8,5 +8,5 @@ export function GameWalletView(){
  <button onClick={()=>setActiveView('trophies')}><strong>게임 업적 보상</strong><span>달성한 게임 업적의 골드 보상 수령 →</span></button>
  <button onClick={()=>setActiveView('myhouse')}><strong>인테리어 꾸미기</strong><span>게임 골드로 소품을 구매하고 자유롭게 배치 →</span></button>
  </section><p className="achievement-separation">사내 복지 포인트 P와 별도로 관리됩니다. 게임 골드는 사내 쿠폰 교환에 사용하거나 복지 포인트로 전환할 수 없습니다.</p>
- </main>;
+ <section className="game-wallet-balance"><h2>게임 골드 적립·사용 내역</h2>{(state.gameTransactions||[]).length?(state.gameTransactions||[]).map(tx=><article key={tx.id} className="flex items-center justify-between gap-3 border-b py-3"><div><h3>{tx.title}</h3><p>{tx.subtitle} · {tx.timestamp}</p></div><b className="whitespace-nowrap">{tx.amount>0?'+':''}{tx.amount.toLocaleString()} G</b></article>):<p>아직 게임 골드 거래 내역이 없습니다. 사냥 보상과 게임 업적 보상, 소품 구매가 여기에 기록됩니다.</p>}</section></main>;
 }
