@@ -15,7 +15,7 @@ const SECTIONS = [
 ] as const;
 
 export function Header() {
-  const { state, profile, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements } = useVoxera();
+  const { state, profile, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements, hunterProgress } = useVoxera();
   const [settingsOpen,setSettingsOpen]=useState(false);
   const section = SECTIONS.find((s) => s.id === activeView)!;
   const pending = state.hrRequests.filter((r) => r.status === 'pending').length + state.activityRequests.filter(r=>r.status==='pending').length;
@@ -40,7 +40,7 @@ export function Header() {
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><span className="note-icon"><Trophy size={19}/></span><strong>작은 성취가 쌓이는 곳</strong><p>일상의 미션을 즐기고<br/>나만의 라이프를 만들어보세요.</p></div>
-        <button type="button" className="workspace-profile" onClick={()=>setSettingsOpen(true)} aria-label="내 프로필 이름·팀 수정"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>{profile.name}</strong><small>{profile.teamName}</small></div><span className="profile-level">LV.{state.workSkillLevel}</span></button>
+        <button type="button" className="workspace-profile" onClick={()=>setSettingsOpen(true)} aria-label="내 프로필 이름·팀 수정"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>{profile.name}</strong><small>{profile.teamName}</small></div><span className="profile-level" title="사냥 캐릭터 레벨">LV.{hunterProgress.level}</span></button>
       </div>
     </aside>
     <header className="workspace-topbar">

@@ -1,3 +1,5 @@
+import {awardHunterXp,hunterCombatStats,hunterProgress as getHunterProgress,migrateHunterXp} from '../utils/progression';
+import type {HunterCombatStats} from '../utils/progression';
 import { DECOR_ITEMS, migrateDecor, placeDecor, purchaseDecor } from '../utils/decor';
 import type {DecorPlacement} from '../utils/decor';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -21,11 +23,12 @@ import { awardGameCoins, resolveActivity, validateActivity } from '../utils/rewa
 import type { ActivityRequest } from '../types/voxera';
 import { DEFAULT_MEMBERS, DEFAULT_TEAMS, SELF_ID, resetMemberPoints, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from '../utils/personnel';
 import type { CompanyMember } from '../types/voxera';
-import { equipmentStats, equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
+import { equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 
 const STORE_KEY = 'voxera_work_life_v1';
 
 const DEFAULT_STATE: VoxeraState = {
+  hunterXp: 0,
   teams: DEFAULT_TEAMS, members: DEFAULT_MEMBERS, pointGrants: [],
   gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [],
   points: 0,
@@ -77,6 +80,7 @@ function loadInitialState(): VoxeraState {
         ...DEFAULT_STATE,
         ...parsed,
         ...personnel,
+        hunterXp: migrateHunterXp(parsed),
         pointGrants: Array.isArray(parsed.pointGrants) ? parsed.pointGrants : [],
         peakPoints: Math.max(0, parsed.points || 0, parsed.peakPoints || 0),
         gameCoins: Number.isFinite(parsed.gameCoins) ? parsed.gameCoins! : 3200,
@@ -121,7 +125,8 @@ interface VoxeraContextValue {
   doneAchievementsCount: number;
   inventory: GearItem[];
   equipped: Record<EquippedSlot, GearItem | null>;
-  hunterStats: { atk: number; def: number; crit: number };
+  hunterStats: HunterCombatStats;
+  hunterProgress: ReturnType<typeof getHunterProgress>;
   earnGameCoins: (delta: number, title: string, subtitle?: string) => void;
   redeemPerk: (couponId: string) => { ok: boolean; message: string };
   useCouponInWallet: (couponId: string) => { ok: boolean; message: string };
@@ -137,7 +142,8 @@ interface VoxeraContextValue {
     monsterName: string,
     zoneName: string,
     reward: number,
-    dropId: string
+    dropId: string,
+    experience: number
   ) => GearItem;
   equipGear: (gearId: string, slot?: EquippedSlot) => GearItem | undefined;
   unequipGear: (slot: EquippedSlot) => void;
@@ -212,8 +218,9 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   }, [state.equippedIds]);
 
   const hunterStats = useMemo(() => {
-    return equipmentStats(state.equippedIds);
-  }, [state.equippedIds]);
+    return hunterCombatStats(state.equippedIds,state.hunterXp);
+  }, [state.equippedIds,state.hunterXp]);
+  const hunterProgress=getHunterProgress(state.hunterXp);
 
   const achievements = useMemo<AchievementDef[]>(() => {
     const pts = state.gamePeakCoins;
@@ -420,10 +427,10 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const recordMonsterKill = (monsterName: string, zoneName: string, reward: number, dropId: string): GearItem => {
+  const recordMonsterKill = (monsterName: string, zoneName: string, reward: number, dropId: string, experience: number): GearItem => {
     const dropItem=ALL_GEAR.find(g=>g.id===dropId)||ALL_GEAR.find(g=>g.id==='sword1')!;
     playVoxelSound('victory',state.muted);
-    setState(prev=>({...awardGameCoins(prev,reward),kills:prev.kills+1,
+    setState(prev=>({...awardHunterXp(awardGameCoins(prev,reward),experience),kills:prev.kills+1,
       inventoryIds:prev.inventoryIds.includes(dropItem.id)?prev.inventoryIds:[dropItem.id,...prev.inventoryIds]}));
     return dropItem;
   };
@@ -537,6 +544,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     inventory,
     equipped,
     hunterStats,
+    hunterProgress,
     earnGameCoins,
     redeemPerk,
     useCouponInWallet,

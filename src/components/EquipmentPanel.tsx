@@ -7,7 +7,7 @@ import './equipment.css';
 
 type Filter = 'all' | 'weapon' | 'armor' | 'accessories';
 export function EquipmentPanel() {
-  const {state,profile,equipped,inventory,hunterStats,equipGear,unequipGear}=useVoxera();
+  const {state,profile,equipped,inventory,hunterStats,hunterProgress,equipGear,unequipGear}=useVoxera();
   const [filter,setFilter]=useState<Filter>('all');
   const [message,setMessage]=useState('새 기본 장비 7종이 가방에 지급되었습니다. 장착한 슬롯을 누르면 해제할 수 있어요.');
   const filtered=inventory.filter(g=>filter==='all'||(filter==='accessories'?g.slot==='ring'||g.slot==='necklace':filter==='armor'?!['weapon','ring','necklace'].includes(g.slot):g.slot==='weapon'));
@@ -16,7 +16,7 @@ export function EquipmentPanel() {
   };
   return <>
     <section className="equipment-card" aria-label="캐릭터 장비">
-      <div className="equipment-title"><div><span>CHARACTER EQUIPMENT</span><h2>{profile.name}의 장비</h2></div><small>{SLOTS.filter(s=>equipped[s]).length} / 9 착용</small></div>
+      <div className="equipment-title"><div><span>CHARACTER EQUIPMENT</span><h2>{profile.name} · Lv.{hunterProgress.level} 장비</h2></div><small>{SLOTS.filter(s=>equipped[s]).length} / 9 착용</small></div>
       <div className="equipment-stats" data-testid="equipment-stats"><span>공격력<strong>{hunterStats.atk}</strong></span><span>방어력<strong>{hunterStats.def}</strong></span><span>치명타<strong>{hunterStats.crit}%</strong></span></div>
       <div className="equipment-body-layout" aria-label="신체 부위별 장착 슬롯">
         <div className="equipment-body-figure" aria-hidden="true">

@@ -1,3 +1,5 @@
+import {HunterProgress} from './HunterProgress';
+import {monsterExperience} from '../utils/progression';
 import { GearImage } from './GearImage';
 import type { GearItem } from '../types/voxera';
 import { ALL_GEAR } from '../data/voxeraData';
@@ -11,13 +13,14 @@ import { CombatSprite } from './CombatSprite';
 import { playVoxelSound } from '../utils/sound';
 import './hunting.css';
 
-type Props = { playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string) => unknown };
+type Props = { playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
 const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 100}%`, top: `${(p.y + .5) / FIELD.height * 100}%` });
 
 export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
   const stage=HUNT_STAGES[zone.id];
+  const [xpGain,setXpGain]=useState(0);
   const [loot,setLoot]=useState<GearItem[]>([]);
-  const [battle, setBattle] = useState(() => createCombat(zone));
+  const [battle, setBattle] = useState(() => createCombat(zone,1,stats));
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
   config.current = { stats, muted, onKill };
@@ -37,7 +40,9 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
         const drop = rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
         const item=ALL_GEAR.find(g=>g.id===drop);
         if(item)setLoot(previous=>[item,...previous].slice(0,4));
-        config.current.onKill(enemy.info.name, zone.name, enemy.info.reward, drop);
+        const experience=monsterExperience(enemy.info.level||stage.level,!!enemy.info.boss);
+        setXpGain(previous=>previous+experience);
+        config.current.onKill(enemy.info.name, zone.name, enemy.info.reward, drop,experience);
       }
     }
     if (next.hero.hp < previous.hero.hp) playVoxelSound('hit', config.current.muted);
@@ -57,7 +62,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   const startHold = (dx: number, dy: number) => { stopHold(); move(dx, dy); hold.current = setInterval(() => actionRef.current({ type: 'move', dx, dy }), 130); };
   const attack = (skill: boolean) => act({ type: 'attack', skill, roll: Math.random() });
   const reset = (nextWave: boolean) => {
-    stopHold(); rewarded.current.clear(); setLoot([]); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave));
+    stopHold(); rewarded.current.clear(); setLoot([]); setXpGain(0); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave,config.current.stats));
   };
   const fighting = battle.status === 'fighting';
   const alive = battle.enemies.filter(e => e.hp > 0);
@@ -74,11 +79,13 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   };
 
   return <section className="hunting-game" data-status={battle.status} aria-label="실시간 몬스터 사냥" onKeyDown={keyDown}>
-    <div className="hunt-game-top"><div><span className="hunt-eyebrow">Lv.{stage.level+battle.wave-1} · WAVE {battle.wave} / {stage.waves}{battle.wave===stage.waves?' · BOSS':''}</span><h2>{zone.name}</h2></div><button className="hunt-icon-button" disabled={!fighting && battle.status !== 'paused'} onClick={() => act({ type: fighting ? 'pause' : 'start' })} aria-label={fighting ? '전투 일시정지' : '전투 재개'}>{fighting ? <Pause size={17}/> : <Play size={17}/>}</button></div>
+    <div className="hunt-game-top"><div><span className="hunt-eyebrow">던전 Lv.{stage.level+battle.wave-1} · WAVE {battle.wave} / {stage.waves}{battle.wave===stage.waves?' · BOSS':''}</span><h2>{zone.name}</h2></div><button className="hunt-icon-button" disabled={!fighting && battle.status !== 'paused'} onClick={() => act({ type: fighting ? 'pause' : 'start' })} aria-label={fighting ? '전투 일시정지' : '전투 재개'}>{fighting ? <Pause size={17}/> : <Play size={17}/>}</button></div>
     <p className="combat-help">최종 {stage.waves}웨이브: {stage.boss.name} · 보스 처치 시 전설 장비 {LEGENDARY_DROP_RATE*100}% 확률<br/>전설 보상: {ALL_GEAR.find(g=>g.id===stage.legend)?.name}</p>
+    <HunterProgress/>
+    {xpGain>0&&<p className="hunt-xp-gain" role="status">이번 웨이브 +{xpGain.toLocaleString()} EXP · 누적 경험치에 저장되었습니다.</p>}
     <div className="hunter-vitals" aria-label="내 전투 상태">
-      <div><div><span><Heart size={13}/> 내 HP</span><strong data-testid="hero-hp">{battle.hero.hp} / 200</strong></div><div className="vital-track" role="progressbar" aria-label="내 HP" aria-valuenow={battle.hero.hp} aria-valuemin={0} aria-valuemax={200}><i style={{width:`${battle.hero.hp/2}%`}}/></div></div>
-      <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / 100</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={100}><i style={{width:`${battle.hero.mp}%`}}/></div></div>
+      <div><div><span><Heart size={13}/> 내 HP</span><strong data-testid="hero-hp">{battle.hero.hp} / {battle.hero.maxHp}</strong></div><div className="vital-track" role="progressbar" aria-label="내 HP" aria-valuenow={battle.hero.hp} aria-valuemin={0} aria-valuemax={battle.hero.maxHp}><i style={{width:`${battle.hero.hp/battle.hero.maxHp*100}%`}}/></div></div>
+      <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / {battle.hero.maxMp}</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={battle.hero.maxMp}><i style={{width:`${battle.hero.mp/battle.hero.maxMp*100}%`}}/></div></div>
     </div>
     <div className={`combat-field zone-${zone.id}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K 필살기, H 회복, Escape 일시정지">
       <div className="field-grid" aria-hidden="true"/>

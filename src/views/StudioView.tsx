@@ -1,3 +1,4 @@
+import {HunterProgress} from '../components/HunterProgress';
 import {RoomDesigner} from '../components/DeferredActivities';
 import { HobbyArcade } from '../components/DeferredActivities';
 import { ActivityPanel } from '../components/ActivityPanel';
@@ -49,6 +50,7 @@ export function StudioView() {
     <main className="studio-page flex-1 w-full mx-auto">
       {/* Left (5 cols): Live Room Cutaway + Sims Character Profile & Work/Hunt Sync */}
       <div className="reward-separation"><div><strong>{state.points.toLocaleString()} P</strong><span>복지 포인트 · 실제 사내 활동·성과의 HR 승인으로 적립</span></div><div><strong>{state.gameCoins.toLocaleString()} G</strong><span>게임 골드 · 사냥·게임 업적 보상 / 인테리어에 사용</span></div></div>
+      <HunterProgress/>
       <aside className="studio-overview">
         <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
           <div className="relative">

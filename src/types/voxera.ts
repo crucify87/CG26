@@ -84,6 +84,7 @@ export interface AchievementDef {
 }
 
 export interface VoxeraState {
+  hunterXp: number;
   teams: CompanyTeam[];
   members: CompanyMember[];
   pointGrants: PointGrant[];
