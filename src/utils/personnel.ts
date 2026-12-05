@@ -1,5 +1,7 @@
-import type { ActivityRequest, CompanyMember, CompanyTeam, VoxeraState } from '../types/voxera';
+import type { MemberRole, ActivityRequest, CompanyMember, CompanyTeam, VoxeraState } from '../types/voxera';
 export const SELF_ID = 'self';
+export const MEMBER_ROLES:Record<MemberRole,string>={employee:'사원',lead:'팀장',executive:'임원'};
+export const memberRole=(role:unknown):MemberRole=>role==='lead'||role==='executive'?role:'employee';
 export const DEFAULT_TEAMS: CompanyTeam[] = [{id:'design',name:'프로덕트 디자인팀'}];
 export const DEFAULT_MEMBERS: CompanyMember[] = [{id:SELF_ID,name:'지우',teamId:'design',points:0}];
 export const normalizeName = (name: string) => name.trim().replace(/\s+/g,' ');
@@ -13,9 +15,9 @@ export function snapshotApplicants(requests:ActivityRequest[],members:CompanyMem
 export function migratePersonnel(saved: Partial<VoxeraState>) {
   const teams = Array.isArray(saved.teams) ? saved.teams.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&normalizeName(t.name)) : [];
   const validTeams = teams.length ? [...new Map(teams.map(t=>[t.id,{id:t.id,name:normalizeName(t.name)}])).values()] : DEFAULT_TEAMS;
-  const members = Array.isArray(saved.members) ? saved.members.filter(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&normalizeName(m.name)).map(m=>({...m,name:normalizeName(m.name),teamId:validTeams.some(t=>t.id===m.teamId)?m.teamId:validTeams[0].id,points:Number.isFinite(m.points)?Math.max(0,m.points):0})) : [];
+  const members = Array.isArray(saved.members) ? saved.members.filter(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&normalizeName(m.name)).map(m=>({...m,name:normalizeName(m.name),teamId:validTeams.some(t=>t.id===m.teamId)?m.teamId:validTeams[0].id,role:memberRole(m.role),points:Number.isFinite(m.points)?Math.max(0,m.points):0})) : [];
   const validMembers=[...new Map(members.map(m=>[m.id,m])).values()];
-  if(!validMembers.some(m=>m.id===SELF_ID))validMembers.unshift({...DEFAULT_MEMBERS[0],teamId:validTeams[0].id});
+  if(!validMembers.some(m=>m.id===SELF_ID))validMembers.unshift({...DEFAULT_MEMBERS[0],role:'employee',teamId:validTeams[0].id});
   return {teams:validTeams,members:validMembers.map(m=>m.id===SELF_ID?{...m,points:saved.points||0}:m)};
 }
 export function saveTeam(state:VoxeraState,id:string,name:string):VoxeraState {
@@ -23,11 +25,11 @@ export function saveTeam(state:VoxeraState,id:string,name:string):VoxeraState {
   if(!clean||clean.length>40||state.teams.some(t=>t.id!==id&&t.name.toLowerCase()===clean.toLowerCase()))return state;
   return {...state,teams:state.teams.some(t=>t.id===id)?state.teams.map(t=>t.id===id?{...t,name:clean}:t):[...state.teams,{id,name:clean}]};
 }
-export function saveMember(state:VoxeraState,id:string,name:string,teamId:string):VoxeraState {
+export function saveMember(state:VoxeraState,id:string,name:string,teamId:string,role?:MemberRole):VoxeraState {
   const clean=normalizeName(name);
-  if(!clean||clean.length>30||!state.teams.some(t=>t.id===teamId))return state;
+  if(!clean||clean.length>30||role&&!Object.hasOwn(MEMBER_ROLES,role)||!state.teams.some(t=>t.id===teamId))return state;
   const existing=state.members.find(m=>m.id===id);
-  const member={id,name:clean,teamId,points:id===SELF_ID?state.points:existing?.points||0};
+  const member={id,name:clean,teamId,role:role||memberRole(existing?.role),points:id===SELF_ID?state.points:existing?.points||0};
   return {...state,members:existing?state.members.map(m=>m.id===id?member:m):[...state.members,member]};
 }
 export function grantMemberPoints(state:VoxeraState,target:string,amount:number,reason:string,id:string,timestamp:string):VoxeraState {

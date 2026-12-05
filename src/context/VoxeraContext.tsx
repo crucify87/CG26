@@ -19,8 +19,8 @@ import type {
 import { playVoxelSound } from '../utils/sound';
 import { couponStatus, resolveHrRequest } from '../utils/welfare';
 import { ACTIVITY_POLICIES, seoulToday } from '../data/activityPolicies';
-import { awardGameCoins, resolveActivity, validateActivity } from '../utils/rewards';
-import type { ActivityRequest } from '../types/voxera';
+import { awardGameCoins, buildActivityRequest, resolveActivity, validateActivity } from '../utils/rewards';
+import type { ActivityRequest,ActivitySubmission,MemberRole } from '../types/voxera';
 import { DEFAULT_MEMBERS, DEFAULT_TEAMS, SELF_ID, resetMemberPoints, grantMemberPoints, migratePersonnel, saveMember, saveTeam, snapshotApplicants, teamLabel } from '../utils/personnel';
 import type { CompanyMember } from '../types/voxera';
 import { equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
@@ -117,7 +117,7 @@ function loadInitialState(): VoxeraState {
 interface VoxeraContextValue {
   state: VoxeraState;
   profile: CompanyMember & {teamName:string};
-  updateMember: (id:string|undefined,name:string,teamId:string) => {ok:boolean;message:string};
+  updateMember: (id:string|undefined,name:string,teamId:string,role?:MemberRole) => {ok:boolean;message:string};
   updateTeam: (id:string|undefined,name:string) => {ok:boolean;message:string};
   activeView: AppView;
   setActiveView: (view: AppView) => void;
@@ -152,7 +152,7 @@ interface VoxeraContextValue {
   decideHrRequest: (id: number, status: HrRequestStatus) => void;
   resetHrPoints: (target:string) => string;
   grantHrBonus: (target: string, amount: number, reason: string) => string;
-  submitActivity: (input: Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'>) => {ok:boolean;message:string};
+  submitActivity: (input: ActivitySubmission) => {ok:boolean;message:string};
   reviewActivity: (id:string,status:'approved'|'rejected',note:string) => boolean;
   toggleDarkMode: () => void;
   toggleMuted: () => void;
@@ -496,10 +496,10 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     setState(()=>next);
     return '선택한 대상의 복지 포인트 잔액을 0 P로 초기화했습니다.';
   };
-  const updateMember = (id:string|undefined,name:string,teamId:string) => {
-    const before=currentState.current;const next=saveMember(before,id||crypto.randomUUID(),name,teamId);
+  const updateMember = (id:string|undefined,name:string,teamId:string,role?:MemberRole) => {
+    const before=currentState.current;const next=saveMember(before,id||crypto.randomUUID(),name,teamId,role);
     if(next===before)return {ok:false,message:'이름은 1~30자로 입력하고 소속 팀을 선택해 주세요.'};
-    setState(()=>next);return {ok:true,message:'이름과 소속 팀을 저장했습니다.'};
+    setState(()=>next);return {ok:true,message:'이름·소속 팀·직급을 저장했습니다.'};
   };
   const updateTeam = (id:string|undefined,name:string) => {
     const before=currentState.current;const next=saveTeam(before,id||crypto.randomUUID(),name);
@@ -511,11 +511,9 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     const clean={...input,evidence:input.evidence.trim(),reference:input.reference.trim()};
     const error=validateActivity(currentState.current,clean,seoulToday());
     if(error)return {ok:false,message:error};
-    const policy=ACTIVITY_POLICIES.find(p=>p.id===clean.policyId)!;
-    const currentMember=currentState.current.members.find(m=>m.id===SELF_ID)!;
-    const request:ActivityRequest={...clean,memberId:SELF_ID,applicantName:currentMember.name,applicantTeam:teamLabel(currentState.current.teams,currentMember.teamId),id:crypto.randomUUID(),title:policy.title,status:'pending',submittedAt:new Date().toISOString()};
+    const request=buildActivityRequest(currentState.current,clean,crypto.randomUUID(),new Date().toISOString());
     setState(prev=>({...prev,activityRequests:[request,...prev.activityRequests]}));
-    return {ok:true,message:'활동을 제출했습니다. HR 승인 후 복지 포인트가 적립됩니다.'};
+    return {ok:true,message:request.kind==='recommendation'?'추천을 제출했습니다. HR 승인 후 추천받은 당사자에게 포인트가 지급됩니다.':'활동을 제출했습니다. HR 승인 후 복지 포인트가 적립됩니다.'};
   };
   const reviewActivity = (id:string,status:'approved'|'rejected',note:string) => {
     const before=currentState.current;

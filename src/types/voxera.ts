@@ -117,7 +117,15 @@ export interface VoxeraState {
   muted: boolean;
 }
 
+export type MemberRole='employee'|'lead'|'executive';
 export interface ActivityRequest {
+  kind?: 'self'|'recommendation';
+  recommenderId?: string;
+  recommenderName?: string;
+  recommenderTeam?: string;
+  recommenderRole?: MemberRole;
+  applicantRole?: MemberRole;
+  awardedPoints?: number;
   memberId?: string;
   applicantName?: string;
   applicantTeam?: string;
@@ -134,5 +142,7 @@ export interface ActivityRequest {
 }
 
 export interface CompanyTeam { id: string; name: string; }
-export interface CompanyMember { id: string; name: string; teamId: string; points: number; }
+export interface CompanyMember { id: string; name: string; teamId: string; points: number; role?: MemberRole; }
 export interface PointGrant { id: string; memberIds: string[]; amount: number; reason: string; timestamp: string; }
+
+export type ActivitySubmission=Pick<ActivityRequest,'policyId'|'date'|'evidence'|'reference'|'kind'|'memberId'|'recommenderId'>;
