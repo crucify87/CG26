@@ -1,3 +1,4 @@
+import {WorkGame} from '../components/WorkGame';
 import {RoomDesigner} from '../components/DeferredActivities';
 import { HobbyArcade } from '../components/DeferredActivities';
 import { useState } from 'react';
@@ -187,103 +188,7 @@ export function MyHouseView() {
         </div>
 
         {/* TAB 1: Work */}
-        {lifeTab === 'work' && (
-          <div role="tabpanel" className="flex flex-col gap-4">
-            <div className="border-b-2 border-light-outline-variant dark:border-dark-outline-variant pb-2">
-              <h2 className="font-headline text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
-                가상 직업 체험
-              </h2>
-              <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                게임 속 가상 활동입니다. 보상은 게임 골드이며 복지 포인트로 전환되지 않습니다.
-              </p>
-            </div>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex items-center justify-between gap-3">
-              <div>
-                <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                  해금 완료
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-1.5">
-                  AI 프롬프트 디자이너
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +250 G · 1회 근무
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleDoWork(250, 'AI 프롬프트 디자이너')}
-                className="voxel-shadow-sm px-4 py-1.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold shrink-0 cursor-pointer"
-              >
-                일하기
-              </button>
-            </article>
-
-            <article className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex items-center justify-between gap-3">
-              <div>
-                <span className="px-2 py-0.5 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold">
-                  해금 완료
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-1.5">
-                  복셀 공간 크리에이터
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +320 G · 창의력 UP
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleDoWork(320, '복셀 공간 크리에이터')}
-                className="voxel-shadow-sm px-4 py-1.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold shrink-0 cursor-pointer"
-              >
-                일하기
-              </button>
-            </article>
-
-            <article
-              className={`p-4 border-2 rounded flex items-center justify-between gap-3 ${
-                state.simAchUnlocked
-                  ? 'voxel-shadow-sm bg-light-surface dark:bg-dark-surface-container-low border-light-outline dark:border-dark-outline'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container border-dashed border-light-outline dark:border-dark-outline'
-              }`}
-            >
-              <div>
-                <span
-                  className={`px-2 py-0.5 border-2 border-light-outline rounded-sm font-label text-[11px] font-bold ${
-                    state.simAchUnlocked
-                      ? 'bg-light-secondary-container text-light-on-secondary-container'
-                      : 'bg-light-error-container text-light-on-error-container'
-                  }`}
-                >
-                  {state.simAchUnlocked ? '방금 해금됨!' : '업적 필요: 퀴즈 3연승'}
-                </span>
-                <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-1.5">
-                  우주 미션 데이터 분석가
-                </h3>
-                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  보상: +600 G · 프리미엄 직업
-                </p>
-              </div>
-              {state.simAchUnlocked ? (
-                <button
-                  type="button"
-                  onClick={() => handleDoWork(600, '우주 미션 데이터 분석가')}
-                  className="voxel-shadow-sm px-4 py-1.5 bg-light-primary-container text-light-on-primary-container border-2 border-light-outline rounded font-label text-sm font-bold shrink-0 cursor-pointer"
-                >
-                  일하기
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="px-4 py-1.5 bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border-2 border-light-outline-variant dark:border-dark-outline-variant rounded font-label text-xs font-bold shrink-0 cursor-not-allowed"
-                >
-                  잠금
-                </button>
-              )}
-            </article>
-          </div>
-        )}
+        {lifeTab === 'work' && <div role="tabpanel"><WorkGame unlocked={state.simAchUnlocked} onComplete={handleDoWork}/></div>}
 
         {/* TAB 2: Interior */}
         {lifeTab === 'interior' && <div role="tabpanel" className="equipment-card"><h2 className="font-bold mb-2">나만의 방 자유 배치</h2><p className="text-xs leading-relaxed">방 위의 ‘배치 편집’을 누르세요. 소품은 드래그하거나, 보관함에서 선택한 뒤 원하는 바닥 위치를 누르면 배치할 수 있습니다. 구매·보관함에서 새 소품을 구매하고, 보유한 소품은 자유롭게 옮기거나 다시 보관할 수 있습니다.</p><p className="text-xs mt-3">게임 골드 {state.gameCoins.toLocaleString()} G · 인테리어 {state.deco}점</p></div>}
