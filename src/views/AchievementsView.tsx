@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import {companyAchievementProgress} from '../utils/companyAchievements';
+import {MEMBER_ROLES,SELF_ID,memberRole,teamLabel} from '../utils/personnel';
+import {ACTIVITY_POLICIES} from '../data/activityPolicies';
+import './achievements.css';
+import { useMemo, useState } from 'react';
 import { useVoxera } from '../context/VoxeraContext';
 
 type TrophyFilter = 'all' | 'work' | 'hunt' | 'life';
 
-export function AchievementsView() {
+function GameAchievementsPanel() {
   const {
     state,
     achievements,
@@ -33,7 +37,7 @@ export function AchievementsView() {
     }`;
 
   return (
-    <main className="achievements-page flex-1 w-full mx-auto flex flex-col gap-6">
+    <section className="game-achievements-panel" aria-label="게임 업적 목록">
       {/* Top Summary Banner */}
       <section className="voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md p-6 grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
         <div className="flex items-center gap-3">
@@ -44,7 +48,7 @@ export function AchievementsView() {
           </div>
           <div>
             <span className="font-label text-xs font-bold text-light-primary dark:text-dark-primary">
-              업적 달성 현황
+              게임 업적 달성 현황
             </span>
             <p className="font-display text-2xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">
               {doneAchievementsCount} / {achievements.length} 완료
@@ -79,10 +83,10 @@ export function AchievementsView() {
       {/* Category Filter Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setFilter('all')} className={tabClass('all')}>
-          전체 업적 ({achievements.length})
+          전체 게임 업적 ({achievements.length})
         </button>
         <button type="button" onClick={() => setFilter('work')} className={tabClass('work')}>
-          라이프 활동
+          게임 골드 · 가상 직업
         </button>
         <button type="button" onClick={() => setFilter('hunt')} className={tabClass('hunt')}>
           몬스터 사냥
@@ -165,6 +169,33 @@ export function AchievementsView() {
           );
         })}
       </section>
-    </main>
+    </section>
   );
+}
+
+export function AchievementsView(){
+ const [domain,setDomain]=useState<'game'|'company'>('game');
+ return <main className="achievements-page flex-1 w-full mx-auto flex flex-col gap-6">
+  <div className="achievement-domains" aria-label="업적 구분">
+   <button type="button" aria-pressed={domain==='game'} onClick={()=>setDomain('game')}><strong>게임 업적</strong><span>사냥 · 게임 골드 · 가상 직업 · 인테리어<br/>보상: 게임 골드 G</span></button>
+   <button type="button" aria-pressed={domain==='company'} onClick={()=>setDomain('company')}><strong>사내 업적</strong><span>실제 활동 · 프로젝트 · 협업 · 동료 추천<br/>HR 승인 기록과 복지 포인트 P</span></button>
+  </div>
+  <p className="achievement-separation">게임 업적은 게임 골드만 지급합니다. 사내 업적은 실제 기여의 승인 기록이며, 복지 포인트는 활동·추천 승인 시 지급됩니다. 업적 화면에서 중복 지급하지 않습니다.</p>
+  {domain==='game'?<GameAchievementsPanel/>:<CompanyAchievementsPanel/>}
+ </main>;
+}
+function CompanyAchievementsPanel(){
+ const {state,setActiveView}=useVoxera();const [memberId,setMemberId]=useState(SELF_ID);
+ const progress=useMemo(()=>companyAchievementProgress(state,memberId),[state.activityRequests,memberId]);
+ return <section className="company-achievements-panel" aria-label="사내 업적 목록">
+  <div className="company-achievement-summary">
+   <label>사내 업적 대상<select value={memberId} onChange={e=>setMemberId(e.target.value)}>{state.members.map(m=><option key={m.id} value={m.id}>{m.name} · {teamLabel(state.teams,m.teamId)} · {MEMBER_ROLES[memberRole(m.role)]}{m.id===SELF_ID?' (내 계정)':''}</option>)}</select></label>
+   <div><span>사내 업적 달성</span><strong>{progress.done} / {progress.achievements.length}</strong></div>
+   <div><span>인정된 실제 기여</span><strong>{progress.records.length}건</strong></div>
+   <div><span>승인 지급 누계</span><strong>{progress.earnedPoints.toLocaleString()} P</strong></div>
+   <p>HR 승인된 활동과 추천만 집계합니다. 승인 대기·반려·중복 지급 없는 추가 추천은 달성 건수에서 제외됩니다. 지급 누계는 사용 전 누적 실적이며 현재 잔액과 다를 수 있습니다.</p>
+  </div>
+  <div className="company-achievement-cards">{progress.achievements.map(a=><article key={a.id} className={'company-achievement-card '+(a.done?'is-done':'')}><div><span>{a.done?'사내 업적 달성':'승인 실적 대기'}</span><strong>{a.cur} / {a.max}건</strong></div><h3>{a.title}</h3><p>{a.description}</p><div className="company-achievement-track" role="progressbar" aria-label={a.title} aria-valuenow={a.cur} aria-valuemin={0} aria-valuemax={a.max}><i style={{width:a.cur/a.max*100+'%'}}/></div></article>)}</div>
+  <div className="company-records"><h3>사내 업적의 승인 근거</h3>{progress.records.length?progress.records.map(r=><article key={r.id}><div><h4>{r.title}</h4><span>{r.date} · {r.kind==='recommendation'?'동료 추천':'실제 활동'} · {r.applicantName} · {r.applicantTeam}</span>{r.kind==='recommendation'&&<p>추천자 {r.recommenderName} · {MEMBER_ROLES[memberRole(r.recommenderRole)]}</p>}<p>{r.reviewNote}</p></div><strong>+{(r.awardedPoints??ACTIVITY_POLICIES.find(p=>p.id===r.policyId)!.points).toLocaleString()} P</strong></article>):<p>아직 승인된 사내 기여가 없습니다. 실제 활동을 제출하거나 동료 추천을 받고 HR 검토를 완료해 주세요.</p>}<button onClick={()=>setActiveView('studio')}>활동·성과 및 동료 추천으로 이동 →</button></div>
+ </section>;
 }

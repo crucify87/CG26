@@ -59,7 +59,7 @@ export function MyHouseView() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-1 bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded font-label text-xs font-bold tabular-nums">
-              업적 {doneAchievementsCount + (state.simAchUnlocked ? 1 : 0)} / {achievements.length + 1}
+              게임 업적 {doneAchievementsCount + (state.simAchUnlocked ? 1 : 0)} / {achievements.length + 1}
             </span>
           </div>
           <button
@@ -70,7 +70,7 @@ export function MyHouseView() {
             <span className="material-symbols-outlined text-base" aria-hidden="true">
               {state.simAchUnlocked ? 'verified' : 'lock_open'}
             </span>
-            <span>{state.simAchUnlocked ? '스페셜 업적 해금됨' : '업적 달성 해금'}</span>
+            <span>{state.simAchUnlocked ? '스페셜 업적 해금됨' : '게임 업적 달성 해금'}</span>
           </button>
         </div>
 
@@ -182,7 +182,7 @@ export function MyHouseView() {
             onClick={() => setLifeTab('hobby')}
             className={tabClass('hobby', true)}
           >
-            취미 · 업적
+            취미 · 게임 업적
           </button>
         </div>
 

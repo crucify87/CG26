@@ -10,7 +10,7 @@ const SECTIONS = [
   { id: 'myhouse', label: '마이 하우스', title: '마이 하우스', description: '나만의 공간에서 일하고, 꾸미고, 새로운 취미를 발견하세요.', icon: House },
   { id: 'wallet', label: '복지 지갑', title: '복지 지갑', description: '실제 사내 활동으로 적립한 복지 포인트와 혜택을 관리하세요.', icon: WalletCards },
   { id: 'hunt', label: '몬스터 사냥', title: '몬스터 사냥', description: '잠깐의 리프레시. 몬스터를 처치하고 게임 골드와 장비를 모으세요.', icon: Swords },
-  { id: 'trophies', label: '업적', title: '나의 업적', description: '차곡차곡 쌓인 성장을 확인하고 달성 보상을 받아보세요.', icon: Trophy },
+  { id: 'trophies', label: '업적', title: '나의 업적', description: '게임 성장과 실제 사내 기여를 구분해 확인하세요.', icon: Trophy },
   { id: 'hr', label: 'HR 관리', title: 'HR 관리', description: '복지 신청을 검토하고 포인트 지급 현황을 확인하세요.', icon: ShieldCheck },
 ] as const;
 
@@ -35,7 +35,7 @@ export function Header() {
           className={`workspace-nav-item ${activeView === id ? 'is-active' : ''}`} onClick={() => navigate(id)}>
           <Icon size={19} strokeWidth={1.8}/><span>{label}</span>
           {id === 'hr' && pending > 0 && <span className="nav-count">{pending}</span>}
-          {id === 'trophies' && <span className="nav-count achievement-count">{doneAchievementsCount}/{achievements.length}</span>}
+          {id === 'trophies' && <span className="nav-count achievement-count">게임 {doneAchievementsCount}/{achievements.length}</span>}
         </button>)}
       </nav>
       <div className="sidebar-bottom">
