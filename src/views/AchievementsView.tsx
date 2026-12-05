@@ -173,14 +173,9 @@ function GameAchievementsPanel() {
   );
 }
 
-export function AchievementsView(){
- const [domain,setDomain]=useState<'game'|'company'>('game');
+export function AchievementsView({domain='game'}:{domain?:'game'|'company'}){
  return <main className="achievements-page flex-1 w-full mx-auto flex flex-col gap-6">
-  <div className="achievement-domains" aria-label="업적 구분">
-   <button type="button" aria-pressed={domain==='game'} onClick={()=>setDomain('game')}><strong>게임 업적</strong><span>사냥 · 게임 골드 · 가상 직업 · 인테리어<br/>보상: 게임 골드 G</span></button>
-   <button type="button" aria-pressed={domain==='company'} onClick={()=>setDomain('company')}><strong>사내 업적</strong><span>실제 활동 · 프로젝트 · 협업 · 동료 추천<br/>HR 승인 기록과 복지 포인트 P</span></button>
-  </div>
-  <p className="achievement-separation">게임 업적은 게임 골드만 지급합니다. 사내 업적은 실제 기여의 승인 기록이며, 복지 포인트는 활동·추천 승인 시 지급됩니다. 업적 화면에서 중복 지급하지 않습니다.</p>
+  <p className="achievement-separation">{domain==='game'?'사냥·가상 직업·인테리어의 게임 업적입니다. 보상은 게임 지갑에 골드 G로 지급됩니다.':'실제 사내 활동과 동료 추천의 HR 승인 기록입니다. 복지 포인트 P는 승인 시 지급되며 업적으로 중복 지급하지 않습니다.'}</p>
   {domain==='game'?<GameAchievementsPanel/>:<CompanyAchievementsPanel/>}
  </main>;
 }

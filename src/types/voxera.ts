@@ -1,5 +1,5 @@
 import type { DecorLayout } from '../utils/decor';
-export type AppView = 'studio' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'hr';
+export type AppView = 'studio' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'companyTrophies' | 'gameWallet' | 'hr';
 
 export type GearSlot = 'weapon' | 'helmet' | 'armor' | 'shield' | 'boots' | 'belt' | 'ring' | 'necklace';
 export type EquippedSlot = Exclude<GearSlot, 'ring'> | 'ring1' | 'ring2';
