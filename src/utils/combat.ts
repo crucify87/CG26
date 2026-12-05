@@ -1,3 +1,4 @@
+import {enemyAttackProfile} from './enemyAttacks';
 import { HUNT_STAGES, waveMonsters } from './huntWaves';
 import type { HuntingZone, MonsterInfo } from '../types/voxera';
 
@@ -73,14 +74,15 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
     if (state.clock % 1000 === 0) state.hero.mp = Math.min(maxMp, state.hero.mp + 1);
     for (const enemy of state.enemies) {
       if (enemy.hp === 0 || enemy.nextAction > state.clock) continue;
+      const profile=enemyAttackProfile(enemy);
       if (enemy.warning) {
-        if (distance(enemy, state.hero) <= 1.5) {
-          const damage = Math.max(3, Math.round(enemy.info.attack * (1 + (state.wave - 1) * .08) - stats.def * .65));
+        if (distance(enemy, state.hero) <= profile.range) {
+          const damage = Math.max(3, Math.round(enemy.info.attack * (1 + (state.wave - 1) * .08) * profile.multiplier - stats.def * .65));
           state.hero.hp = Math.max(0, state.hero.hp - damage); effect(state, state.hero, `-${damage}`, 'hurt'); log(state, `${enemy.info.name}의 반격! HP -${damage}`);
         } else { effect(state, enemy, '회피!', 'heal'); }
-        enemy.warning = false; enemy.nextAction = state.clock + 875;
-      } else if (distance(enemy, state.hero) <= 1.5) {
-        enemy.warning = true; enemy.nextAction = state.clock + 750;
+        enemy.warning = false; enemy.nextAction = state.clock + profile.cooldown;
+      } else if (distance(enemy, state.hero) <= profile.range) {
+        enemy.warning = true; enemy.nextAction = state.clock + profile.windup;
       } else {
         const dx = Math.sign(state.hero.x - enemy.x), dy = Math.sign(state.hero.y - enemy.y);
         const candidates = Math.abs(state.hero.x - enemy.x) >= Math.abs(state.hero.y - enemy.y)

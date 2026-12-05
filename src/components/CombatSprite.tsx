@@ -5,7 +5,7 @@ type Kind = MonsterInfo['kind'] | 'hero';
 const COLORS: Record<Kind, string> = { hero: '#4f72eb', slime: '#48c7e7', wolf: '#7f9b9f', bat: '#b286ec', golem: '#94a9b9', yeti: '#d5edf8', wisp: '#6de9ff', knight: '#727fd8', robot: '#58cfae', spider: '#e17ed8', lava: '#f28d47', dragon: '#ffc45c', imp: '#f37585' };
 
 // Local vector sprites: no image downloads or sprite-sheet decoding during combat.
-export const CombatSprite=memo(function CombatSprite({ kind, attack }: { kind: Kind; attack?: 'basic' | 'skill' }) {
+export const CombatSprite=memo(function CombatSprite({ kind, attack, boss=false }: { boss?:boolean; kind: Kind; attack?: 'basic' | 'skill' }) {
   return <svg viewBox="0 0 64 64" aria-hidden="true" className={`combat-sprite sprite-${kind} ${attack?'hero-attacking hero-attack-'+attack:''}`} shapeRendering="crispEdges">
     <ellipse cx="32" cy="57" rx="23" ry="5" fill="#092b3055"/>
     <g fill={COLORS[kind]} stroke="#152e44" strokeWidth="2" strokeLinejoin="round">
@@ -38,5 +38,6 @@ export const CombatSprite=memo(function CombatSprite({ kind, attack }: { kind: K
         {kind === 'robot' && <><path d="M31 11V5m-5 0h10"/><path d="M26 38h12v7H26z" fill="#d4ffe6"/></>}
       </>}
     </g>
+    {boss&&<g stroke="#735132" strokeWidth="1" fill="#ffd476"><path d="M19 13l-3-9 9 5 7-8 7 8 9-5-3 9z"/><path d="M26 39l6-5 6 5-6 9z" fill="#fff0ad"/><path d="M9 31l7-5 4 8-7 5z M44 34l4-8 7 5-4 8z"/></g>}
   </svg>;
 });
