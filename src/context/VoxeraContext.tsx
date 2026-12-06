@@ -132,7 +132,6 @@ interface VoxeraContextValue {
   equipped: Record<EquippedSlot, GearItem | null>;
   hunterStats: HunterCombatStats;
   hunterProgress: ReturnType<typeof getHunterProgress>;
-  earnGameCoins: (delta: number, title: string, subtitle?: string) => void;
   redeemPerk: (couponId: string) => { ok: boolean; message: string };
   useCouponInWallet: (couponId: string) => { ok: boolean; message: string };
   moveDecor: (id:string,position:DecorPlacement|null) => void;
@@ -229,9 +228,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   const hunterProgress=getHunterProgress(state.hunterXp);
 
   const achievements = useMemo<AchievementDef[]>(() => {
-    const pts = state.gamePeakCoins;
-    const perksCnt = state.workCompletedCount;
-    const kills = state.kills || 0;
+    const pts = state.gamePeakCoins;    const kills = state.kills || 0;
     const hasGear = state.weaponName && !['훈련용 목검', '맨손'].includes(state.weaponName) ? 1 : 0;
     const deco = state.deco || 780;
 
@@ -247,18 +244,6 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         rewardPts: 300,
         rewardLabel: '게임 골드 +300 G',
         targetView: 'studio',
-      },
-      {
-        id: 't_perk1',
-        cat: 'work',
-        title: '라이프 첫 가상 직업 활동',
-        desc: '마이 하우스에서 가상 직업 활동을 1회 완료하세요.',
-        cur: Math.min(perksCnt, 1),
-        max: 1,
-        unit: '회',
-        rewardPts: 400,
-        rewardLabel: '게임 골드 +400 G',
-        targetView: 'myhouse',
       },
       {
         id: 't_hunt3',
@@ -309,19 +294,12 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         targetView: 'myhouse',
       },
     ];
-  }, [state.gamePeakCoins, state.workCompletedCount, state.kills, state.weaponName, state.deco]);
+  }, [state.gamePeakCoins, state.kills, state.weaponName, state.deco]);
 
   const doneAchievementsCount = useMemo(
     () => achievements.filter((a) => a.cur >= a.max || state.claimedTrophies.includes(a.id)).length,
     [achievements, state.claimedTrophies]
   );
-
-  const earnGameCoins = (delta: number, _title: string, _subtitle = '가상 직업 활동') => {
-    playVoxelSound('coin',state.muted);
-    setState(prev=>({...awardGameCoins(prev,delta,_title,_subtitle), workCompletedCount:prev.workCompletedCount+1,
-      workSkillLevel:Math.min(10,4+Math.floor((prev.workCompletedCount+1)/2)),
-      achievementMood:Math.min(100,prev.achievementMood+6),creativity:Math.min(100,prev.creativity+4)}));
-  };
 
   const redeemPerk = (couponId: string): { ok: boolean; message: string } => {
     const coupon = WELFARE_CATALOG.find((c) => c.id === couponId);
@@ -549,11 +527,8 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     inventory,
     equipped,
     hunterStats,
-    hunterProgress,
-    earnGameCoins,
-    redeemPerk,
-    useCouponInWallet,
-    buyDecor,
+    hunterProgress,    redeemPerk,
+    useCouponInWallet,    buyDecor,
     moveDecor,
     enjoyHobby,
     recordMonsterKill,

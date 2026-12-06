@@ -1,33 +1,22 @@
-import {WorkGame} from '../components/WorkGame';
 import {RoomDesigner} from '../components/DeferredActivities';
 import { HobbyArcade } from '../components/DeferredActivities';
 import { useState } from 'react';
-import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
-import { IMAGES } from '../data/voxeraData';
 
-type LifeTab = 'work' | 'interior' | 'hobby';
+type LifeTab = 'interior' | 'hobby';
 
 export function MyHouseView() {
   const {
     state,
     doneAchievementsCount,
-    achievements,
-    earnGameCoins,
-    buyDecor,
-    enjoyHobby,
+    achievements,    enjoyHobby,
     unlockSimAchievement,
   } = useVoxera();
 
-  const [lifeTab, setLifeTab] = useState<LifeTab>('work');
+  const [lifeTab, setLifeTab] = useState<LifeTab>('interior');
   const [speechMsg, setSpeechMsg] = useState(
-    '"일을 해서 게임 골드를 모으고, 업적을 깨서 새 취미를 열어봐요!"'
+    '"나만의 공간을 꾸미고, 취미와 사냥을 즐겨봐요!"'
   );
-
-  const handleDoWork = (delta: number, title: string) => {
-    earnGameCoins(delta, title, '마이 하우스 근무');
-    setSpeechMsg(`"업무를 완료해 ${delta.toLocaleString()} G를 벌었어요!"`);
-  };
 
   const handleHobby = (msg: string) => {
     enjoyHobby(15, 10);
@@ -37,7 +26,7 @@ export function MyHouseView() {
   const handleUnlockDemo = () => {
     const unlocked = unlockSimAchievement();
     if (unlocked) {
-      setSpeechMsg('"축하합니다! [퀴즈 3연승] 업적을 달성해 새 직업과 취미가 해금됐어요!"');
+      setSpeechMsg('"축하합니다! [퀴즈 3연승] 업적을 달성해 새 취미가 해금됐어요!"');
     } else {
       setSpeechMsg('"이미 스페셜 업적을 달성해 모든 마이 하우스 콘텐츠가 해금되었어요!"');
     }
@@ -76,7 +65,7 @@ export function MyHouseView() {
         </div>
 
         <RoomDesigner initialCatalog={false}/>
-        <div className="flex flex-wrap gap-2"><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('work')}>워크 데스크 · 일하기</button><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('interior')}>인테리어 안내</button><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('hobby')}>취미 코너</button></div>
+        <div className="flex flex-wrap gap-2"><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('interior')}>인테리어 안내</button><button className="px-3 py-2 rounded border text-xs" onClick={()=>setLifeTab('hobby')}>취미 코너</button></div>
         <p className="text-xs px-2">{speechMsg}</p>
 
         {/* Sims-Style Needs & Mood Gauges */}
@@ -151,23 +140,14 @@ export function MyHouseView() {
         </div>
       </section>
 
-      {/* Right: 3-Tab Life Activity & Achievement Unlock Studio */}
+      {/* Right: Life Activity & Achievement Unlock Studio */}
       <aside className="house-activities lg:col-span-5 flex flex-col gap-5">
         <div
           role="tablist"
           aria-label="라이프 활동"
-          className="grid grid-cols-3 border-2 border-light-outline dark:border-dark-outline rounded overflow-hidden voxel-shadow-sm"
+          className="grid grid-cols-2 border-2 border-light-outline dark:border-dark-outline rounded overflow-hidden voxel-shadow-sm"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={lifeTab === 'work'}
-            onClick={() => setLifeTab('work')}
-            className={tabClass('work')}
-          >
-            일하기
-          </button>
-          <button
+<button
             type="button"
             role="tab"
             aria-selected={lifeTab === 'interior'}
@@ -187,8 +167,6 @@ export function MyHouseView() {
           </button>
         </div>
 
-        {/* TAB 1: Work */}
-        {lifeTab === 'work' && <div role="tabpanel"><WorkGame unlocked={state.simAchUnlocked} onComplete={handleDoWork}/></div>}
 
         {/* TAB 2: Interior */}
         {lifeTab === 'interior' && <div role="tabpanel" className="equipment-card"><h2 className="font-bold mb-2">나만의 방 자유 배치</h2><p className="text-xs leading-relaxed">방 위의 ‘배치 편집’을 누르세요. 소품은 드래그하거나, 보관함에서 선택한 뒤 원하는 바닥 위치를 누르면 배치할 수 있습니다. 구매·보관함에서 새 소품을 구매하고, 보유한 소품은 자유롭게 옮기거나 다시 보관할 수 있습니다.</p><p className="text-xs mt-3">게임 골드 {state.gameCoins.toLocaleString()} G · 인테리어 {state.deco}점</p></div>}

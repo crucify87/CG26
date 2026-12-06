@@ -86,7 +86,7 @@ function GameAchievementsPanel() {
           전체 게임 업적 ({achievements.length})
         </button>
         <button type="button" onClick={() => setFilter('work')} className={tabClass('work')}>
-          게임 골드 · 가상 직업
+          게임 골드
         </button>
         <button type="button" onClick={() => setFilter('hunt')} className={tabClass('hunt')}>
           몬스터 사냥
@@ -175,7 +175,7 @@ function GameAchievementsPanel() {
 
 export function AchievementsView({domain='game'}:{domain?:'game'|'company'}){
  return <main className="achievements-page flex-1 w-full mx-auto flex flex-col gap-6">
-  <p className="achievement-separation">{domain==='game'?'사냥·가상 직업·인테리어의 게임 업적입니다. 보상은 게임 지갑에 골드 G로 지급됩니다.':'실제 사내 활동과 동료 추천의 HR 승인 기록입니다. 복지 포인트 P는 승인 시 지급되며 업적으로 중복 지급하지 않습니다.'}</p>
+  <p className="achievement-separation">{domain==='game'?'사냥·인테리어의 게임 업적입니다. 보상은 게임 지갑에 골드 G로 지급됩니다.':'실제 사내 활동과 동료 추천의 HR 승인 기록입니다. 복지 포인트 P는 승인 시 지급되며 업적으로 중복 지급하지 않습니다.'}</p>
   {domain==='game'?<GameAchievementsPanel/>:<CompanyAchievementsPanel/>}
  </main>;
 }
