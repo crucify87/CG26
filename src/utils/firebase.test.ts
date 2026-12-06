@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {getFirebaseApp,firebaseConfig} from '../services/firebase';
+test('CG26 등록 웹 앱을 초기화하고 반복 호출 시 같은 앱을 사용한다',()=>{const app=getFirebaseApp();assert.ok(app);assert.equal(app.options.projectId,'cg26-87c1f');assert.equal(app.options.appId,'1:225817976958:web:976be4621dff5ed179382f');assert.equal(app.options.authDomain,'cg26-87c1f.firebaseapp.com');assert.equal(getFirebaseApp(),app);assert.equal(firebaseConfig.measurementId,'G-R5P1QWPYZ8');});
