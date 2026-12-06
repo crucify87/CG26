@@ -1,3 +1,4 @@
+import {CloudAccount} from './CloudAccount';
 import { useState } from 'react';
 import { PeopleSettings } from './PeopleSettings';
 import { House, LayoutDashboard, WalletCards, Coins, Swords, Trophy, ShieldCheck, Moon, Sun, Volume2, VolumeX, ChevronRight, UserRoundCog } from 'lucide-react';
@@ -51,6 +52,7 @@ export function Header() {
       <div className="workspace-utilities">
         <button className="balance-pill" onClick={() => navigate(isCompany?'wallet':'gameWallet')} aria-label={isCompany?`사내 지갑, 잔액 ${state.points.toLocaleString()} 포인트`:`게임 지갑, 잔액 ${state.gameCoins.toLocaleString()} 골드`}><span>{isCompany?'P':'G'}</span>{(isCompany?state.points:state.gameCoins).toLocaleString()}<small>{isCompany?'사내 P':'게임 G'}</small></button>
         <button className="utility-button" onClick={()=>setSettingsOpen(true)} aria-label="이름·팀 설정"><UserRoundCog size={19}/></button>
+        <CloudAccount/>
         <InstallApp/>
         <button className="utility-button" onClick={toggleDarkMode} aria-label={state.darkMode ? '라이트 모드 전환' : '다크 모드 전환'}>{state.darkMode ? <Sun size={19}/> : <Moon size={19}/>}</button>
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>

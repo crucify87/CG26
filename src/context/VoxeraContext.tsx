@@ -1,3 +1,5 @@
+import {useCloudGame} from '../hooks/useCloudGame';
+import {applyGameSave} from '../utils/cloudGame';
 import {migrateGameWallet} from '../utils/gameWallet';
 import {awardHunterXp,hunterCombatStats,hunterProgress as getHunterProgress,migrateHunterXp} from '../utils/progression';
 import type {HunterCombatStats} from '../utils/progression';
@@ -117,6 +119,7 @@ function loadInitialState(): VoxeraState {
 }
 
 interface VoxeraContextValue {
+  cloud: ReturnType<typeof useCloudGame>;
   state: VoxeraState;
   profile: CompanyMember & {teamName:string};
   updateMember: (id:string|undefined,name:string,teamId:string,role?:MemberRole) => {ok:boolean;message:string};
@@ -171,6 +174,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     currentState.current = next;
     updateState(next);
   };
+  const cloud=useCloudGame(state,game=>{const next=applyGameSave(currentState.current,game);currentState.current=next;updateState(next);});
   const self = state.members.find(m=>m.id===SELF_ID)!;
   const profile = {...self,teamName:teamLabel(state.teams,self.teamId)};
   const [activeView, setActiveView] = useState<AppView>('studio');
@@ -533,6 +537,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value: VoxeraContextValue = {
+    cloud,
     state,
     profile,
     updateMember,

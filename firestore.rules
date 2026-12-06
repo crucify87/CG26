@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  function validSave() {
+   return request.resource.data.keys().hasOnly(['game','revision','schemaVersion','updatedAt'])
+    && request.resource.data.schemaVersion == 1
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.revision is int
+    && request.resource.data.game is map
+    && request.resource.data.game.keys().hasAll(['hunterXp','gameCoins','gamePeakCoins','gameTransactions','deco','kills','workSkillLevel','workCompletedCount','equippedIds','inventoryIds','placedDecorIds','decorLayout','claimedTrophies','simAchUnlocked','creativity','energy','achievementMood'])
+    && request.resource.data.game.keys().hasOnly(['hunterXp','gameCoins','gamePeakCoins','gameTransactions','deco','kills','workSkillLevel','workCompletedCount','equippedIds','inventoryIds','placedDecorIds','decorLayout','claimedTrophies','simAchUnlocked','creativity','energy','achievementMood'])
+    && request.resource.data.game.gameCoins is number && request.resource.data.game.gameCoins >= 0
+    && request.resource.data.game.hunterXp is number && request.resource.data.game.hunterXp >= 0
+    && request.resource.data.game.gameTransactions is list && request.resource.data.game.gameTransactions.size() <= 100
+    && request.resource.data.game.inventoryIds is list && request.resource.data.game.inventoryIds.size() <= 1000;
+  }
+  match /gameSaves/{uid} {
+   allow get: if owner(uid);
+   allow list: if false;
+   allow create: if owner(uid) && validSave() && request.resource.data.revision == 1;
+   allow update: if owner(uid) && validSave() && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
