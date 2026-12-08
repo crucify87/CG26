@@ -1,3 +1,5 @@
+import {RoomResident} from './RoomResident';
+import './autonomous.css';
 import {useRef,useState} from 'react';
 import {useVoxera} from '../context/VoxeraContext';
 import {DECOR_ITEMS,floorToScreen,screenToFloor} from '../utils/decor';
@@ -7,6 +9,7 @@ import './room-designer.css';
 
 export function RoomDesigner({initialCatalog=true}:{initialCatalog?:boolean}){
  const {state,buyDecor,moveDecor}=useVoxera();const [editing,setEditing]=useState(initialCatalog);const [catalog,setCatalog]=useState(initialCatalog);
+ const [living,setLiving]=useState(true);const [residentCommand,setResidentCommand]=useState<{id:string;nonce:number}|null>(null);
  const [category,setCategory]=useState('전체');
  const categories:Record<string,string[]>={'가구':['desk_monitor','sofa','bookshelf','bed','chair','side_table'],'가전·생활':['espresso','homebar','tv','aquarium'],'장식·휴식':['moodlight','plant','rug','cactus','clock','easel','petbed']};
  const visibleItems=DECOR_ITEMS.filter(i=>category==='전체'||(category==='보유 소품'?state.placedDecorIds.includes(i.id):categories[category]?.includes(i.id)));
@@ -38,7 +41,7 @@ export function RoomDesigner({initialCatalog=true}:{initialCatalog?:boolean}){
    <span className="room-stage-label">{editing?'편집 중 · 소품을 원하는 곳으로':'MY PERSONAL SPACE'}</span>
    {placed.map(decor=>{
     const p=draft?.id===decor.id?draft.position:state.decorLayout[decor.id]!;const screen=floorToScreen(p);
-    return <button key={decor.id} className={'placed-decor '+(selected===decor.id&&editing?'is-selected':'')} style={{left:screen.x+'%',top:screen.y+'%',width:decor.width+'%',zIndex:decor.id==='rug'?1:Math.round((p.x+p.y)*100)+2}} aria-label={decor.name+' · '+(editing?'드래그 또는 방향키로 이동':'배치된 소품')} aria-pressed={editing&&selected===decor.id} onClick={e=>{e.stopPropagation();if(editing)select(decor.id);}}
+    return <button key={decor.id} className={'placed-decor '+(selected===decor.id&&editing?'is-selected':'')} style={{left:screen.x+'%',top:screen.y+'%',width:decor.width+'%',zIndex:decor.id==='rug'?1:Math.round((p.x+p.y)*100)+2}} aria-label={decor.name+' · '+(editing?'드래그 또는 방향키로 이동':'배치된 소품')} aria-pressed={editing&&selected===decor.id} onClick={e=>{e.stopPropagation();if(editing)select(decor.id);else{setLiving(true);setResidentCommand({id:decor.id,nonce:Date.now()});setMessage(decor.name+' 소품을 사용하러 갑니다.');}}}
      onKeyDown={e=>{if(!editing)return;const direction:Record<string,[number,number]>={ArrowLeft:[-.025,0],ArrowRight:[.025,0],ArrowUp:[0,-.025],ArrowDown:[0,.025]};if(direction[e.key]){e.preventDefault();e.stopPropagation();setSelected(decor.id);moveDecor(decor.id,{...p,x:p.x+direction[e.key][0],y:p.y+direction[e.key][1]});}if(e.key==='Escape'){e.stopPropagation();setSelected(null);}if(e.key==='Delete'){e.preventDefault();moveDecor(decor.id,null);setMessage('소품을 보관함에 넣었습니다.');}}}
      onPointerDown={e=>{if(!editing)return;e.preventDefault();e.stopPropagation();select(decor.id);e.currentTarget.setPointerCapture(e.pointerId);const rect=board.current!.getBoundingClientRect();drag.current={id:decor.id,pointer:e.pointerId,offsetX:e.clientX-(rect.left+screen.x/100*rect.width),offsetY:e.clientY-(rect.top+screen.y/100*rect.height),position:p};}}
      onPointerMove={e=>{const d=drag.current;if(!d||d.id!==decor.id||e.pointerId!==d.pointer)return;const next={...coordinate(e.clientX,e.clientY,d.offsetX,d.offsetY),flipped:d.position.flipped};d.position=next;setDraft({id:decor.id,position:next});}}
@@ -47,7 +50,9 @@ export function RoomDesigner({initialCatalog=true}:{initialCatalog?:boolean}){
       <div style={{transform:p.flipped?'scaleX(-1)':undefined}}><DecorArt id={decor.id} name={decor.name}/></div>{editing&&selected===decor.id&&<span className="placed-decor-name">{decor.name}</span>}
     </button>;
    })}
+   <RoomResident layout={state.decorLayout} paused={editing||!living} command={residentCommand}/>
   </div>
+  <div className="room-life-controls"><button type="button" aria-pressed={living} onClick={()=>setLiving(!living)}>{living?'캐릭터 생활 켜짐':'캐릭터 생활 켜기'}</button><p>{editing?'배치 편집 중에는 캐릭터가 쉬어요. 배치 완료 후 생활을 시작합니다.':'캐릭터가 배치한 소품을 찾아가 사용합니다. 소품을 누르면 해당 활동을 시킬 수 있어요.'}</p></div>
   <p className="room-designer-message" role="status">{message}</p>
   {editing&&item&&<div className="room-selection"><div><DecorArt id={item.id} name={item.name}/><strong>{item.name}</strong></div><div className="room-selection-actions"><button onClick={()=>{moveDecor(item.id,{...(position||item.position),flipped:!position?.flipped});setMessage('소품 방향을 변경했습니다.');}}>좌우 반전</button><button onClick={()=>{moveDecor(item.id,null);setSelected(null);setMessage('소품을 보관함에 넣었습니다. 다시 배치할 수 있습니다.');}}>보관하기</button></div>{position&&<div className="room-position-controls"><label>가로 위치<input type="range" min="8" max="92" value={Math.round(position.x*100)} onChange={e=>moveDecor(item.id,{...position,x:Number(e.target.value)/100})}/></label><label>세로 위치<input type="range" min="8" max="92" value={Math.round(position.y*100)} onChange={e=>moveDecor(item.id,{...position,y:Number(e.target.value)/100})}/></label></div>}</div>}
   <div className="room-catalog-heading"><button aria-expanded={catalog} onClick={()=>setCatalog(!catalog)}>{catalog?'소품 보관함 접기':'소품 구매·보관함 열기'}</button><span>{state.gameCoins.toLocaleString()} G · {placed.length}개 배치</span></div>

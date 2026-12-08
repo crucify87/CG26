@@ -1,0 +1,18 @@
+import type {DecorLayout} from './decor';
+export type Resident={x:number;y:number;target:string|null;phase:'walking'|'using';remaining:number;turn:number};
+export const createResident=():Resident=>({x:.5,y:.7,target:null,phase:'walking',remaining:0,turn:0});
+export const ROOM_ACTIVITIES:Record<string,{label:string;kind:string;symbol:string}>={
+ desk_monitor:{label:'컴퓨터로 취미 활동 중',kind:'typing',symbol:'⌨'},sofa:{label:'소파에서 쉬는 중',kind:'sitting',symbol:'☕'},chair:{label:'암체어에서 쉬는 중',kind:'sitting',symbol:'☕'},bed:{label:'침대에서 낮잠 자는 중',kind:'sleeping',symbol:'Zz'},plant:{label:'몬스테라에 물 주는 중',kind:'watering',symbol:'💧'},cactus:{label:'선인장을 살펴보는 중',kind:'watering',symbol:'🌵'},bookshelf:{label:'책장에서 꺼낸 책 읽는 중',kind:'reading',symbol:'📖'},tv:{label:'TV를 감상하는 중',kind:'watching',symbol:'♫'},aquarium:{label:'물고기를 구경하는 중',kind:'watching',symbol:'🐟'},espresso:{label:'커피를 내리는 중',kind:'typing',symbol:'☕'},homebar:{label:'커피 향을 즐기는 중',kind:'sitting',symbol:'☕'},side_table:{label:'테이블에서 차 마시는 중',kind:'sitting',symbol:'☕'},easel:{label:'이젤에 그림 그리는 중',kind:'painting',symbol:'🎨'},moodlight:{label:'조명 아래 음악 듣는 중',kind:'watching',symbol:'♫'},petbed:{label:'방석의 토끼를 돌보는 중',kind:'sitting',symbol:'♡'},rug:{label:'러그에서 스트레칭 중',kind:'stretching',symbol:'✧'},clock:{label:'시계를 확인하는 중',kind:'watching',symbol:'◷'}};
+export function stepResident(previous:Resident,layout:DecorLayout,command?:string):Resident{
+ const ids=Object.keys(layout).filter(id=>layout[id]&&ROOM_ACTIVITIES[id]);
+ if(!ids.length)return {...previous,target:null,phase:'walking'};
+ let s={...previous};
+ if(command&&ids.includes(command))s={...s,target:command,phase:'walking',remaining:0};
+ if(!s.target||!ids.includes(s.target)){s.target=ids[s.turn%ids.length];s.phase='walking';s.remaining=0;}
+ const p=layout[s.target]!;const target={x:Math.min(.92,p.x+.085),y:Math.min(.92,p.y+.085)};
+ const d=Math.hypot(target.x-s.x,target.y-s.y);
+ if(d>.025){const length=Math.min(.035,d);return {...s,x:s.x+(target.x-s.x)/d*length,y:s.y+(target.y-s.y)/d*length,phase:'walking'};}
+ if(s.phase==='walking')return {...s,...target,phase:'using',remaining:20};
+ if(s.remaining>0)return {...s,remaining:s.remaining-1};
+ return {...s,target:ids[(ids.indexOf(s.target)+1)%ids.length],phase:'walking',turn:s.turn+1};
+}

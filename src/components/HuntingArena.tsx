@@ -1,3 +1,5 @@
+import {autoCombatDecision} from '../utils/autoCombat';
+import './autonomous.css';
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import type {CombatSkillId} from '../data/combatSkills';
 import './combat-skills.css';
@@ -26,6 +28,8 @@ const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 10
 export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
   const stage=HUNT_STAGES[zone.id];
   const theme=DUNGEON_THEMES[zone.id];
+  const [automatic,setAutomatic]=useState(false);const autoRef=useRef(false);const [autoReason,setAutoReason]=useState('수동 조작 중 · 자동 전투를 켜면 상황에 맞춰 행동합니다.');
+  const manualAction=(action:CombatAction)=>{if(autoRef.current){autoRef.current=false;setAutomatic(false);setAutoReason('직접 조작하여 수동 전투로 전환했습니다.');}actionRef.current(action);};
   const [showGrid,setShowGrid]=useState(false);
   const [xpGain,setXpGain]=useState(0);
   const [loot,setLoot]=useState<GearItem[]>([]);
@@ -62,16 +66,16 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
   };
   const actionRef = useRef(act); actionRef.current = act;
   useEffect(() => {
-    const timer = setInterval(() => { if (!document.hidden) actionRef.current({ type: 'tick' }); }, 125);
+    const timer = setInterval(() => { if (!document.hidden){actionRef.current({type:'tick'});if(autoRef.current&&current.current.clock%250===0){const decision=autoCombatDecision(current.current);if(decision){setAutoReason(decision.reason);const action=decision.action;actionRef.current(action.type==='attack'||action.type==='cast'?{...action,roll:Math.random()}:action);}}} }, 125);
     const visibility = () => { if (document.hidden) { actionRef.current({ type: 'pause' }); if (hold.current) clearInterval(hold.current); hold.current = null; } };
     document.addEventListener('visibilitychange', visibility);
     return () => { clearInterval(timer); if (hold.current) clearInterval(hold.current); document.removeEventListener('visibilitychange', visibility); };
   }, []);
   const stopHold = () => { if (hold.current) clearInterval(hold.current); hold.current = null; };
-  const move = (dx: number, dy: number) => act({ type: 'move', dx, dy });
+  const move = (dx: number, dy: number) => manualAction({ type: 'move', dx, dy });
   const startHold = (dx: number, dy: number) => { stopHold(); move(dx, dy); hold.current = setInterval(() => actionRef.current({ type: 'move', dx, dy }), 130); };
-  const cast = (skillId:CombatSkillId) => act({type:'cast',skillId,roll:Math.random()});
-  const attack = (skill: boolean) => act({ type: 'attack', skill, roll: Math.random() });
+  const cast = (skillId:CombatSkillId) => manualAction({type:'cast',skillId,roll:Math.random()});
+  const attack = (skill: boolean) => manualAction({ type: 'attack', skill, roll: Math.random() });
   const reset = (nextWave: boolean) => {
     stopHold(); rewarded.current.clear(); setLoot([]); setXpGain(0); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave,config.current.stats));
   };
@@ -90,12 +94,13 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
     if (map[key]) { event.preventDefault(); move(...map[key]); }
     else if (key === 'j' || (key === ' ' && event.target === field.current)) { event.preventDefault(); attack(false); }
     else if (COMBAT_SKILLS.some(s=>s.key.toLowerCase()===key)) { event.preventDefault(); if(!event.repeat)cast(COMBAT_SKILLS.find(s=>s.key.toLowerCase()===key)!.id); }
-    else if (key === 'h') { event.preventDefault(); act({ type: 'potion' }); }
+    else if (key === 'h') { event.preventDefault(); manualAction({ type: 'potion' }); }
     else if (key === 'Escape') { event.preventDefault(); act({ type: 'pause' }); }
   };
 
   return <section className="hunting-game" data-status={battle.status} aria-label="실시간 몬스터 사냥" onKeyDown={keyDown}>
     <div className="hunt-game-top"><div><span className="hunt-eyebrow">던전 Lv.{stage.level+battle.wave-1} · WAVE {battle.wave} / {stage.waves}{battle.wave===stage.waves?' · BOSS':''}</span><h2>{zone.name}</h2></div><button className="hunt-icon-button" disabled={!fighting && battle.status !== 'paused'} onClick={() => act({ type: fighting ? 'pause' : 'start' })} aria-label={fighting ? '전투 일시정지' : '전투 재개'}>{fighting ? <Pause size={17}/> : <Play size={17}/>}</button></div>
+    <div className="auto-combat-panel"><button type="button" aria-pressed={automatic} onClick={()=>{stopHold();autoRef.current=!autoRef.current;setAutomatic(autoRef.current);setAutoReason(autoRef.current?'자동 전투 대기 · 전투를 시작하면 이동·회피·스킬·회복을 판단합니다.':'수동 전투로 전환했습니다.');}}>{automatic?'자동 전투 켜짐':'자동 전투 켜기'}</button><p>{autoReason}<br/>직접 이동·공격하면 수동 전환 · 화면을 벗어나면 일시정지 · 다음 웨이브는 직접 시작</p></div>
     <div className="dungeon-briefing"><span>{theme.eyebrow}</span><p>{theme.story}</p><small>{theme.atmosphere}</small></div>
     <ol className="dungeon-wave-track" aria-label="던전 웨이브 진행">{Array.from({length:stage.waves},(_,i)=><li key={i} className={i+1<battle.wave?'is-cleared':i+1===battle.wave?'is-current':''}><span>{i+1===stage.waves?'BOSS':String(i+1).padStart(2,'0')}</span><small>{i+1<battle.wave?'완료':i+1===battle.wave?'현재':'대기'}</small></li>)}</ol>
     <p className="combat-help">최종 {stage.waves}웨이브: {stage.boss.name} · 보스 처치 시 전설 장비 {LEGENDARY_DROP_RATE*100}% 확률<br/>전설 보상: {ALL_GEAR.find(g=>g.id===stage.legend)?.name}</p>
@@ -134,7 +139,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div className="movement-pad" aria-label="이동 조작">
         {([{label:'위로 이동',dx:0,dy:-1,Icon:ArrowUp,area:'up'}, {label:'왼쪽으로 이동',dx:-1,dy:0,Icon:ArrowLeft,area:'left'}, {label:'아래로 이동',dx:0,dy:1,Icon:ArrowDown,area:'down'}, {label:'오른쪽으로 이동',dx:1,dy:0,Icon:ArrowRight,area:'right'}]).map(({label,dx,dy,Icon,area})=><button key={area} style={{gridArea:area}} aria-label={label} disabled={!fighting} onPointerDown={e=>{e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); startHold(dx,dy);}} onPointerUp={stopHold} onPointerCancel={stopHold} onLostPointerCapture={stopHold} onClick={e=>{if(e.detail===0)move(dx,dy);}}><Icon size={19}/></button>)}
       </div>
-      <div className="combat-actions"><button className="attack-button" disabled={!fighting} onClick={()=>attack(false)}><Swords size={19}/><strong>기본 공격</strong><small>J · MP +5</small></button><button className="potion-button" disabled={!fighting||!battle.potions} onClick={()=>act({type:'potion'})}><FlaskConical size={19}/><strong>회복 물약</strong><small>H · {battle.potions}개</small></button></div>
+      <div className="combat-actions"><button className="attack-button" disabled={!fighting} onClick={()=>attack(false)}><Swords size={19}/><strong>기본 공격</strong><small>J · MP +5</small></button><button className="potion-button" disabled={!fighting||!battle.potions} onClick={()=>manualAction({type:'potion'})}><FlaskConical size={19}/><strong>회복 물약</strong><small>H · {battle.potions}개</small></button></div>
     </div>
     <div className="combat-skillbar" role="group" aria-label="전투 스킬">{COMBAT_SKILLS.map(skill=>{const remaining=Math.max(0,(battle.skillReady[skill.id]||0)-battle.clock);return <button key={skill.id} type="button" className={'combat-skill skill-'+skill.id} disabled={!fighting||remaining>0||battle.hero.mp<skill.cost||(skill.id==='heal'&&battle.hero.hp===battle.hero.maxHp)} onClick={()=>cast(skill.id)} aria-label={skill.name+' '+skill.key+' · MP '+skill.cost+' · '+skill.description}><span aria-hidden="true">{skill.symbol}</span><strong>{skill.name}</strong><small>{remaining>0?(remaining/1000).toFixed(1)+'초':skill.key+' · MP '+skill.cost}</small><p>{skill.description}</p><em>재사용 {skill.cooldown/1000}초</em></button>;})}</div>
     {battle.shieldUntil>battle.clock&&<p className="combat-buff" role="status">수호 장벽 · 피해 60% 감소 · {((battle.shieldUntil-battle.clock)/1000).toFixed(1)}초</p>}
