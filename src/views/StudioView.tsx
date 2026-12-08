@@ -1,36 +1,30 @@
 import {HunterProgress} from '../components/HunterProgress';
 import {RoomDesigner} from '../components/DeferredActivities';
 import { HobbyArcade } from '../components/DeferredActivities';
-import { ActivityPanel } from '../components/ActivityPanel';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
-import { IMAGES, WELFARE_CATALOG } from '../data/voxeraData';
+import { IMAGES } from '../data/voxeraData';
 
-type StudioTab = 'jobs' | 'perks' | 'decor' | 'hobbies';
+type StudioTab = 'decor' | 'hobbies';
 
 export function StudioView() {
   const {
     state,
     profile,
     doneAchievementsCount,
+    achievements,
+    hunterProgress,
     setActiveView,
-    redeemPerk,
-    buyDecor,
     enjoyHobby,
   } = useVoxera();
 
-  const [tab, setTab] = useState<StudioTab>('jobs');
+  const [tab, setTab] = useState<StudioTab>('decor');
   const [logMsg, setLogMsg] = useState(
-    '게임은 골드와 장비를, 실제 사내 활동은 승인 후 복지 포인트를 지급합니다.'
+    '게임 골드로 공간을 꾸미고, 사냥과 취미를 즐겨보세요.'
   );
 
   const isDroneUnlocked = state.gamePeakCoins >= 5000 || doneAchievementsCount >= 4;
-
-  const handleRedeem = (id: string) => {
-    const res = redeemPerk(id);
-    setLogMsg(res.message);
-  };
 
   const handleHobby = (msg: string, creativityBoost = 8, energyBoost = 6) => {
     enjoyHobby(creativityBoost, energyBoost);
@@ -49,7 +43,7 @@ export function StudioView() {
   return (
     <main className="studio-page flex-1 w-full mx-auto">
       {/* Left (5 cols): Live Room Cutaway + Sims Character Profile & Work/Hunt Sync */}
-      <div className="reward-separation"><div><strong>{state.points.toLocaleString()} P</strong><span>복지 포인트 · 실제 사내 활동·성과의 HR 승인으로 적립</span></div><div><strong>{state.gameCoins.toLocaleString()} G</strong><span>게임 골드 · 사냥·게임 업적 보상 / 인테리어에 사용</span></div></div>
+      <div className="reward-separation"><div><strong>{doneAchievementsCount} / {achievements.length}</strong><span>게임 업적 달성 · 게임 골드 보상</span></div><div><strong>{state.gameCoins.toLocaleString()} G</strong><span>게임 골드 · 사냥·게임 업적 보상 / 인테리어에 사용</span></div></div>
       <HunterProgress/>
       <aside className="studio-overview">
         <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
@@ -113,10 +107,10 @@ export function StudioView() {
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded">
               <span className="font-label text-[11px] font-bold text-light-primary dark:text-dark-primary block">
-                게임 활동 레벨
+                헌터 레벨
               </span>
               <span className="font-display text-xl font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                LV. {state.workSkillLevel}
+                LV. {hunterProgress.level}
               </span>
             </div>
             <div className="p-3 bg-light-surface-container-low dark:bg-dark-surface-container border-2 border-light-outline dark:border-dark-outline rounded">
@@ -147,33 +141,15 @@ export function StudioView() {
         </div>
       </aside>
 
-      {/* Right (7 cols): Work Missions, Interior, Hobbies & Company Perks Mall */}
+      {/* Game life: interior and hobbies */}
       <section className="studio-activities flex flex-col gap-5">
-        <div className="section-heading"><div><h2>활동·성과와 나의 라이프</h2><p>실제 활동을 기록하거나, 게임에서 잠깐의 휴식을 즐기세요.</p></div></div>
+        <div className="section-heading"><div><h2>나의 게임 라이프</h2><p>인테리어를 꾸미고 스포츠·리듬 게임을 즐기세요.</p></div></div>
         {/* Main Category Tabs */}
         <div
           role="tablist"
-          aria-label="세부 카테고리"
-          className="grid grid-cols-4 border-2 border-light-outline dark:border-dark-outline rounded overflow-hidden voxel-shadow-sm"
+          aria-label="게임 라이프 분류"
+          className="grid grid-cols-2 border-2 border-light-outline dark:border-dark-outline rounded overflow-hidden voxel-shadow-sm"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'jobs'}
-            onClick={() => setTab('jobs')}
-            className={tabClass('jobs')}
-          >
-            활동·성과
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'perks'}
-            onClick={() => setTab('perks')}
-            className={tabClass('perks')}
-          >
-            사내 복지몰 (4)
-          </button>
           <button
             type="button"
             role="tab"
@@ -194,57 +170,8 @@ export function StudioView() {
           </button>
         </div>
 
-        {tab === 'jobs' && <ActivityPanel/>}
 
-        {/* PANEL 2: Company Perks Mall (사내 복지몰) */}
-        {tab === 'perks' && (
-          <div role="tabpanel" className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            {WELFARE_CATALOG.map((perk) => {
-              const isOwned = state.perks.includes(perk.id);
-              return (
-                <article
-                  key={perk.id}
-                  className="voxel-shadow-sm p-4 bg-light-surface dark:bg-dark-surface-container-low border-2 border-light-outline dark:border-dark-outline rounded flex flex-col justify-between gap-4 h-full"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded-sm font-label text-[11px] font-bold tabular-nums">
-                        {perk.cat} · {perk.cost.toLocaleString()} P
-                      </span>
-                      <span className="font-label text-[11px] font-bold text-light-secondary dark:text-dark-secondary">
-                        {isOwned ? '발급 완료' : '교환 가능'}
-                      </span>
-                    </div>
-                    <h3 className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface mt-2">
-                      {perk.title}
-                    </h3>
-                    <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                      {perk.desc}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleRedeem(perk.id)}
-                      className="voxel-shadow-sm flex-1 py-2 bg-light-tertiary-container text-light-on-tertiary-container border-2 border-light-outline rounded font-label text-sm font-bold cursor-pointer"
-                    >
-                      {isOwned ? '추가 교환' : '포인트로 교환'}
-                    </button>
-                    {isOwned && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveView('wallet')}
-                        className="voxel-shadow-sm px-3 py-2 bg-light-secondary-container text-light-on-secondary-container border-2 border-light-outline rounded font-label text-xs font-bold cursor-pointer whitespace-nowrap"
-                      >
-                        바코드
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+
 
         {/* GANEL 3: Detailed Modern Interior */}
         {tab === 'decor' && <div role="tabpanel"><RoomDesigner/></div>}

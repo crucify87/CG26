@@ -7,20 +7,21 @@ import type { AppView } from '../types/voxera';
 import { InstallApp } from './InstallApp';
 
 const SECTIONS = [
-  { id: 'studio', label: '스튜디오', title: '나의 워크 & 라이프', description: '오늘의 업무를 끝내고, 나를 위한 작은 보상을 만나보세요.', icon: LayoutDashboard },
-  { id: 'myhouse', label: '마이 하우스', title: '마이 하우스', description: '나만의 공간에서 일하고, 꾸미고, 새로운 취미를 발견하세요.', icon: House },
+  { id: 'studio', label: '스튜디오', title: '게임 스튜디오', description: '사냥·인테리어·스포츠·리듬 게임을 즐기는 나의 게임 공간입니다.', icon: LayoutDashboard },
+  { id: 'myhouse', label: '마이 하우스', title: '마이 하우스', description: '나만의 공간을 꾸미고, 새로운 취미를 발견하세요.', icon: House },
   { id: 'wallet', label: '사내 쿠폰·포인트', title: '사내 쿠폰·복지 지갑', description: '실제 사내 활동으로 적립한 복지 포인트와 혜택을 관리하세요.', icon: WalletCards },
   { id: 'hunt', label: '몬스터 사냥', title: '몬스터 사냥', description: '잠깐의 리프레시. 몬스터를 처치하고 게임 골드와 장비를 모으세요.', icon: Swords },
   { id: 'trophies', label: '게임 업적', title: '게임 업적', description: '사냥과 라이프 활동의 업적을 달성하고 게임 골드를 받으세요.', icon: Trophy },
   { id: 'gameWallet', label: '게임 포인트', title: '게임 지갑', description: '게임 골드 잔액과 사용처를 확인하세요.', icon: Coins },
   { id: 'companyTrophies', label: '사내 업적', title: '사내 업적', description: '실제 사내 활동·프로젝트·협업의 승인 실적을 확인하세요.', icon: Trophy },
+  { id: 'company', label: '사내 활동·성과', title: '사내 활동·성과', description: '실제 활동 제출·동료 추천·사내 복지 혜택을 관리하세요.', icon: LayoutDashboard },
   { id: 'hr', label: 'HR 관리', title: 'HR 관리', description: '복지 신청을 검토하고 포인트 지급 현황을 확인하세요.', icon: ShieldCheck },
 ] as const;
 
 export function Header() {
   const { state, profile, activeView, setActiveView, toggleDarkMode, toggleMuted, doneAchievementsCount, achievements, hunterProgress } = useVoxera();
   const [settingsOpen,setSettingsOpen]=useState(false);
-  const isCompany=['wallet','companyTrophies','hr'].includes(activeView);
+  const isCompany=['company','wallet','companyTrophies','hr'].includes(activeView);
   const section = SECTIONS.find((s) => s.id === activeView)!;
   const pending = state.hrRequests.filter((r) => r.status === 'pending').length + state.activityRequests.filter(r=>r.status==='pending').length;
   const navigate = (view: AppView) => {
@@ -35,7 +36,7 @@ export function Header() {
       </button>
 
       <nav className="workspace-navigation" aria-label="주요 화면 이동">
-        {[{label:'게임 · 라이프',ids:['studio','myhouse','hunt','gameWallet','trophies']},{label:'사내 · 복지',ids:['companyTrophies','wallet','hr']}].map(group=><div key={group.label} className="workspace-nav-group" role="group" aria-label={group.label}><div className="sidebar-section-label">{group.label}</div>{group.ids.map(id=>SECTIONS.find(s=>s.id===id)!).map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={activeView === id ? 'page' : undefined}
+        {[{label:'게임 · 라이프',ids:['studio','myhouse','hunt','gameWallet','trophies']},{label:'사내 · 복지',ids:['company','companyTrophies','wallet','hr']}].map(group=><div key={group.label} className="workspace-nav-group" role="group" aria-label={group.label}><div className="sidebar-section-label">{group.label}</div>{group.ids.map(id=>SECTIONS.find(s=>s.id===id)!).map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={activeView === id ? 'page' : undefined}
           className={`workspace-nav-item ${activeView === id ? 'is-active' : ''}`} onClick={() => navigate(id)}>
           <Icon size={19} strokeWidth={1.8}/><span>{label}</span>
           {id === 'hr' && pending > 0 && <span className="nav-count">{pending}</span>}
@@ -58,6 +59,6 @@ export function Header() {
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
       </div>
     </header>
-    <div className="workspace-page-heading"><div><p>{isCompany?'COMPANY & WELFARE':'GAME & LIFE'}</p><h1>{section.title}</h1><span>{section.description}{['hunt','myhouse','trophies'].includes(activeView)&&` · 게임 골드 ${state.gameCoins.toLocaleString()} G`}</span></div><div className="heading-status"><span/> 나의 라이프, 플레이 중</div></div>
+    <div className="workspace-page-heading"><div><p>{isCompany?'COMPANY & WELFARE':'GAME & LIFE'}</p><h1>{section.title}</h1><span>{section.description}{['hunt','myhouse','trophies'].includes(activeView)&&` · 게임 골드 ${state.gameCoins.toLocaleString()} G`}</span></div><div className="heading-status"><span/> {isCompany?'사내 활동 · 복지 관리':'나의 라이프, 플레이 중'}</div></div>
   </>;
 }
