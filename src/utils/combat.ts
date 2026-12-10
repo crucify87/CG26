@@ -8,7 +8,7 @@ export const FIELD = { width: 9, height: 7 };
 export const SKILL_COST = 25;
 export type Position = { x: number; y: number };
 export type CombatStats = { atk: number; def: number; crit: number; maxHp?:number; maxMp?:number };
-export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; slowUntil?:number };
+export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
@@ -104,7 +104,7 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
           const damage=state.shieldUntil>state.clock?Math.max(1,Math.round(rawDamage*.4)):rawDamage;
           state.hero.hp = Math.max(0, state.hero.hp - damage); effect(state, state.hero, `-${damage}`, 'hurt'); log(state, `${enemy.info.name}의 반격! HP -${damage}`);
         } else { effect(state, enemy, '회피!', 'heal'); }
-        enemy.warning = false; enemy.nextAction = state.clock + profile.cooldown;
+        enemy.attackAt=state.clock; enemy.warning = false; enemy.nextAction = state.clock + profile.cooldown;
       } else if (distance(enemy, state.hero) <= profile.range) {
         enemy.warning = true; enemy.nextAction = state.clock + profile.windup;
       } else {
@@ -113,7 +113,7 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
           ? [{ x: enemy.x + dx, y: enemy.y }, { x: enemy.x, y: enemy.y + dy }]
           : [{ x: enemy.x, y: enemy.y + dy }, { x: enemy.x + dx, y: enemy.y }];
         const next = candidates.find(p => !(p.x === state.hero.x && p.y === state.hero.y) && !state.enemies.some(other => other.id !== enemy.id && other.hp > 0 && other.x === p.x && other.y === p.y));
-        if (next) { enemy.x = next.x; enemy.y = next.y; }
+        if (next&&(enemy.x!==next.x||enemy.y!==next.y)) { enemy.x = next.x; enemy.y = next.y; enemy.movedAt=state.clock;enemy.travelMs=(enemy.info.kind==='wolf'||enemy.info.kind==='bat'?500:750)*((enemy.slowUntil||0)>state.clock?2:1)-50; }
         enemy.nextAction = state.clock + (enemy.info.kind === 'wolf' || enemy.info.kind === 'bat' ? 500 : 750)*((enemy.slowUntil||0)>state.clock?2:1);
       }
       if (state.hero.hp === 0) { state.status = 'defeated'; log(state, '쓰러졌습니다. 회복 후 재도전할 수 있습니다.'); break; }
