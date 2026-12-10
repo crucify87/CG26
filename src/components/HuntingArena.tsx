@@ -1,6 +1,6 @@
 import {enemyMotion,heroIsMoving} from '../utils/battleMotion';
 import {CinematicSprite} from './CinematicSprite';
-import {CINEMATIC_ART} from '../data/cinematicArt';
+import {CINEMATIC_BACKGROUNDS} from '../data/cinematicArt';
 import './cinematic.css';
 import {autoCombatDecision} from '../utils/autoCombat';
 import './autonomous.css';
@@ -116,7 +116,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,cinematic=
       <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / {battle.hero.maxMp}</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={battle.hero.maxMp}><i style={{width:`${battle.hero.mp/battle.hero.maxMp*100}%`}}/></div></div>
     </div>
     {boss&&<div className={'boss-health-panel '+(bossProfile?.enraged?'is-enraged':'')} aria-label="보스 전투 상태"><div><span>{boss.hp===0?'BOSS DEFEATED':bossProfile?.enraged?'ENRAGED · 격노':'FINAL WAVE · BOSS'}</span><strong>{boss.info.name}</strong><small>{boss.hp.toLocaleString()} / {boss.maxHp.toLocaleString()} HP</small></div><div className="boss-health-track" role="progressbar" aria-label={boss.info.name+' 체력'} aria-valuenow={boss.hp} aria-valuemin={0} aria-valuemax={boss.maxHp}><i style={{width:boss.hp/boss.maxHp*100+'%'}}/></div><p>{bossProfile?.name} · 붉은 범위 밖으로 이동 · HP 35% 이하 격노</p></div>}
-    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''} ${cinematic?'cinematic-field':''}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${cinematic?CINEMATIC_ART.forest:zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
+    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''} ${cinematic?'cinematic-field':''}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${cinematic?CINEMATIC_BACKGROUNDS[zone.id]:zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
       <DungeonAtmosphere zoneId={zone.id}/>
       <div className="field-grid" aria-hidden="true"/>
       <button className="dungeon-grid-toggle" type="button" aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}>{showGrid?'격자 숨기기':'이동 격자'}</button>
@@ -150,7 +150,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,cinematic=
     {battle.shieldUntil>battle.clock&&<p className="combat-buff" role="status">수호 장벽 · 피해 60% 감소 · {((battle.shieldUntil-battle.clock)/1000).toFixed(1)}초</p>}
     <p className="combat-help">PC: 방향키 / WASD 이동 · J 공격 · K 회전 참격 · L 화염창 · U 서리 · I 치유 · O 장벽 · H 물약<br/>터치: 방향 버튼을 길게 눌러 이동 · 스킬 버튼에 MP·사거리 효과·재사용 시간이 표시됩니다</p>
     {loot.length>0&&<div className="hunt-loot" role="status">{loot.map((item,i)=><div key={i} className='hunt-loot-entry'><GearImage item={item}/><p className={item.rarity==='legendary'?'legendary-loot':''}>{item.rarity==='legendary'?'★ 전설 획득! ':'장비 획득 · '}{item.name}</p></div>)}</div>}
-    <details className="dungeon-codex"><summary>이번 웨이브 몬스터 정보 · {battle.enemies.length}마리</summary><div>{battle.enemies.map(e=><article key={e.id}><CombatSprite kind={e.info.kind} boss={!!e.info.boss}/><div><strong>{e.info.boss?'BOSS · ':''}{e.info.name}</strong><span>Lv.{e.info.level} · HP {e.maxHp.toLocaleString()} · 공격 {Math.round(e.info.attack*(1+(battle.wave-1)*.08)*enemyAttackProfile(e).multiplier)}</span><small>{e.info.reward.toLocaleString()} G · {monsterExperience(e.info.level||stage.level,!!e.info.boss).toLocaleString()} EXP{e.info.boss?' · 전설 드롭 20%':''}</small></div></article>)}</div></details>
+    <details className="dungeon-codex"><summary>이번 웨이브 몬스터 정보 · {battle.enemies.length}마리</summary><div>{battle.enemies.map(e=><article key={e.id}>{cinematic?<CinematicSprite kind={e.info.kind} boss={!!e.info.boss}/>:<CombatSprite kind={e.info.kind} boss={!!e.info.boss}/>}<div><strong>{e.info.boss?'BOSS · ':''}{e.info.name}</strong><span>Lv.{e.info.level} · HP {e.maxHp.toLocaleString()} · 공격 {Math.round(e.info.attack*(1+(battle.wave-1)*.08)*enemyAttackProfile(e).multiplier)}</span><small>{e.info.reward.toLocaleString()} G · {monsterExperience(e.info.level||stage.level,!!e.info.boss).toLocaleString()} EXP{e.info.boss?' · 전설 드롭 20%':''}</small></div></article>)}</div></details>
     <div className="combat-log" role="log" aria-live="polite" aria-relevant="text"><strong>전투 기록</strong>{battle.log.map((entry,i)=><p key={`${i}-${entry}`}>{entry}</p>)}</div>
   </section>;
 }
