@@ -1,3 +1,5 @@
+import {ForestArtPreview} from '../components/ForestArtPreview';
+import {useCinematicAssets} from '../hooks/useCinematicAssets';
 import { HUNT_STAGES } from '../utils/huntWaves';
 import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
@@ -9,12 +11,15 @@ import { EquipmentPanel } from '../components/EquipmentPanel';
 
 export function MonsterHuntView() {
   const { state, profile, hunterStats, recordMonsterKill } = useVoxera();
+  const [cinematic,setCinematic]=useState(true);
   const [zoneIdx, setZoneIdx] = useState(0);
   const zone = HUNTING_ZONES[zoneIdx];
+  const art=useCinematicAssets(cinematic&&zone.id===0);
   const handleSelectZone = (id: number) => setZoneIdx(id);
   return (
     <main className="hunt-page live-hunt-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-7"><HuntingArena playerName={profile.name} key={zone.id} zone={zone} stats={hunterStats} muted={state.muted} onKill={recordMonsterKill}/></div>
+      {zone.id===0&&<div className="lg:col-span-12"><ForestArtPreview enabled={cinematic} onChange={setCinematic} ready={art.ready} status={art.status} retry={art.retry}/></div>}
+      <div className="lg:col-span-7"><HuntingArena playerName={profile.name} key={zone.id} zone={zone} stats={hunterStats} muted={state.muted} cinematic={art.ready&&zone.id===0} onKill={recordMonsterKill}/></div>
       {/* Right (5 cols): Equipped Gear, Loot Inventory & Monster List */}
       <aside className="lg:col-span-5 flex flex-col gap-5">
         <EquipmentPanel/>

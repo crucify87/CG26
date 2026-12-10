@@ -1,3 +1,6 @@
+import {CinematicSprite} from './CinematicSprite';
+import {CINEMATIC_ART} from '../data/cinematicArt';
+import './cinematic.css';
 import {autoCombatDecision} from '../utils/autoCombat';
 import './autonomous.css';
 import {COMBAT_SKILLS} from '../data/combatSkills';
@@ -22,10 +25,10 @@ import { CombatSprite } from './CombatSprite';
 import { playVoxelSound } from '../utils/sound';
 import './hunting.css';
 
-type Props = { playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
+type Props = { cinematic?:boolean; playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
 const positionStyle = (p: Position) => ({ left: `${(p.x + .5) / FIELD.width * 100}%`, top: `${(p.y + .5) / FIELD.height * 100}%` });
 
-export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) {
+export function HuntingArena({ playerName, zone, stats, muted, onKill,cinematic=false }: Props) {
   const stage=HUNT_STAGES[zone.id];
   const theme=DUNGEON_THEMES[zone.id];
   const [automatic,setAutomatic]=useState(false);const autoRef=useRef(false);const [autoReason,setAutoReason]=useState('수동 조작 중 · 자동 전투를 켜면 상황에 맞춰 행동합니다.');
@@ -111,18 +114,18 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill }: Props) 
       <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / {battle.hero.maxMp}</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={battle.hero.maxMp}><i style={{width:`${battle.hero.mp/battle.hero.maxMp*100}%`}}/></div></div>
     </div>
     {boss&&<div className={'boss-health-panel '+(bossProfile?.enraged?'is-enraged':'')} aria-label="보스 전투 상태"><div><span>{boss.hp===0?'BOSS DEFEATED':bossProfile?.enraged?'ENRAGED · 격노':'FINAL WAVE · BOSS'}</span><strong>{boss.info.name}</strong><small>{boss.hp.toLocaleString()} / {boss.maxHp.toLocaleString()} HP</small></div><div className="boss-health-track" role="progressbar" aria-label={boss.info.name+' 체력'} aria-valuenow={boss.hp} aria-valuemin={0} aria-valuemax={boss.maxHp}><i style={{width:boss.hp/boss.maxHp*100+'%'}}/></div><p>{bossProfile?.name} · 붉은 범위 밖으로 이동 · HP 35% 이하 격노</p></div>}
-    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
+    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''} ${cinematic?'cinematic-field':''}`} style={{backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${cinematic?CINEMATIC_ART.forest:zone.img}")`}} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
       <DungeonAtmosphere zoneId={zone.id}/>
       <div className="field-grid" aria-hidden="true"/>
       <button className="dungeon-grid-toggle" type="button" aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}>{showGrid?'격자 숨기기':'이동 격자'}</button>
       <span className="field-tag">{zone.diff} · 남은 몬스터 {alive.length} / {battle.enemies.length}</span>
       {battle.enemies.filter(enemy=>enemy.warning&&enemy.hp>0).map(enemy=>{const profile=enemyAttackProfile(enemy);return <div key={'warn-'+enemy.id} className={'ground-warning '+(enemy.info.boss?'boss-warning':'')} style={{...positionStyle(enemy),width:profile.range*2/FIELD.width*100+'%',height:profile.range*2/FIELD.height*100+'%'}} aria-hidden="true"><i/><span>{profile.name} · {Math.max(0,(enemy.nextAction-battle.clock)/1000).toFixed(1)}s</span></div>;})}
       <div className="dungeon-minimap" role="img" aria-label={'전투 미니맵. 생존 몬스터 '+alive.length+'마리, 내 위치 '+battle.hero.x+','+battle.hero.y}><span>AREA MAP</span><svg viewBox="0 0 90 70"><path d="M1 1h88v68H1z" fill="#152c38bb" stroke="#b5d5dd55"/>{alive.map(e=><circle key={e.id} cx={(e.x+.5)*10} cy={(e.y+.5)*10} r={e.info.boss?4:2.5} fill={e.info.boss?'#ffcf75':'#ef9b8d'}/>)}<path d={'M'+((battle.hero.x+.5)*10)+' '+((battle.hero.y+.5)*10-4)+'l4 8h-8z'} fill="#a7d7ff"/></svg></div>
-      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${enemy.info.boss?'is-boss':''} ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${(enemy.slowUntil||0)>battle.clock?'is-slowed':''} ${enemyAttackProfile(enemy).enraged?'is-enraged':''} ${!enemy.warning&&fighting&&enemy.hp>0?'is-chasing':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={positionStyle(enemy)} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
+      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${enemy.info.boss?'is-boss':''} ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${(enemy.slowUntil||0)>battle.clock?'is-slowed':''} ${enemyAttackProfile(enemy).enraged?'is-enraged':''} ${!enemy.warning&&fighting&&enemy.hp>0?'is-chasing':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={{...positionStyle(enemy),...(cinematic?{zIndex:10+enemy.y}:{})}} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
 
-        <span className="entity-name">{enemy.info.boss?'BOSS · ':''}Lv.{enemy.info.level} {enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><div className="enemy-visual"><CombatSprite kind={enemy.info.kind} boss={!!enemy.info.boss}/></div>
+        <span className="entity-name">{enemy.info.boss?'BOSS · ':''}Lv.{enemy.info.level} {enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><div className="enemy-visual">{cinematic?<CinematicSprite kind={enemy.info.kind} boss={!!enemy.info.boss}/>:<CombatSprite kind={enemy.info.kind} boss={!!enemy.info.boss}/>}</div>
       </div>)}
-      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={positionStyle(battle.hero)}><span className="entity-name hero-name">{playerName} · 나</span><div className="hero-facing" style={{transform: `scaleX(${facing.current})`}}><CombatSprite key={battle.attackAt} kind="hero" attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/></div>
+      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={{...positionStyle(battle.hero),...(cinematic?{zIndex:10+battle.hero.y}:{})}}><span className="entity-name hero-name">{playerName} · 나</span><div className="hero-facing" style={{transform: `scaleX(${facing.current})`}}>{cinematic?<CinematicSprite key={battle.attackAt} kind="hero" walking={fighting&&battle.moveAt>0&&battle.clock<battle.moveAt+200} attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>:<CombatSprite key={battle.attackAt} kind="hero" attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>}</div>
         {battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
       </div>
       {battle.shieldUntil>battle.clock&&<div className="hero-shield" style={positionStyle(battle.hero)} aria-hidden="true"/>}
