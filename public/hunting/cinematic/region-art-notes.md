@@ -13,3 +13,7 @@ Three equal horizontal panels stacked vertically: snowy mountain ice sanctuary; 
 - frost-sanctuary-v1.webp
 - neon-sanctuary-v1.webp
 - ember-sanctuary-v1.webp
+
+## Region monsters v2: transparent cutout correction
+Built-in image_gen edit of region-monsters-v1.webp. Prompt: Background removal only; preserve all 32 poses and exact 4 by 8 grid. Remove gray/white cloudy backdrop, pale haze and rectangular patches; outside silhouettes alpha 0, preserve fur and flame edges. No rearrangement, ground or new objects. Saved as region-monsters-v2.webp.
+Validated every cell corner: original alpha up to 68/255; corrected alpha at most 1/255 before conversion. Existing v1 retained as source; runtime references v2 to refresh cached images.
