@@ -1,12 +1,12 @@
 import {LifeCharacter} from './LifeCharacter';
-import {useId} from 'react';
+import {useId,useRef} from 'react';
 import type {Point,SportsState} from '../utils/sportsSimulation';
 
-function Athlete({at,color,number,time,moving=false,action=false,sport,opponent=false,batting=false,personal=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean}){
+function Athlete({at,color,number,time,moving=false,action=false,sport,opponent=false,batting=false,personal=false,facing=1,preparing=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean;facing?:number;preparing?:boolean}){
  const stride=moving?Math.sin(time*16)*2:0;
  return <g transform={`translate(${at.x} ${at.y})`}>
   <ellipse cy="3" rx="4.5" ry="1.8" fill="#07192950"/>
-  {personal?<foreignObject x="-7" y="-11" width="14" height="14"><LifeCharacter pose={action?(sport==='soccer'?'kick':sport==='basketball'?'throw':'swing'):moving?'walk':'idle'}/></foreignObject>:<g stroke="#16304a" strokeWidth=".4" strokeLinejoin="round">
+  {personal?<foreignObject x="-7" y="-11" width="14" height="14"><LifeCharacter key={action?'action':preparing?'prepare':'rest'} facing={facing} pose={action?(sport==='soccer'?'kick':sport==='basketball'?'throw':'swing'):preparing?'prepare':moving?'walk':'idle'}/></foreignObject>:<g stroke="#16304a" strokeWidth=".4" strokeLinejoin="round">
    <path d={`M-1.8-1l${stride} 4h-2.5m6-4l${action&&sport==='soccer'?4:-stride} 4h-2`} fill="none" stroke="#193352" strokeWidth="1.6"/>
    <path d="M-3-6h6l1 5h-8z" fill={color}/><path d="M-3-5l-2 4m8-4 2 4" stroke="#f4c7a2" strokeWidth="1.5"/>
    <path d="M-3-5h6" stroke="white" strokeWidth=".7" opacity=".7"/>
@@ -18,9 +18,11 @@ function Athlete({at,color,number,time,moving=false,action=false,sport,opponent=
  </g>;
 }
 
-export function SportsCourt({game:s,moving}:{game:SportsState;moving:boolean}){
+export function SportsCourt({game:s,moving,running=true}:{game:SportsState;moving:boolean;running?:boolean}){
  const id=useId().replace(/:/g,'');const soccer=s.sport==='soccer',basket=s.sport==='basketball',base=s.sport==='baseball',tennis=s.sport==='tennis';
- const action=s.time-s.actionAt<.3;
+ const previous=useRef({x:s.player.x,y:s.player.y,time:s.time,facing:1,moving:false});
+ if(previous.current.time!==s.time){const dx=s.player.x-previous.current.x,dy=s.player.y-previous.current.y;previous.current={x:s.player.x,y:s.player.y,time:s.time,facing:Math.abs(dx)>.005?(dx>0?1:-1):previous.current.facing,moving:Math.hypot(dx,dy)>.005};}
+ const actualMoving=running&&moving&&previous.current.moving;const action=running&&s.time-s.actionAt<.48;
  return <svg viewBox="0 0 160 110" className={'detailed-sports-court court-'+s.sport} role="img" aria-label={{soccer:'골키퍼와 수비수 2명이 있는 축구장',baseball:'투수와 타격 커서가 있는 야구장',basketball:'수비수와 3점 라인이 있는 농구 코트',tennis:'상대 선수와 네트가 있는 테니스 코트'}[s.sport]}>
   <defs><linearGradient id={id+'ground'} x2="0" y2="1"><stop stopColor={basket?'#c99865':tennis?'#4c8292':base?'#367852':'#356f4f'}/><stop offset="1" stopColor={basket?'#9d683e':tennis?'#315b78':base?'#1b563d':'#1d523e'}/></linearGradient><pattern id={id+'wood'} width="12" height="3" patternUnits="userSpaceOnUse"><path d="M0 0h12v3H0z" fill="none" stroke="#7f552b22" strokeWidth=".25"/></pattern><pattern id={id+'net'} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0z" stroke="#e3ecf699" fill="none" strokeWidth=".15"/></pattern></defs>
   <rect width="160" height="110" rx="3" fill="#182d40"/>
@@ -62,7 +64,7 @@ export function SportsCourt({game:s,moving}:{game:SportsState;moving:boolean}){
    <Athlete at={s.opponent} color="#edbc66" number="1" time={s.time} moving sport="tennis" action={s.ball.vy>0&&s.ball.y<30} opponent/>
    {s.phase==='rally'&&s.ball.vy>0&&<ellipse cx={Math.max(44,Math.min(116,s.ball.x+s.ball.vx*(87-s.ball.y)/s.ball.vy))} cy="87" rx="4" ry="1.5" fill="none" stroke="#e7eea377" strokeDasharray="1 1" strokeWidth=".4"/>}
   </>}
-  {!base&&<Athlete at={s.player} color="#729cff" number="26" time={s.time} moving={moving} action={action||s.charging} sport={s.sport} personal/>}
+  {!base&&<Athlete at={s.player} color="#729cff" number="26" time={s.time} moving={actualMoving} action={action} preparing={s.charging} facing={previous.current.facing} sport={s.sport} personal/>}
   {s.trail.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={Math.max(.2,1.4-i*.15)} fill={tennis?'#e9fb89':'#fff3c3'} opacity={(8-i)*.055}/>)}
   <ellipse cx={s.ball.x} cy={s.ball.y+.5} rx={1.6+s.ball.z*.03} ry=".7" fill="#10233366"/>
   <g transform={`translate(${s.ball.x} ${s.ball.y-s.ball.z}) rotate(${s.time*200})`}>
