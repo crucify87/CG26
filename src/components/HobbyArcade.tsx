@@ -6,6 +6,7 @@ import { SPORTS } from '../utils/sportsSimulation';
 import { SportsGame } from './SportsGame';
 import type { Sport } from '../utils/sportsSimulation';
 import './hobby-arcade.css';
+import './rhythm-feedback.css';
 
 export function HobbyArcade(){
  const {enjoyHobby,state}=useVoxera();
@@ -23,12 +24,14 @@ function RhythmGame({muted,onFinish}:{muted:boolean;onFinish:(score:number)=>voi
  const {profile}=useVoxera();
  const [notes,setNotes]=useState(makeChart);const live=useRef(notes);const [elapsed,setElapsed]=useState(0);const elapsedRef=useRef(0);const [running,setRunning]=useState(false);const [done,setDone]=useState(false);
  const [score,setScore]=useState(0);const scoreRef=useRef(0);const [combo,setCombo]=useState(0);const comboRef=useRef(0);const [feedback,setFeedback]=useState('노트가 판정선에 닿으면 같은 레인을 누르세요.');
+ const [flashes,setFlashes]=useState<Record<number,{judgement:string;at:number;id:number}>>({});const flashId=useRef(0);
  const field=useRef<HTMLDivElement>(null);const audio=useRef<AudioContext|null>(null);const master=useRef<GainNode|null>(null);const audioOffset=useRef(0);const origin=useRef(0);const finish=useRef(onFinish);finish.current=onFinish;
  const clock=()=>audio.current?audio.current.currentTime+audioOffset.current:performance.now()/1000-origin.current;
- const stop=()=>{setRunning(false);void audio.current?.close().catch(()=>{});audio.current=null;};
+ const stop=()=>{setFlashes({});setRunning(false);void audio.current?.close().catch(()=>{});audio.current=null;};
  useEffect(()=>{if(master.current)master.current.gain.value=muted?0:1;},[muted]);
  useEffect(()=>()=>{void audio.current?.close().catch(()=>{});},[]);
  const start=()=>{
+  setFlashes({});
   let from=elapsedRef.current;
   if(done){from=0;elapsedRef.current=0;setElapsed(0);live.current=makeChart();setNotes(live.current);scoreRef.current=0;setScore(0);comboRef.current=0;setCombo(0);setDone(false);}
   origin.current=performance.now()/1000-from;
@@ -50,16 +53,19 @@ function RhythmGame({muted,onFinish}:{muted:boolean;onFinish:(score:number)=>voi
   };frame=requestAnimationFrame(tick);const pause=()=>{if(document.hidden)stop();};document.addEventListener('visibilitychange',pause);
   return()=>{cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',pause);};
  },[running]);
- const hit=(lane:number)=>{if(!running)return;const result=judgeNote(live.current,lane,clock());live.current=result.notes;setNotes(result.notes);scoreRef.current+=result.points;setScore(scoreRef.current);comboRef.current=result.points?comboRef.current+1:0;setCombo(comboRef.current);setFeedback(result.judgement);};
+ const hit=(lane:number)=>{if(!running)return;const at=clock();const result=judgeNote(live.current,lane,at);setFlashes(previous=>({...previous,[lane]:{judgement:result.judgement,at,id:++flashId.current}}));live.current=result.notes;setNotes(result.notes);scoreRef.current+=result.points;setScore(scoreRef.current);comboRef.current=result.points?comboRef.current+1:0;setCombo(comboRef.current);setFeedback(result.judgement);};
  const hits=notes.filter(n=>n.judged==='perfect'||n.judged==='good').length;
  return <div><div className="rhythm-character"><LifeCharacter pose={running?'dance':'idle'} name={profile.name}/><div><strong>{profile.name}의 리듬 스테이지</strong><p>{running?'박자에 맞춰 함께 움직여요!':'내 캐릭터와 함께 연주해요.'}</p></div></div><div className="arcade-score"><strong>♫ NEON GROOVE · 120 BPM</strong><span>{score}점 · {combo} COMBO</span></div>
   <div className="rhythm-field" ref={field} tabIndex={0} role="group" aria-label="음악 리듬 게임. A S D F 키로 각 레인의 노트를 맞추세요." onKeyDown={e=>{const lane=['a','s','d','f'].indexOf(e.key.toLowerCase());if(lane>=0){e.preventDefault();if(!e.repeat)hit(lane);}}}>
    <div className="rhythm-lanes">{[0,1,2,3].map(lane=><div className="rhythm-lane" key={lane}><span>{['A','S','D','F'][lane]}</span></div>)}</div>
-   {notes.filter(n=>!n.judged&&n.time-elapsed<2&&n.time-elapsed>-.2).map(n=><div key={n.time} className={'rhythm-note lane-'+n.lane} style={{left:n.lane*25+2+'%',top:(78.2-(n.time-elapsed)*38)+'%'}}/>)}
-   <div className="rhythm-hit-line"/><strong className="rhythm-judgement">{running?feedback:''}</strong>
+   {notes.filter(n=>!n.judged&&n.time-elapsed<2&&n.time-elapsed>-.2).map(n=><div key={n.time} className={'rhythm-note lane-'+n.lane} style={{left:n.lane*25+2+'%',top:`calc(${80-(n.time-elapsed)*38}% - 6px)`}}/>)}
+   <div className="rhythm-hit-line"/>
+   <div className="rhythm-receptors" aria-hidden="true">{['A','S','D','F'].map((letter,lane)=><span key={letter} className={'rhythm-receptor lane-color-'+lane}>{letter}</span>)}</div>
+   {Object.entries(flashes).filter(([,flash])=>running&&elapsed-flash.at<.45).map(([lane,flash])=><div key={flash.id} data-judgement={flash.judgement} className="rhythm-hit-fx" style={{left:Number(lane)*25+'%'}} aria-hidden="true"><i className="rhythm-lane-flash"/><i className="rhythm-hit-ring"/>{flash.judgement!=='MISS'&&<><i className="rhythm-hit-spark spark-left"/><i className="rhythm-hit-spark spark-right"/></>}<span>{flash.judgement}</span></div>)}
+   <strong key={flashId.current} className="rhythm-judgement" data-judgement={feedback}>{running?feedback:''}</strong>
    {!running&&<div className="arcade-overlay"><h3>{done?'연주 완료!':'음악 리듬 챌린지'}</h3><p>{done?hits+' / 32 노트 적중 · '+score+'점':'4개 레인 · A S D F · 터치 지원'}</p><button onClick={start}>{done?'다시 연주':elapsed>0?'이어하기':'리듬 시작'}</button></div>}
   </div>
-  <div className="rhythm-buttons">{['A','S','D','F'].map((key,lane)=><button key={key} disabled={!running} onPointerDown={e=>{e.preventDefault();hit(lane);}} onClick={e=>{if(e.detail===0)hit(lane);}} aria-label={(lane+1)+'번 레인 '+key}>{key}</button>)}</div>
+  <div className="rhythm-buttons">{['A','S','D','F'].map((key,lane)=><button key={key} data-judgement={running&&flashes[lane]&&elapsed-flashes[lane].at<.45?flashes[lane].judgement:undefined} disabled={!running} onPointerDown={e=>{e.preventDefault();hit(lane);}} onClick={e=>{if(e.detail===0)hit(lane);}} aria-label={(lane+1)+'번 레인 '+key}><span>{key}</span>{running&&flashes[lane]&&elapsed-flashes[lane].at<.45&&<i key={flashes[lane].id} className="rhythm-key-glow" aria-hidden="true"/>}</button>)}</div>
   <div className="arcade-score"><span>진행 {Math.min(19,elapsed).toFixed(1)} / 19초 · 적중 {hits}/32</span><button disabled={!running} onClick={stop}>일시정지</button></div>
   <p className="arcade-help">판정선에 노트가 닿을 때 A·S·D·F 또는 해당 터치 버튼을 누르세요. PERFECT ±75ms / GOOD ±180ms. {muted?'현재 음소거 상태입니다. 상단 소리 버튼으로 켤 수 있습니다.':'직접 만든 신디사이저 멜로디와 박자를 따라 연주하세요.'}</p>
  </div>;
