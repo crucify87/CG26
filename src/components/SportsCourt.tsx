@@ -1,18 +1,20 @@
+import {LifeCharacter} from './LifeCharacter';
 import {useId} from 'react';
 import type {Point,SportsState} from '../utils/sportsSimulation';
 
-function Athlete({at,color,number,time,moving=false,action=false,sport,opponent=false,batting=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean}){
+function Athlete({at,color,number,time,moving=false,action=false,sport,opponent=false,batting=false,personal=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean}){
  const stride=moving?Math.sin(time*16)*2:0;
  return <g transform={`translate(${at.x} ${at.y})`}>
   <ellipse cy="3" rx="4.5" ry="1.8" fill="#07192950"/>
-  <g stroke="#16304a" strokeWidth=".4" strokeLinejoin="round">
+  {personal?<foreignObject x="-7" y="-11" width="14" height="14"><LifeCharacter pose={action?(sport==='soccer'?'kick':sport==='basketball'?'throw':'swing'):moving?'walk':'idle'}/></foreignObject>:<g stroke="#16304a" strokeWidth=".4" strokeLinejoin="round">
    <path d={`M-1.8-1l${stride} 4h-2.5m6-4l${action&&sport==='soccer'?4:-stride} 4h-2`} fill="none" stroke="#193352" strokeWidth="1.6"/>
    <path d="M-3-6h6l1 5h-8z" fill={color}/><path d="M-3-5l-2 4m8-4 2 4" stroke="#f4c7a2" strokeWidth="1.5"/>
    <path d="M-3-5h6" stroke="white" strokeWidth=".7" opacity=".7"/>
    {sport==='baseball'&&opponent&&action&&<path d="M3-5l1-6-4-1" stroke="#f4c7a2" strokeWidth="1.5" fill="none"/>}<circle cy="-8.2" r="2.5" fill="#f2c49b"/><path d="M-2.5-8.5v-2h5v2" fill={sport==='baseball'?color:'#293041'}/>
    <text x="0" y="-1.7" textAnchor="middle" fill="white" stroke="none" fontSize="2.7" fontWeight="800">{number}</text>
    {(sport==='tennis'||sport==='baseball'&&batting)&&<g transform={`rotate(${action?(sport==='tennis'?-85:95):opponent?-20:15} 4 -3)`} style={{transition:'transform 100ms ease-out'}}>{sport==='tennis'?<><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/><path d="M7-10h4m-4 2h4m-2-4v6" stroke="#fff8" strokeWidth=".3"/></>:<path d="M4-2l6-12" stroke="#e8ba79" strokeWidth="1.6" strokeLinecap="round"/>}</g>}
-  </g>
+  </g>}
+  {personal&&(sport==='tennis'||batting)&&<g transform={`rotate(${action?-85:15} 4 -3)`}>{sport==='tennis'?<><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/></>:<path d="M4-2l6-12" stroke="#e8ba79" strokeWidth="1.6" strokeLinecap="round"/>}</g>}
  </g>;
 }
 
@@ -49,7 +51,7 @@ export function SportsCourt({game:s,moving}:{game:SportsState;moving:boolean}){
    <path d="M68 79h24v13H68z" stroke="#f7d987" strokeWidth=".4" strokeDasharray="1 1" fill="#f7d9870c"/>
    <g stroke="#f5d58e" strokeWidth=".5"><path d={`M${s.player.x-3} ${s.player.y}h6M${s.player.x} ${s.player.y-3}v6`}/><circle cx={s.player.x} cy={s.player.y} r="4" fill="#ffda7b22"/></g>
    <Athlete at={{x:80,y:43}} color="#dc7265" number="18" time={s.time} action={s.phase==='windup'} sport="baseball" opponent/>
-   <Athlete at={{x:63,y:89}} color="#729cff" number="26" time={s.time} action={action} sport="baseball" batting/>
+   <Athlete at={{x:63,y:89}} color="#729cff" number="26" time={s.time} action={action} sport="baseball" batting personal/>
    {[{x:36,y:32},{x:80,y:16},{x:124,y:32},{x:47,y:63},{x:112,y:63}].map((p,i)=><Athlete key={i} at={p} color="#dc7265" number={String(i+3)} time={s.time} sport="baseball"/>)}
   </>}
   {tennis&&<>
@@ -60,7 +62,7 @@ export function SportsCourt({game:s,moving}:{game:SportsState;moving:boolean}){
    <Athlete at={s.opponent} color="#edbc66" number="1" time={s.time} moving sport="tennis" action={s.ball.vy>0&&s.ball.y<30} opponent/>
    {s.phase==='rally'&&s.ball.vy>0&&<ellipse cx={Math.max(44,Math.min(116,s.ball.x+s.ball.vx*(87-s.ball.y)/s.ball.vy))} cy="87" rx="4" ry="1.5" fill="none" stroke="#e7eea377" strokeDasharray="1 1" strokeWidth=".4"/>}
   </>}
-  {!base&&<Athlete at={s.player} color="#729cff" number="26" time={s.time} moving={moving} action={action||s.charging} sport={s.sport}/>}
+  {!base&&<Athlete at={s.player} color="#729cff" number="26" time={s.time} moving={moving} action={action||s.charging} sport={s.sport} personal/>}
   {s.trail.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={Math.max(.2,1.4-i*.15)} fill={tennis?'#e9fb89':'#fff3c3'} opacity={(8-i)*.055}/>)}
   <ellipse cx={s.ball.x} cy={s.ball.y+.5} rx={1.6+s.ball.z*.03} ry=".7" fill="#10233366"/>
   <g transform={`translate(${s.ball.x} ${s.ball.y-s.ball.z}) rotate(${s.time*200})`}>

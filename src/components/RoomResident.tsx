@@ -1,11 +1,13 @@
+import {LifeCharacter} from './LifeCharacter';import {useVoxera} from '../context/VoxeraContext';
 import {useEffect,useRef,useState} from 'react';import type {DecorLayout} from '../utils/decor';import {floorToScreen} from '../utils/decor';import {createResident,stepResident,ROOM_ACTIVITIES} from '../utils/roomLife';
 export function RoomResident({layout,paused,command}:{layout:DecorLayout;paused:boolean;command:{id:string;nonce:number}|null}){
+ const {profile}=useVoxera();
  const [resident,setResident]=useState(createResident);const latest=useRef(layout);latest.current=layout;
  useEffect(()=>{if(command)setResident(s=>stepResident(s,latest.current,command.id));},[command]);
  useEffect(()=>{if(paused)return;const timer=setInterval(()=>{if(!document.hidden)setResident(s=>stepResident(s,latest.current));},300);return()=>clearInterval(timer);},[paused]);
  const activity=resident.target?ROOM_ACTIVITIES[resident.target]:null;const screen=floorToScreen(resident);const using=resident.phase==='using';
  if(paused)return null;
- return <div className={'room-resident '+(using?'is-using action-'+activity?.kind:'is-walking')} style={{left:screen.x+'%',top:screen.y+'%',zIndex:Math.round((resident.x+resident.y)*100)+3}} role="img" aria-label={'생활 캐릭터 · '+(using?activity?.label:'소품을 향해 이동 중')}>
- <svg viewBox="0 0 64 96" aria-hidden="true"><ellipse cx="32" cy="90" rx="19" ry="4" fill="#23354e33"/><g className="resident-body"><path className="resident-leg left" d="M23 70v16" stroke="#647694" strokeWidth="8" strokeLinecap="round"/><path className="resident-leg right" d="M41 70v16" stroke="#647694" strokeWidth="8" strokeLinecap="round"/><path d="M20 52h24v23H20z" fill="#aabbe6"/><path className="resident-arms" d="M21 56L12 68M43 56l9 12" stroke="#edddca" strokeWidth="7" strokeLinecap="round"/><ellipse cx="23" cy="18" rx="7" ry="16" fill="#f5e9db"/><ellipse cx="41" cy="18" rx="7" ry="16" fill="#f5e9db"/><ellipse cx="23" cy="17" rx="3" ry="10" fill="#edc6ba"/><ellipse cx="41" cy="17" rx="3" ry="10" fill="#edc6ba"/><ellipse cx="32" cy="40" rx="23" ry="20" fill="#f5e9db"/><circle cx="24" cy="38" r="2.3" fill="#3b3a3b"/><circle cx="40" cy="38" r="2.3" fill="#3b3a3b"/><path d="M29 46q3 3 6 0" stroke="#a17b6c" strokeWidth="2" fill="none"/>{using&&<text x="40" y="74" fontSize="18">{activity?.symbol}</text>}</g></svg>
+ return <div className={'room-resident '+(using?'is-using action-'+activity?.kind:'is-walking')} style={{left:screen.x+'%',top:screen.y+'%',zIndex:Math.round((resident.x+resident.y)*100)+3}} role="img" aria-label={profile.name+' · 생활 캐릭터 · '+(using?activity?.label:'소품을 향해 이동 중')}>
+ <LifeCharacter pose={using?'use':resident.phase==='walking'?'walk':'idle'}/>{using&&<i className="resident-activity-symbol" aria-hidden="true">{activity?.symbol}</i>}
  <span>{using?activity?.label:activity?'소품으로 이동 중':'방 안에서 쉬는 중'}</span></div>;
 }
