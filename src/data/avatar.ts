@@ -9,6 +9,7 @@ export const AVATAR_OPTIONS = {
  face:{natural:'기본',round:'둥근 얼굴',slim:'갸름한 얼굴',freckles:'주근깨',blush:'볼터치'},
  expression:{calm:'차분',smile:'미소',excited:'활짝',focus:'집중',surprised:'놀람'},
  brows:{natural:'기본',soft:'부드러운 눈썹',straight:'일자 눈썹',bold:'진한 눈썹',arched:'아치형 눈썹'},
+ glasses:{none:'안경 없음',aviator:'메인 토끼 선글라스'},
  lips:{natural:'자연색',rose:'로즈',coral:'코랄',berry:'베리',cocoa:'코코아'},
  outfit:{adventure:'탐험 재킷',street:'후드티',formal:'정장',sport:'운동복',robe:'여행 로브'},
  shoes:{boots:'부츠',sneakers:'운동화',flats:'단화',sandals:'샌들',high:'하이탑'},
@@ -20,7 +21,7 @@ export type Zodiac=keyof typeof ZODIAC;
 export type AvatarAppearance={species:Zodiac}&{[K in keyof typeof AVATAR_OPTIONS]:keyof (typeof AVATAR_OPTIONS)[K]};
 export const DEFAULT_AVATAR:AvatarAppearance={
  species:'rabbit',style:'neutral',hair:'natural',face:'natural',expression:'smile',brows:'natural',
- lips:'natural',outfit:'adventure',shoes:'boots',color:'teal',hairColor:'brown',
+ lips:'natural',glasses:'none',outfit:'adventure',shoes:'boots',color:'teal',hairColor:'brown',
 };
 
 export function normalizeAvatar(raw:unknown):AvatarAppearance|null{

@@ -1,3 +1,4 @@
+import {getAvatarOutfit} from './avatarOutfits';
 import type {AvatarAppearance} from '../data/avatar';
 import {getAvatarHead} from './avatarPainter';
 import {useEffect,useRef,useState,type PointerEvent} from 'react';
@@ -36,10 +37,10 @@ export function RoomScene(props:Props){
  useEffect(()=>{repaint.current=true;},[props,camera]);
  useEffect(()=>{
   if(!props.avatar)return;
-  const head=getAvatarHead(props.avatar.species);
+  const head=getAvatarHead(props.avatar.species),outfit=getAvatarOutfit(props.avatar.outfit);
   const onLoad=()=>{repaint.current=true;};
-  head.addEventListener('load',onLoad);
-  return()=>head.removeEventListener('load',onLoad);
+  head.addEventListener('load',onLoad);outfit.addEventListener('load',onLoad);
+  return()=>{head.removeEventListener('load',onLoad);outfit.removeEventListener('load',onLoad);};
  },[props.avatar]);
  useEffect(()=>{
   const element=canvas.current;
