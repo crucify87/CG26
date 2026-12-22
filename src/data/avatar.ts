@@ -36,4 +36,4 @@ export function normalizeAvatar(raw:unknown):AvatarAppearance|null{
  return appearance as AvatarAppearance;
 }
 
-export const zodiacImage=(species:Zodiac)=>'/branding/zodiac/'+species+'.webp';
+export const zodiacImage=(species:Zodiac)=>'/branding/zodiac/'+species+'-plush.webp';

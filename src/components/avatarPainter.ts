@@ -50,9 +50,9 @@ function shoe(ctx:CanvasRenderingContext2D,appearance:AvatarAppearance,x:number,
 
 // Relative eye centers and mouth height of each cropped zoological portrait.
 const features:Record<Zodiac,[number,number,number,number]>={
- mouse:[.356,.656,.667,.83],ox:[.348,.673,.64,.869],tiger:[.354,.683,.629,.825],rabbit:[.362,.647,.676,.824],
- dragon:[.359,.664,.577,.765],snake:[.261,.754,.609,.838],horse:[.306,.712,.579,.904],sheep:[.355,.676,.653,.803],
- monkey:[.375,.644,.669,.833],rooster:[.32,.671,.61,.707],dog:[.357,.674,.662,.857],pig:[.315,.674,.617,.838],
+ mouse:[.362,.650,.676,.764],ox:[.358,.658,.638,.797],tiger:[.328,.682,.588,.716],rabbit:[.357,.646,.656,.745],
+ dragon:[.354,.668,.611,.778],snake:[.302,.714,.597,.725],horse:[.334,.753,.577,.802],sheep:[.364,.641,.663,.759],
+ monkey:[.370,.656,.676,.755],rooster:[.285,.614,.638,.719],dog:[.367,.651,.655,.754],pig:[.330,.687,.625,.782],
 };
 function drawHead(ctx:CanvasRenderingContext2D,appearance:AvatarAppearance,head:HTMLImageElement){
  const bounds=56;
