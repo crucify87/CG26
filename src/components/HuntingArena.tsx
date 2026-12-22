@@ -18,7 +18,7 @@ import { GearImage } from './GearImage';
 import type { GearItem } from '../types/voxera';
 import { ALL_GEAR } from '../data/voxeraData';
 import { HUNT_STAGES, LEGENDARY_DROP_RATE, rollHuntDrop } from '../utils/huntWaves';
-import { useEffect, useRef, useState } from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, FlaskConical, Heart, Pause, Play, RotateCcw, Sparkles, Swords, Zap } from 'lucide-react';
 import type { HuntingZone } from '../types/voxera';
 import { combatStep, createCombat, FIELD } from '../utils/combat';
@@ -27,6 +27,9 @@ import { CombatSprite } from './CombatSprite';
 import { playVoxelSound } from '../utils/sound';
 import './hunting.css';
 import './hunt-depth.css';
+import './forest-battle.css';
+import {projectForest} from './forestProjection';
+const ForestBattleScene=lazy(()=>import('./ForestBattleScene'));
 import type {CSSProperties} from 'react';
 
 type Props = { avatar?:AvatarAppearance|null; cinematic?:boolean; playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
@@ -35,7 +38,18 @@ type Props = { avatar?:AvatarAppearance|null; cinematic?:boolean; playerName: st
 export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cinematic=false }: Props) {
   const stage=HUNT_STAGES[zone.id];
   const theme=DUNGEON_THEMES[zone.id];
-  const positionStyle=(point:Position):CSSProperties=>{
+  const [forestMode,setForestMode]=useState(true);
+  const [forestAvailable,setForestAvailable]=useState<boolean|null>(null);
+  const [forestAspect,setForestAspect]=useState(1);
+  const [previewRabbit,setPreviewRabbit]=useState(false);
+  const forestRequested=zone.id===0&&cinematic&&forestMode;
+  const forestActive=forestRequested&&forestAvailable===true;
+  const forestHero=forestActive&&(!avatar||previewRabbit);
+  const positionStyle=(point:Position,height=0):CSSProperties=>{
+    if(forestActive){
+      const view=projectForest(point,forestAspect,height);
+      return {left:view.x+'%',top:view.y+'%','--battle-depth':view.scale} as CSSProperties;
+    }
     const row=(point.y+.5)/FIELD.height;
     const column=(point.x+.5)/FIELD.width;
     if(!cinematic)return {left:column*100+'%',top:row*100+'%'};
@@ -125,8 +139,14 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
       <div><div><span><Zap size={13}/> 내 MP</span><strong data-testid="hero-mp">{battle.hero.mp} / {battle.hero.maxMp}</strong></div><div className="vital-track mp" role="progressbar" aria-label="내 MP" aria-valuenow={battle.hero.mp} aria-valuemin={0} aria-valuemax={battle.hero.maxMp}><i style={{width:`${battle.hero.mp/battle.hero.maxMp*100}%`}}/></div></div>
     </div>
     {boss&&<div className={'boss-health-panel '+(bossProfile?.enraged?'is-enraged':'')} aria-label="보스 전투 상태"><div><span>{boss.hp===0?'BOSS DEFEATED':bossProfile?.enraged?'ENRAGED · 격노':'FINAL WAVE · BOSS'}</span><strong>{boss.info.name}</strong><small>{boss.hp.toLocaleString()} / {boss.maxHp.toLocaleString()} HP</small></div><div className="boss-health-track" role="progressbar" aria-label={boss.info.name+' 체력'} aria-valuenow={boss.hp} aria-valuemin={0} aria-valuemax={boss.maxHp}><i style={{width:boss.hp/boss.maxHp*100+'%'}}/></div><p>{bossProfile?.name} · 붉은 범위 밖으로 이동 · HP 35% 이하 격노</p></div>}
-    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''} ${cinematic?'cinematic-field':''}`} style={{'--hunt-light':HUNT_LIGHTS[zone.id],backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${cinematic?CINEMATIC_BACKGROUNDS[zone.id]:zone.img}")`} as CSSProperties} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
-      <DungeonAtmosphere zoneId={zone.id}/>
+    {zone.id===0&&cinematic&&<div className="forest-render-controls">
+      <button type="button" aria-pressed={forestMode} onClick={()=>{setForestAvailable(null);setForestMode(value=>!value);}}>3D 숲 전투</button>
+      {forestActive&&avatar&&<button type="button" aria-pressed={previewRabbit} onClick={()=>setPreviewRabbit(value=>!value)}>3D 토끼 미리보기</button>}
+      <span role="status">{forestMode?(forestAvailable===false?'이 기기에서는 기존 전투 화면을 사용합니다.':forestActive?'3D 지형 · 실시간 조명':'3D 숲을 준비하는 중입니다.'):'기존 전투 화면'}</span>
+    </div>}
+    <div className={`combat-field zone-${zone.id} ${showGrid?'grid-visible':''} ${cinematic?'cinematic-field':''} ${forestActive?'forest-webgl':''}`} style={{'--hunt-light':HUNT_LIGHTS[zone.id],backgroundImage: `linear-gradient(#0b172a22,#0b172a33),url("${cinematic?CINEMATIC_BACKGROUNDS[zone.id]:zone.img}")`} as CSSProperties} ref={field} tabIndex={0} role="group" aria-label="전투 필드. 방향키 또는 WASD 이동, J 공격, K/L/U 공격 스킬, I 치유, O 장벽, H 물약, Escape 일시정지">
+      {forestRequested&&<Suspense fallback={null}><ForestBattleScene battle={battle} heroFacing={facing.current} showHero={!avatar||previewRabbit} showGrid={showGrid} onAvailability={setForestAvailable} onAspect={setForestAspect}/></Suspense>}
+      {!forestActive&&<DungeonAtmosphere zoneId={zone.id}/>}
       <div className="field-grid" aria-hidden="true"/>
       <button className="dungeon-grid-toggle" type="button" aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}>{showGrid?'격자 숨기기':'이동 격자'}</button>
       <span className="field-tag">{zone.diff} · 남은 몬스터 {alive.length} / {battle.enemies.length}</span>
@@ -135,12 +155,12 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
         <div key={'impact-'+enemy.id+'-'+enemy.attackAt} className="hunt-boss-impact" style={positionStyle(enemy)} aria-hidden="true"/>
       )}
       <div className="dungeon-minimap" role="img" aria-label={'전투 미니맵. 생존 몬스터 '+alive.length+'마리, 내 위치 '+battle.hero.x+','+battle.hero.y}><span>AREA MAP</span><svg viewBox="0 0 90 70"><path d="M1 1h88v68H1z" fill="#152c38bb" stroke="#b5d5dd55"/>{alive.map(e=><circle key={e.id} cx={(e.x+.5)*10} cy={(e.y+.5)*10} r={e.info.boss?4:2.5} fill={e.info.boss?'#ffcf75':'#ef9b8d'}/>)}<path d={'M'+((battle.hero.x+.5)*10)+' '+((battle.hero.y+.5)*10-4)+'l4 8h-8z'} fill="#a7d7ff"/></svg></div>
-      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${enemy.info.boss?'is-boss':''} ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${(enemy.slowUntil||0)>battle.clock?'is-slowed':''} ${enemyAttackProfile(enemy).enraged?'is-enraged':''} ${enemyMotion(enemy,battle.clock)==='walk'?'is-chasing':''} ${enemyMotion(enemy,battle.clock)==='strike'?'is-striking':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={{...positionStyle(enemy),...(cinematic?{zIndex:10+enemy.y*2,'--enemy-travel':(enemy.travelMs||450)+'ms'}:{})}} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
+      {battle.enemies.map(enemy=><div key={enemy.id} className={`field-entity monster-entity ${forestActive?'forest-mesh-entity':''} ${enemy.info.boss?'is-boss':''} ${enemy.warning && enemy.hp>0 ? 'is-warning':''} ${enemy.hp===0?'is-defeated':''} ${(enemy.slowUntil||0)>battle.clock?'is-slowed':''} ${enemyAttackProfile(enemy).enraged?'is-enraged':''} ${enemyMotion(enemy,battle.clock)==='walk'?'is-chasing':''} ${enemyMotion(enemy,battle.clock)==='strike'?'is-striking':''} ${battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<250)?'is-hit':''}`} style={{...positionStyle(enemy,forestActive?(enemy.info.kind==='bat'?1.59:enemy.info.kind==='golem'?2.1:enemy.info.kind==='wolf'?1.24:.91):0),...(cinematic?{zIndex:10+enemy.y*2,'--enemy-travel':(enemy.travelMs||450)+'ms'}:{})}} aria-label={`${enemy.info.name}, HP ${enemy.hp} / ${enemy.maxHp}`}>
 
         <span className="entity-name">{enemy.info.boss?'BOSS · ':''}Lv.{enemy.info.level} {enemy.info.name}</span><span className="enemy-health"><i style={{width:`${enemy.hp/enemy.maxHp*100}%`}}/></span><div className="enemy-visual">{cinematic?<div className="enemy-facing" style={{transform:enemy.x<battle.hero.x?'scaleX(-1)':undefined}}><CinematicSprite kind={enemy.info.kind} boss={!!enemy.info.boss} motion={enemyMotion(enemy,battle.clock)} hurt={battle.effects.some(fx=>fx.type==='hit'&&fx.x===enemy.x&&fx.y===enemy.y&&battle.clock-fx.at<240)}/></div>:<CombatSprite kind={enemy.info.kind} boss={!!enemy.info.boss}/>}</div>
       </div>)}
-      <div className={`field-entity hero-entity ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={{...positionStyle(battle.hero),...(cinematic?{zIndex:11+battle.hero.y*2}:{})}}><span className="entity-name hero-name">{playerName} · 나</span><div className="hero-facing" style={{transform: `scaleX(${facing.current})`}}>{cinematic||avatar?<CinematicSprite key={battle.attackAt} kind="hero" avatar={avatar} walking={fighting&&heroIsMoving(battle.clock,battle.moveAt)} hurt={battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<240)} evading={battle.clock-evadeAt.current<250} attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>:<CombatSprite key={battle.attackAt} kind="hero" attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>}</div>
-        {battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
+      <div className={`field-entity hero-entity ${forestHero?'forest-mesh-entity':''} ${battle.status==='defeated'?'is-defeated':''} ${battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<250)?'is-hit':''}`} data-testid="hero-position" data-x={battle.hero.x} data-y={battle.hero.y} style={{...positionStyle(battle.hero,forestHero?2.48:0),...(cinematic?{zIndex:11+battle.hero.y*2}:{})}}><span className="entity-name hero-name">{playerName} · 나</span><div className="hero-facing" style={{transform: `scaleX(${facing.current})`}}>{cinematic||avatar?<CinematicSprite key={battle.attackAt} kind="hero" avatar={avatar} walking={fighting&&heroIsMoving(battle.clock,battle.moveAt)} hurt={battle.effects.some(fx=>fx.type==='hurt'&&battle.clock-fx.at<240)} evading={battle.clock-evadeAt.current<250} attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>:<CombatSprite key={battle.attackAt} kind="hero" attack={battle.clock-battle.attackAt<(battle.attackKind==='skill'?650:375)?battle.attackKind:undefined}/>}</div>
+        {!forestHero&&battle.clock-battle.attackAt<375 && <span key={battle.attackAt} className={`hero-strike ${battle.attackKind}`} aria-hidden="true"/>}
       </div>
       {battle.shieldUntil>battle.clock&&<div className="hero-shield" style={positionStyle(battle.hero)} aria-hidden="true"/>}
       {battle.clock-battle.castAt<650&&battle.lastSkill&&<div key={battle.castAt} className={'skill-burst skill-'+battle.lastSkill} style={positionStyle(battle.hero)} aria-hidden="true">{COMBAT_SKILLS.find(s=>s.id===battle.lastSkill)?.symbol}</div>}
