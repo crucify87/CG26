@@ -24,6 +24,7 @@ export const GearImage=memo(function GearImage({item,slot,className=''}:{item?:G
  const legend=item?.rarity==='legendary';
  const base=item?.id.startsWith('starter')?'#bd9065':legend?'#f8c95e':['#8bb7d9','#80c9b1','#b59ee1','#db8f9c','#9cb4da'][seed%5];
  const gem=legend?['#65e6a1','#87e2ff','#c6a2ff','#ff855f'][seed%4]:['#ee728d','#70daff','#c8a2ff','#8ce4bd'][seed%4];
+ if(item?.image)return <img src={item.image} className={['gear-image','hunt-gear-art',legend?'gear-image-legendary':'',className].join(' ')} alt={item.name+' 이미지'} loading="lazy"/>;
  return <svg className={`gear-image ${legend?'gear-image-legendary':''} ${!item?'gear-image-empty':''} ${className}`} viewBox="0 0 72 72" role="img" aria-label={item?item.name+' 이미지':'빈 장비 슬롯'}>
    <rect x="1" y="1" width="70" height="70" rx="13" fill={legend?'#332b1a':item?'#202b3e':'#283040'} stroke={legend?'#e9b84b':'#4c5c78'}/>
    <path d="M8 54L54 8M18 64L64 18" stroke={legend?'#645025':'#2c3b50'} strokeWidth="7"/>

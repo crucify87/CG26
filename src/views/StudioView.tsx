@@ -1,3 +1,4 @@
+import {AvatarCharacter} from '../components/AvatarCharacter';
 import {HunterProgress} from '../components/HunterProgress';
 import {RoomDesigner} from '../components/DeferredActivities';
 import { HobbyArcade } from '../components/DeferredActivities';
@@ -67,12 +68,12 @@ export function StudioView() {
             </button>
           </div>
           <div className="p-4 flex items-center gap-3">
-            <VoxelImage
+            {state.avatarAppearance?<AvatarCharacter appearance={state.avatarAppearance} portrait label={profile.name} className="avatar-studio-portrait"/>:<VoxelImage
               src={IMAGES.character}
               alt={`내 캐릭터 ${profile.name}`}
               fallbackIcon="face"
               className="w-14 h-14 rounded border-2 border-light-outline dark:border-dark-outline object-cover shrink-0 voxel-shadow-sm"
-            />
+            />}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-title text-base font-bold text-light-on-surface dark:text-dark-on-surface truncate">

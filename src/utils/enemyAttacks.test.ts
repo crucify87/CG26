@@ -7,7 +7,7 @@ import {HUNT_STAGES} from './huntWaves';
 const stats={atk:30,def:0,crit:0};
 function bossBattle(){let s=createCombat(HUNTING_ZONES[0],3);s=combatStep(s,{type:'start'},stats);s.hero.x=4;s.hero.y=1;s.enemies=s.enemies.filter(e=>e.info.boss);s.enemies[0]={...s.enemies[0],x:6,y:1,nextAction:0,warning:false};return s;}
 test('지역 보스마다 다른 공격명·범위와 일반 몬스터의 기존 사거리 유지',()=>{
- const names=new Set<string>();for(const zone of HUNTING_ZONES){const battle=createCombat(zone,HUNT_STAGES[zone.id].waves);const boss=battle.enemies.find(e=>e.info.boss)!;const p=enemyAttackProfile(boss);names.add(p.name);assert.ok(p.range>1.5);assert.equal(p.windup,1100);assert.equal(p.enraged,false);const regular=battle.enemies.find(e=>!e.info.boss)!;assert.equal(enemyAttackProfile(regular).range,1.5);}assert.equal(names.size,4);
+ const names=new Set<string>();for(const zone of HUNTING_ZONES){const battle=createCombat(zone,HUNT_STAGES[zone.id].waves);const boss=battle.enemies.find(e=>e.info.boss)!;const p=enemyAttackProfile(boss);names.add(p.name);assert.ok(p.range>1.5);assert.equal(p.windup,1100);assert.equal(p.enraged,false);const regular=battle.enemies.find(e=>!e.info.boss)!;assert.equal(enemyAttackProfile(regular).range,1.5);}assert.equal(names.size,HUNTING_ZONES.length);
 });
 test('보스가 광역 범위에 들어온 플레이어에게 충분한 예고 후 공격',()=>{
  const start=bossBattle();let s=combatStep(start,{type:'tick'},stats);assert.equal(s.enemies[0].warning,true);assert.equal(s.hero.hp,200);assert.equal(s.enemies[0].nextAction-s.clock,1100);

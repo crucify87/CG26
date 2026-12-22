@@ -1,6 +1,7 @@
 import {gameTransaction} from './gameWallet';
 import type {VoxeraState} from '../types/voxera';
-export type DecorPlacement={x:number;y:number;flipped:boolean};
+import {ROOM_ADDITIONS} from '../data/roomCatalog';
+export type DecorPlacement={x:number;y:number;flipped:boolean;rotation?:0|1|2|3};
 export type DecorLayout=Record<string,DecorPlacement|null>;
 export const DECOR_ITEMS=[
  {id:'desk_monitor',name:'듀얼 모니터 데스크',cost:0,gain:0,width:24,position:{x:.23,y:.24}},
@@ -20,16 +21,71 @@ export const DECOR_ITEMS=[
  {id:'side_table',name:'라운드 사이드 테이블',cost:260,gain:110,width:16,position:{x:.6,y:.75}},
  {id:'petbed',name:'토끼의 포근한 방석',cost:200,gain:90,width:18,position:{x:.8,y:.8}},
  {id:'rug',name:'라운드 포근 러그',cost:220,gain:100,width:24,position:{x:.47,y:.52}},
+ ...ROOM_ADDITIONS,
 ];
+export type DecorItem=(typeof DECOR_ITEMS)[number];
+export function decorRotation(position:DecorPlacement){return position.rotation??(position.flipped?1:0);}
+function savedRotation(value:unknown):Pick<DecorPlacement,'rotation'>{
+ return value===0||value===1||value===2||value===3?{rotation:value}:{};
+}
 const clamp=(n:number)=>Math.max(.08,Math.min(.92,n));
-export function floorToScreen(p:Pick<DecorPlacement,'x'|'y'>){return {x:50+(p.x-p.y)*40,y:44+(p.x+p.y)*22};}
-export function screenToFloor(x:number,y:number){const sum=(y-44)/22,diff=(x-50)/40;return {x:clamp((sum+diff)/2),y:clamp((sum-diff)/2)};}
+// Match the four vertices of the floor drawn in the 1000 × 720 room.
+export function floorToScreen(p:Pick<DecorPlacement,'x'|'y'>){
+ return {x:50+(p.x-p.y)*42,y:(300+(p.x+p.y)*180)/7.2};
+}
+export function screenToFloor(x:number,y:number){
+ const sum=(y*7.2-300)/180,diff=(x-50)/42;
+ return {x:clamp((sum+diff)/2),y:clamp((sum-diff)/2)};
+}
+
+export function decorFootprint(item:DecorItem,flipped:boolean){
+ if('depth' in item){
+  const width=item.width/200,depth=item.depth/200;
+  return flipped?{x:depth,y:width}:{x:width,y:depth};
+ }
+ const radius=item.width/84;
+ const square=['rug','plant','cactus','side_table','petbed'].includes(item.id);
+ const width=radius*(square ? .5 : .67),depth=radius-width;
+ return flipped?{x:depth,y:width}:{x:width,y:depth};
+}
+
+export function fitDecorToFloor(item:(typeof DECOR_ITEMS)[number],position:DecorPlacement,snap=false):DecorPlacement{
+ const space=decorFootprint(item,decorRotation(position)%2===1);
+ const fit=(value:number,radius:number)=>Math.max(.08,radius,Math.min(.92,1-radius,snap?Math.round(value*20)/20:value));
+ return {...position,x:fit(position.x,space.x),y:fit(position.y,space.y)};
+}
+
+const cornerItems = new Set(['desk_monitor','sofa','bookshelf','room_divider']);
+const wallItems = new Set(['tv','screen_projector']);
+
+export function decorGeometry(item:DecorItem,position:DecorPlacement){
+ const rotation=decorRotation(position);
+ const footprint=decorFootprint(item,rotation%2===1);
+ const geometry={x:position.x,y:position.y,rotation,halfX:footprint.x,halfY:footprint.y,
+  shape:'floor' as 'floor'|'corner'|'wall',wall:undefined as 'left'|'right'|undefined};
+ // Shape follows the two visible room walls, rather than the camera orientation.
+ const left=position.x<=Math.max(.18,footprint.x+.035);
+ const right=position.y<=Math.max(.18,footprint.y+.035);
+ if(cornerItems.has(item.id)&&left&&right){
+  const half=item.id==='sofa'?.12:.105;
+  return {...geometry,x:half+.012,y:half+.012,rotation:0,halfX:half,halfY:half,shape:'corner' as const};
+ }
+ if(wallItems.has(item.id)&&(left||right)){
+  const wall=left&&(!right||position.x<=position.y)?'left':'right';
+  const halfWidth=item.id==='tv'?.08:.125;
+  const alongWall=(value:number)=>Math.max(halfWidth+.025,Math.min(1-halfWidth-.025,value));
+  return wall==='left'
+   ?{...geometry,x:.018,y:alongWall(position.y),rotation:3,halfX:.018,halfY:halfWidth,shape:'wall' as const,wall}
+   :{...geometry,x:alongWall(position.x),y:.018,rotation:0,halfX:halfWidth,halfY:.018,shape:'wall' as const,wall};
+ }
+ return geometry;
+}
 export function migrateDecor(owned:string[],saved:unknown):DecorLayout{
  const layout=saved&&typeof saved==='object'?saved as Record<string,unknown>:{};
  return Object.fromEntries(DECOR_ITEMS.filter(item=>owned.includes(item.id)).map(item=>{
   const raw=layout[item.id] as Partial<DecorPlacement>|null|undefined;
   if(raw===null)return [item.id,null];
-  const position=raw&&Number.isFinite(raw.x)&&Number.isFinite(raw.y)?{x:clamp(raw.x!),y:clamp(raw.y!),flipped:raw.flipped===true}:{...item.position,flipped:false};
+  const position=raw&&Number.isFinite(raw.x)&&Number.isFinite(raw.y)?{x:clamp(raw.x!),y:clamp(raw.y!),flipped:raw.flipped===true,...savedRotation(raw.rotation)}:{...item.position,flipped:false};
   return [item.id,position];
  }));
 }
@@ -40,5 +96,5 @@ export function purchaseDecor(s:VoxeraState,id:string):VoxeraState{
 }
 export function placeDecor(s:VoxeraState,id:string,position:DecorPlacement|null):VoxeraState{
  if(!DECOR_ITEMS.some(i=>i.id===id)||!s.placedDecorIds.includes(id)||position&&(!Number.isFinite(position.x)||!Number.isFinite(position.y)))return s;
- return {...s,decorLayout:{...s.decorLayout,[id]:position?{x:clamp(position.x),y:clamp(position.y),flipped:position.flipped===true}:null}};
+ return {...s,decorLayout:{...s.decorLayout,[id]:position?{x:clamp(position.x),y:clamp(position.y),flipped:position.flipped===true,...savedRotation(position.rotation)}:null}};
 }

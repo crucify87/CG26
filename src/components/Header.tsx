@@ -1,3 +1,5 @@
+import {AvatarEditorLauncher} from './AvatarEditor';
+import {AvatarCharacter} from './AvatarCharacter';
 import {CloudAccount} from './CloudAccount';
 import { useState } from 'react';
 import { PeopleSettings } from './PeopleSettings';
@@ -45,7 +47,7 @@ export function Header() {
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-note"><span className="note-icon"><Trophy size={19}/></span><strong>작은 성취가 쌓이는 곳</strong><p>일상의 미션을 즐기고<br/>나만의 라이프를 만들어보세요.</p></div>
-        <button type="button" className="workspace-profile" onClick={()=>setSettingsOpen(true)} aria-label="내 프로필 이름·팀 수정"><span className="profile-avatar"><img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/></span><div><strong>{profile.name}</strong><small>{profile.teamName}</small></div><span className="profile-level" title="사냥 캐릭터 레벨">LV.{hunterProgress.level}</span></button>
+        <button type="button" className="workspace-profile" onClick={()=>setSettingsOpen(true)} aria-label="내 프로필 이름·팀 수정"><span className="profile-avatar">{state.avatarAppearance?<AvatarCharacter appearance={state.avatarAppearance} portrait label={profile.name}/>:<img src="/branding/cg26-icon-64.png" width="34" height="34" alt="내 프로필"/>}</span><div><strong>{profile.name}</strong><small>{profile.teamName}</small></div><span className="profile-level" title="사냥 캐릭터 레벨">LV.{hunterProgress.level}</span></button>
       </div>
     </aside>
     <header className="workspace-topbar">
@@ -59,6 +61,6 @@ export function Header() {
         <button className="utility-button" onClick={toggleMuted} aria-label={state.muted ? '효과음 켜기' : '효과음 끄기'}>{state.muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
       </div>
     </header>
-    <div className="workspace-page-heading"><div><p>{isCompany?'COMPANY & WELFARE':'GAME & LIFE'}</p><h1>{section.title}</h1><span>{section.description}{['hunt','myhouse','trophies'].includes(activeView)&&` · 게임 골드 ${state.gameCoins.toLocaleString()} G`}</span></div><div className="heading-status"><span/> {isCompany?'사내 활동 · 복지 관리':'나의 라이프, 플레이 중'}</div></div>
+    <div className="workspace-page-heading"><div><p>{isCompany?'COMPANY & WELFARE':'GAME & LIFE'}</p><h1>{section.title}</h1><span>{section.description}{['hunt','myhouse','trophies'].includes(activeView)&&` · 게임 골드 ${state.gameCoins.toLocaleString()} G`}</span></div>{isCompany?<div className="heading-status"><span/> 사내 활동 · 복지 관리</div>:<AvatarEditorLauncher/>}</div>
   </>;
 }

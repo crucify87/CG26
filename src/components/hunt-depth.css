@@ -1,0 +1,34 @@
+.hunt-zone-picker label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid var(--workspace-border);background:var(--workspace-panel);border-radius:12px;font-size:12px;font-weight:800}
+.hunt-zone-picker select{flex:1;max-width:420px;min-width:180px;min-height:44px;padding:8px;border:1px solid var(--workspace-border);border-radius:8px;background:var(--workspace-ground);color:var(--workspace-ink)}
+.hunt-zone-list button{min-width:0}
+.hunt-zone-list img{width:clamp(34px,5vw,56px);height:clamp(34px,5vw,56px)}
+.hunt-region-loot{padding:12px;border:1px solid var(--workspace-border);border-radius:12px;background:var(--workspace-panel);color:var(--workspace-ink)}
+.hunt-region-loot summary{cursor:pointer;min-height:32px;font-size:12px;font-weight:800}
+.hunt-region-loot ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;padding:4px;max-height:260px;overflow:auto}
+.hunt-region-loot li{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;min-width:0}
+.hunt-region-loot .gear-image{width:35px;height:35px}
+.hunt-region-loot small{display:block;color:var(--workspace-muted);font-size:8px}
+.hunt-gear-art{object-fit:contain;background:radial-gradient(ellipse,#5a708836,transparent 72%);border-radius:8px}
+.combat-field.cinematic-field{background-position:center 65%;border:1px solid #849fce40;box-shadow:inset 0 0 58px #0f192650,0 12px 28px #0a11232c}
+.cinematic-field .dungeon-vignette{background:linear-gradient(180deg,#0c132f29,transparent 33%,#14232a18 75%,#0b152e49)}
+.cinematic-field .dungeon-light{inset:-22% -12% auto auto;width:64%;height:90%;transform:none;background:radial-gradient(ellipse at 55% 18%,color-mix(in srgb,var(--hunt-light) 29%,transparent),transparent 66%)}
+.cinematic-field .dungeon-ground-haze{background:radial-gradient(ellipse,color-mix(in srgb,var(--hunt-light) 20%,transparent),transparent 72%);height:32%}
+.cinematic-field .ambient-mote{background:var(--hunt-light);color:var(--hunt-light)}
+.cinematic-field .atmosphere-bubble .ambient-mote{width:7px;height:7px;background:transparent;border:1px solid currentColor;animation-name:ember-drift}
+.cinematic-field .atmosphere-sand .ambient-mote{width:6px;height:2px;border-radius:40%;animation-name:snow-drift}
+.cinematic-field .atmosphere-spore .ambient-mote{width:5px;height:5px;box-shadow:0 0 10px currentColor}
+.cinematic-field .atmosphere-starlight .ambient-mote{border-radius:1px;rotate:45deg;box-shadow:0 0 10px currentColor}
+.cinematic-field .field-entity{scale:var(--battle-depth,1);transform-origin:50% 88%;transition-property:left,top,opacity,scale;transition-duration:var(--enemy-travel,125ms),var(--enemy-travel,125ms),180ms,var(--enemy-travel,125ms)}
+.cinematic-field .motion-v2 .cinematic-frames{filter:drop-shadow(0 2px 2px #07162052) drop-shadow(0 -1px 1px color-mix(in srgb,var(--hunt-light) 23%,transparent))}
+.cinematic-field .motion-v2 .motion-ground-shadow{width:66%;left:17%;bottom:5%;background:radial-gradient(ellipse,#101720a3,transparent 72%)}
+.cinematic-field .monster-entity.is-boss .motion-ground-shadow{height:15%;background:radial-gradient(ellipse,#1b0c23aa,color-mix(in srgb,var(--hunt-light) 25%,transparent) 60%,transparent 75%)}
+.cinematic-field .monster-entity.is-enraged .cinematic-frames{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--hunt-light) 65%,transparent))}
+.cinematic-field .boss-warning{border-color:var(--hunt-light);box-shadow:0 0 16px color-mix(in srgb,var(--hunt-light) 40%,transparent)}
+.cinematic-field>.field-grid{inset:26% 0 4%;border:0;clip-path:polygon(11% 0,89% 0,100% 100%,0 100%);background-size:calc(100% / 9) calc(100% / 7);background-image:linear-gradient(#e5f0ff29 1px,transparent 1px),linear-gradient(90deg,#e5f0ff1c 1px,transparent 1px)}
+.cinematic-field .combat-overlay{background:linear-gradient(#07152d14 5%,#0b1b2b5c 45%,#0b182ada);text-shadow:0 2px 6px #101526}
+@media(prefers-reduced-motion:reduce){.cinematic-field .field-entity{transition:none}}
+.hunt-boss-impact{position:absolute;z-index:6;width:min(52%,210px);height:18%;pointer-events:none;border:2px solid var(--hunt-light);border-radius:50%;background:radial-gradient(ellipse,transparent 25%,color-mix(in srgb,var(--hunt-light) 35%,transparent) 72%,transparent 100%);box-shadow:0 0 26px color-mix(in srgb,var(--hunt-light) 70%,transparent);animation:hunt-impact-wave 375ms ease-out both}
+@keyframes hunt-impact-wave{from{transform:translate(-50%,-50%) scale(.28);opacity:.94}to{transform:translate(-50%,-50%) scale(1.52);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hunt-boss-impact{animation:none;transform:translate(-50%,-50%);opacity:.42}}
+.cinematic-field .motion-floating[data-motion=idle] .cinematic-frames,.cinematic-field .motion-floating[data-motion=walk] .cinematic-frames{animation:v2-monster-frames 680ms steps(1,end) infinite,v2-bat-hover 1.1s ease-in-out infinite}
+.cinematic-field .motion-floating .motion-ground-shadow{opacity:.55}

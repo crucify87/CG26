@@ -1,3 +1,4 @@
+import {normalizeAvatar,type AvatarAppearance} from '../data/avatar';
 import {useCloudGame} from '../hooks/useCloudGame';
 import {applyGameSave} from '../utils/cloudGame';
 import {migrateGameWallet} from '../utils/gameWallet';
@@ -31,6 +32,7 @@ import { equipItem, migrateEquipment, STARTER_KIT } from '../utils/equipment';
 const STORE_KEY = 'voxera_work_life_v1';
 
 const DEFAULT_STATE: VoxeraState = {
+  avatarAppearance:null,
   hunterXp: 0,
   teams: DEFAULT_TEAMS, members: DEFAULT_MEMBERS, pointGrants: [],
   gameCoins: 3200, gamePeakCoins: 3200, activityRequests: [], gameTransactions: [], walletSeparationVersion: 1,
@@ -82,6 +84,7 @@ function loadInitialState(): VoxeraState {
       return migrateGameWallet({
         ...DEFAULT_STATE,
         ...parsed,
+        avatarAppearance:normalizeAvatar(parsed.avatarAppearance),
         walletSeparationVersion: parsed.walletSeparationVersion,
         ...personnel,
         hunterXp: migrateHunterXp(parsed),
@@ -119,6 +122,7 @@ function loadInitialState(): VoxeraState {
 }
 
 interface VoxeraContextValue {
+  setAvatarAppearance: (appearance:AvatarAppearance|null)=>void;
   cloud: ReturnType<typeof useCloudGame>;
   state: VoxeraState;
   profile: CompanyMember & {teamName:string};
@@ -515,6 +519,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value: VoxeraContextValue = {
+    setAvatarAppearance:appearance=>setState(previous=>({...previous,avatarAppearance:normalizeAvatar(appearance)})),
     cloud,
     state,
     profile,

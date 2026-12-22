@@ -1,3 +1,4 @@
+import {EXPANSION_GEAR,EXPANSION_ZONES} from './huntExpansion';
 import type {
   GearItem,
   HrRequest,
@@ -74,9 +75,11 @@ export const HUNTING_ZONES: HuntingZone[] = [
     ],
     drops: ['axe1', 'armor2', 'acc2', 'shield1', 'belt1', 'necklace1'],
   },
+  ...EXPANSION_ZONES.map(entry=>entry.zone),
 ];
 
 export const ALL_GEAR: GearItem[] = [
+  ...EXPANSION_GEAR,
   {id:'legend_forest',rarity:'legendary',slot:'weapon',kind:'전설 검',name:'세계수의 서약',atk:46,def:8,crit:15,stat:'공격 +46 · 방어 +8 · 치명 +15%'},
   {id:'legend_frost',rarity:'legendary',slot:'armor',kind:'전설 갑옷',name:'영겁의 서리 갑옷',atk:8,def:38,crit:5,stat:'공격 +8 · 방어 +38 · 치명 +5%'},
   {id:'legend_neon',rarity:'legendary',slot:'ring',kind:'전설 반지',name:'제로 코어의 인장',atk:24,def:16,crit:22,stat:'공격 +24 · 방어 +16 · 치명 +22%'},

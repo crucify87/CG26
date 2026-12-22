@@ -1,3 +1,4 @@
+import type {AvatarAppearance} from '../data/avatar';
 import type { DecorLayout } from '../utils/decor';
 export type AppView = 'studio' | 'company' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'companyTrophies' | 'gameWallet' | 'hr';
 
@@ -7,6 +8,7 @@ export type EquipmentIds = Record<EquippedSlot, string | null>;
 
 export interface GearItem {
   rarity?: 'legendary';
+  image?: string;
   id: string;
   slot: GearSlot;
   kind: string;
@@ -20,7 +22,10 @@ export interface GearItem {
 export interface MonsterInfo {
   boss?: boolean;
   level?: number;
-  kind: 'slime' | 'wolf' | 'bat' | 'golem' | 'yeti' | 'wisp' | 'knight' | 'robot' | 'spider' | 'lava' | 'dragon' | 'imp';
+  kind: 'slime' | 'wolf' | 'bat' | 'golem' | 'yeti' | 'wisp' | 'knight' | 'robot' | 'spider' | 'lava' | 'dragon' | 'imp'
+    | 'scarab' | 'jackal' | 'sandworm' | 'sphinx' | 'crab' | 'jelly' | 'moray' | 'kraken'
+    | 'cloudram' | 'skymanta' | 'rook' | 'thunderbird' | 'toadstool' | 'mantis' | 'caveslug' | 'mycelia'
+    | 'orbeye' | 'comethare' | 'orbitserpent' | 'eclipsearchon';
   attack: number;
   tier: string;
   name: string;
@@ -84,6 +89,7 @@ export interface AchievementDef {
 }
 
 export interface VoxeraState {
+  avatarAppearance?: AvatarAppearance|null;
   gameTransactions?: PointTransaction[];
   walletSeparationVersion?: number;
   hunterXp: number;
