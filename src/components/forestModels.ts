@@ -25,8 +25,7 @@ export function forestModels(){
  const cream=mat('#fff0d7',{bumpMap:grain,bumpScale:.026});
  const satin=mat('#dfa48f',{roughness:.84});
  const blush=mat('#ebb09c',{roughness:.96});
- const rabbitEye=mat('#3e2623',{roughness:.31});
- const eyeSparkle=mat('#fff9eb',{emissive:'#fff3df',emissiveIntensity:.28});
+ const smileColor=mat('#50352a');
  const coat=mat('#276c64',{bumpMap:grain,bumpScale:.018,roughness:.97});
  const seam=mat('#478879',{roughness:.85});
  const shorts=mat('#263e55',{bumpMap:grain,bumpScale:.025});
@@ -34,8 +33,7 @@ export function forestModels(){
  const gold=mat('#e7ae47',{metalness:.52,roughness:.38});
  const blade=mat('#a6d0d9',{metalness:.68,roughness:.3});
  const frame=mat('#26252a',{metalness:.3,roughness:.3});
- const lens=mat('#273345',{metalness:.65,roughness:.19});
- const glint=mat('#cce0df',{metalness:.07,roughness:.32});
+ const lens=mat('#121111',{metalness:.17,roughness:.22});
  const eye=mat('#fff7d3',{emissive:'#9b6514',emissiveIntensity:.37});
  const wolfFur=mat('#6c8280',{bumpMap:grain,bumpScale:.05});
  const slime=mat('#488ee1',{roughness:.18,metalness:.18});
@@ -78,39 +76,45 @@ export function forestModels(){
   block(body,blade,0,1.052,.271,.046,.07,.018);
   star(body);
   const head=new T.Group();head.position.set(0,1.37,.055);body.add(head);
-  oval(head,fur,0,.113,0,.493,.39,.385);
-  const eyes:T.Group[]=[];
+  oval(head,fur,0,.115,0,.498,.386,.386);
+  oval(head,fur,0,-.031,.055,.526,.286,.35);
+  const lensOutline=new T.Shape()
+   .moveTo(.025,.063)
+   .bezierCurveTo(.085,.113,.294,.116,.361,.048)
+   .bezierCurveTo(.415,-.012,.369,-.182,.289,-.19)
+   .bezierCurveTo(.183,-.206,.074,-.128,.032,-.051)
+   .quadraticCurveTo(.002,.015,.025,.063);
+  const aviatorLens=new T.ExtrudeGeometry(lensOutline,{
+   depth:.014,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2,steps:1,
+  });
+  geometries.push(aviatorLens);
   const ears=[-1,1].map(side=>{
-   oval(head,cream,side*.163,-.014,.21,.262,.207,.207);
-   const cheek=oval(head,blush,side*.302,-.019,.353,.104,.058,.027);
-   cheek.rotation.y=side*.49;
+   const cheek=oval(head,blush,side*.339,-.089,.322,.121,.079,.021);
+   cheek.rotation.y=side*.45;
    const ear=new T.Group();ear.position.set(side*.223,.386,-.055);head.add(ear);
-   oval(ear,fur,0,.217,0,.137,.309,.107);
-   oval(ear,satin,0,.239,.073,.086,.219,.042);
-   const eyeGroup=new T.Group();
-   eyeGroup.position.set(side*.16,.163,.352);
-   eyeGroup.rotation.y=side*.19;
-   head.add(eyeGroup);
-   eyes.push(eyeGroup);
-   oval(eyeGroup,rabbitEye,0,0,.012,.071,.084,.041);
-   oval(eyeGroup,eyeSparkle,-.022,.03,.047,.022,.025,.008);
-   oval(eyeGroup,eyeSparkle,.025,-.026,.047,.009,.01,.006);
-   oval(head,frame,side*.135,.401,.246,.121,.083,.046);
-   oval(head,lens,side*.135,.405,.278,.104,.065,.032);
-   oval(head,glint,side*.135-.025,.431,.305,.028,.009,.006).rotation.z=.30;
-   block(head,frame,side*.245,.425,.174,.026,.025,.143).rotation.y=side*.27;
+   oval(ear,fur,0,.225,0,.145,.321,.111);
+   oval(ear,satin,0,.215,.075,.089,.22,.043);
+   const glasses=new T.Group();
+   glasses.position.set(side*.019,.149,.409);
+   glasses.rotation.y=side*.13;
+   glasses.scale.x=side;
+   head.add(glasses);
+   mesh(aviatorLens,frame,glasses,0,0,0,1,1,1);
+   mesh(aviatorLens,lens,glasses,.012,-.006,.012,.94,.91,1);
+   block(head,frame,side*.413,.175,.267,.023,.023,.214).rotation.y=side*.37;
    return ear;
   });
-  block(head,frame,0,.426,.277,.061,.022,.029);
-  oval(head,satin,0,.047,.402,.056,.034,.035);
+  block(head,frame,0,.251,.421,.293,.016,.027);
+  oval(head,frame,0,.185,.42,.047,.017,.016);
+  oval(head,satin,0,.008,.403,.049,.035,.031);
   const smile=new T.QuadraticBezierCurve3(
-   new T.Vector3(-.069,-.043,.407),
-   new T.Vector3(-.006,-.11,.428),
-   new T.Vector3(.077,-.033,.407),
+   new T.Vector3(-.027,-.112,.394),
+   new T.Vector3(.069,-.116,.400),
+   new T.Vector3(.111,-.068,.395),
   );
   const smileGeometry=new T.TubeGeometry(smile,12,.013,6,false);
   geometries.push(smileGeometry);
-  mesh(smileGeometry,ink,head,0,0,0,1,1,1,false);
+  mesh(smileGeometry,smileColor,head,0,0,0,1,1,1,false);
   const arms=[-1,1].map(side=>{
    const arm=new T.Group();arm.position.set(side*.275,1.06,0);arm.rotation.z=side*.12;body.add(arm);
    oval(arm,coat,0,-.162,0,.115,.229,.113);
@@ -133,7 +137,7 @@ export function forestModels(){
    for(let i=0;i<3;i++)block(leg,cream,0,-.371-i*.015,.043+i*.034,.119,.019,.019).rotation.z=.12;
    return leg;
   });
-  return {root,body,head,eyes,ears,arms,legs,sword};
+  return {root,body,head,ears,arms,legs,sword};
  }
  function enemy(kind:MonsterInfo['kind']){
   const root=new T.Group(),body=new T.Group(),limbs:T.Group[]=[];root.add(body);
