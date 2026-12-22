@@ -191,6 +191,14 @@ export default function ForestBattleScene(props:Props){
    hero.body.rotation.z=battle.status==='defeated'?-.68:hurt?-.14:stride*.05;
    hero.body.rotation.x=hurt?-.12:walking?.10:0;
    hero.head.rotation.x=walking?stride*.044:0;
+   const blinkTime=(phase+.6)%4.1;
+   const eyeHeight=blinkTime<.16?1-.88*Math.sin(blinkTime/.16*Math.PI):1;
+   for(const eye of hero.eyes)eye.scale.y=eyeHeight;
+   const earBounce=walking?stride*.095:Math.sin(phase*2.8)*.023;
+   hero.ears[0].rotation.z=.19+earBounce;
+   hero.ears[1].rotation.z=-.27+earBounce;
+   hero.ears[0].rotation.x=earBounce+slash*.16;
+   hero.ears[1].rotation.x=-earBounce+slash*.20;
    hero.arms[0].rotation.x=stride*.53;
    hero.arms[1].rotation.x=attack?-1.27*slash-stride*.12:-stride*.51-.11;
    hero.arms[1].rotation.z=attack?-.15-1.02*slash:.11;
