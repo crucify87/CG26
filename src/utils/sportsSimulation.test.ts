@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createSports,idealCharge,setSportsAim,shotTolerance,sportsPress,sportsRelease,sportsTick,tennisScore} from './sportsSimulation';
+import {BASEBALL_ZONE,baseballPitchCall,baseballBatAngle,createSports,idealCharge,setSportsAim,shotTolerance,sportsPress,sportsRelease,sportsTick,tennisScore} from './sportsSimulation';
 import type {SportsState,Sport} from './sportsSimulation';
 function advance(s:SportsState,seconds:number,dx=0,dy=0,dash=false){for(let i=0;i<Math.round(seconds*120);i++)s=sportsTick(s,1/120,dx,dy,dash);return s;}
 function shoot(s:SportsState,power:number){return sportsRelease({...sportsPress(s),charge:power});}
@@ -33,8 +33,8 @@ test('야구는 와인드업 후 구종마다 다른 투구 시간과 궤적',()
 });
 test('야구는 타격 타이밍·커서로 홈런·안타·헛스윙을 구분하고 3스트라이크 아웃',()=>{
  for(const [y,value] of [[86,4],[83,2],[81,1],[60,0]]){let s=createSports('baseball');s.phase='pitch';s.ball={...s.ball,x:80,y};s=sportsPress(s);assert.equal(s.score,value);assert.equal(s.attempts,1);assert.equal(sportsPress(s),s);}
- let s=createSports('baseball');s.phase='pitch';s.strikes=2;s.ball.y=50;s=sportsPress(s);assert.equal(s.outs,1);assert.equal(s.strikes,0);
- s={...s,time:2,phase:'pitch',actionAt:0,player:{x:92,y:86},ball:{...s.ball,x:70,y:86}};assert.equal(sportsPress(s).score,0);
+ let s:SportsState={...createSports('baseball'),phase:'pitch',strikes:2,flightDuration:1,target:{x:80,y:91},ball:{x:80,y:50,z:0,vx:0,vy:0}};s=sportsPress(s);assert.equal(s.outs,0);assert.equal(s.strikes,2);s=advance(s,1.05);assert.equal(s.outs,1);assert.equal(s.strikes,0);
+ s={...s,time:2,phase:'pitch',pitchSwung:false,actionAt:0,player:{x:92,y:86},ball:{...s.ball,x:70,y:86}};assert.equal(sportsPress(s).score,0);
 });
 test('테니스는 실제 리턴 입력 후 AI가 놓쳤을 때 포인트를 얻는다',()=>{
  let s=createSports('tennis');s.phase='rally';s.ball={x:80,y:85,z:2,vx:0,vy:40};s.opponent={x:120,y:18};s.aim=-1;s=sportsPress(s);assert.ok(s.ball.vy<0);assert.equal(s.score,0);s=advance(s,1.2);assert.equal(s.score,1);assert.equal(s.bestRally,1);
@@ -50,9 +50,38 @@ test('프레임 지연에도 작은 물리 스텝으로 골키퍼 충돌과 타�
 test('야구는 바깥 공을 골라 볼넷을 얻고 3아웃에서 경기 종료',()=>{
  let s=createSports('baseball');s={...s,phase:'pitch',phaseAt:0,flightDuration:1,target:{x:93,y:91},time:.99,balls:3};
  s=sportsTick(s,.04,0,0);assert.equal(s.event,'WALK');assert.equal(s.score,1);assert.equal(s.balls,0);
- s={...createSports('baseball'),outs:2,strikes:2,phase:'pitch',ball:{x:80,y:50,z:0,vx:0,vy:0}};s=sportsPress(s);s=sportsTick(s,.01,0,0);assert.equal(s.outs,3);assert.equal(s.done,true);
+ s={...createSports('baseball'),outs:2,strikes:2,phase:'pitch',flightDuration:1,target:{x:80,y:91},ball:{x:80,y:50,z:0,vx:0,vy:0}};s=sportsPress(s);s=advance(s,1.05);assert.equal(s.outs,3);assert.equal(s.done,true);
 });
 test('테니스 네트에 걸린 리턴과 최종 GAME 점수를 판정',()=>{
  let s=createSports('tennis');s={...s,phase:'rally',power:.2,ball:{x:80,y:54.1,z:1,vx:0,vy:-50}};s=sportsTick(s,.01,0,0);assert.equal(s.opponentScore,1);assert.match(s.message,/네트/);
  assert.equal(tennisScore(4,0),'GAME');assert.equal(tennisScore(5,3),'GAME');assert.equal(tennisScore(4,4),'DEUCE');
+});
+
+test('야구 판정선 및 스트라이크 칸 경계는 정확하고 서로 겹치지 않는다',()=>{
+ const z=BASEBALL_ZONE;
+ for(const x of [z.strikeLeft-.001,z.strikeLeft,z.strikeRight,z.strikeRight+.001]){
+  assert.equal(baseballPitchCall({x,y:z.plateY-.001}),null);
+  assert.equal(baseballPitchCall({x,y:z.plateY}),x>=z.strikeLeft&&x<=z.strikeRight?'STRIKE':'BALL');
+  assert.equal(baseballPitchCall({x,y:z.bottom+.001}),null);
+ }
+ for(const [x,expected] of [[69.99,'BALL'],[70,'STRIKE'],[90,'STRIKE'],[90.01,'BALL']] as const){
+  let s:SportsState={...createSports('baseball'),phase:'pitch',phaseAt:0,flightDuration:1,target:{x,y:z.plateY}};
+  s=advance(s,.95);assert.equal(s.balls+s.strikes,0);
+  s=advance(s,.08);assert.equal(s.event,expected);assert.equal(s.balls+s.strikes,1);
+  assert.equal(advance(s,.5).balls+advance(s,.5).strikes,1);
+ }
+});
+test('빠른 헛스윙은 홈플레이트에 닿기 전 판정하지 않으며 한 투구당 한 번만 입력한다',()=>{
+ let s:SportsState={...createSports('baseball'),phase:'pitch',flightDuration:1,target:{x:93,y:BASEBALL_ZONE.plateY}};
+ s=advance(s,.2);s=sportsPress(s);assert.equal(s.strikes,0);assert.equal(s.attempts,1);
+ s=advance(s,.55);assert.equal(sportsPress(s),s);assert.equal(s.balls+s.strikes,0);
+ s=advance(s,.3);assert.equal(s.strikes,1);assert.equal(s.balls,0);assert.equal(advance(s,.4).strikes,1);
+ s=advance(s,1);assert.equal(s.pitchSwung,false);
+});
+test('방망이는 준비 각도에서 부드럽게 회전하고 팔로스루 후 복귀한다',()=>{
+ assert.equal(baseballBatAngle(-1),baseballBatAngle(.8));
+ assert.ok(baseballBatAngle(.08)<baseballBatAngle(0));
+ assert.ok(baseballBatAngle(.25)>100);
+ assert.ok(baseballBatAngle(.4)>=baseballBatAngle(.25));
+ for(let i=0;i<72;i++)assert.ok(Math.abs(baseballBatAngle(i/100)-baseballBatAngle((i+1)/100))<25);
 });

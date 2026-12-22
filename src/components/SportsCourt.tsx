@@ -2,9 +2,10 @@ import {LifeCharacter} from './LifeCharacter';
 import {AnimalAthlete} from './AnimalAthlete';
 import {ANIMAL_ROSTER,sportsAnimalPose} from '../utils/sportsCharacterMotion';
 import {useId,useRef} from 'react';
+import {BASEBALL_ZONE,baseballBatAngle} from '../utils/sportsSimulation';
 import type {Point,SportsState} from '../utils/sportsSimulation';
 
-function Athlete({at,number,time,action=false,sport,opponent=false,batting=false,personal=false,facing=1,preparing=false,running=false,phase,phaseAge,keeper=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean;facing?:number;preparing?:boolean;running?:boolean;phase?:string;phaseAge?:number;keeper?:boolean}){
+function Athlete({at,number,time,action=false,sport,opponent=false,batting=false,personal=false,facing=1,preparing=false,running=false,phase,phaseAge,keeper=false,swingAge=-1}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean;facing?:number;preparing?:boolean;running?:boolean;phase?:string;phaseAge?:number;keeper?:boolean;swingAge?:number}){
  const previous=useRef({x:at.x,y:at.y,time,facing:1,moving:false});
  if(previous.current.time!==time){const dx=at.x-previous.current.x,dy=at.y-previous.current.y;previous.current={x:at.x,y:at.y,time,facing:Math.abs(dx)>.005?(dx>0?1:-1):previous.current.facing,moving:Math.hypot(dx,dy)>.005};}
  const moving=running&&previous.current.moving;
@@ -13,7 +14,7 @@ function Athlete({at,number,time,action=false,sport,opponent=false,batting=false
  return <g transform={`translate(${at.x} ${at.y})`}>
   <ellipse cy="3" rx="4.5" ry="1.8" fill="#07192940"/>
   <foreignObject x="-7" y="-11" width="14" height="14">{personal?<LifeCharacter key={action?'action':preparing?'prepare':'rest'} facing={facing} pose={action?(sport==='soccer'?'kick':sport==='basketball'?'throw':'swing'):preparing?'prepare':moving?'walk':'idle'}/>:<AnimalAthlete kind={animal} pose={pose} facing={previous.current.facing}/>}</foreignObject>
-  {(sport==='tennis'||batting)&&<g transform={`rotate(${action?-85:opponent?-20:15} 4 -3)`}>{sport==='tennis'?<><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/></>:<path d="M4-2l6-12" stroke="#e8ba79" strokeWidth="1.6" strokeLinecap="round"/>}</g>}
+  {(sport==='tennis'||batting)&&<g transform={`rotate(${batting?baseballBatAngle(swingAge):action?-85:opponent?-20:15} 4 -3)`}>{sport==='tennis'?<><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/></>:<g aria-label="야구 방망이"><path d="M3.2-1.8Q2.8-2.2 3.2-2.8L6.3-9.6Q7-12.8 8.8-16.2Q10-18.4 11.6-17.5Q13-16.7 11.8-14.4L6.9-7.8L4.6-2.2Q4.4-1.2 3.2-1.8Z" fill="#dba15d" stroke="#693f28" strokeWidth=".38"/><path d="M8.6-15.9Q10.1-17.8 11-17M7.8-13.5L10-16" stroke="#ffe0a5" strokeWidth=".65" strokeLinecap="round"/><path d="M3.8-3L6-8" stroke="#704d39" strokeWidth="1.15" strokeLinecap="round"/><path d="M3-2l1.9.8" stroke="#e8be80" strokeWidth="1.2" strokeLinecap="round"/></g>}</g>}
  </g>;
 }
 
@@ -21,7 +22,7 @@ export function SportsCourt({game:s,moving,running=true}:{game:SportsState;movin
  const id=useId().replace(/:/g,'');const soccer=s.sport==='soccer',basket=s.sport==='basketball',base=s.sport==='baseball',tennis=s.sport==='tennis';
  const previous=useRef({x:s.player.x,y:s.player.y,time:s.time,facing:1,moving:false});
  if(previous.current.time!==s.time){const dx=s.player.x-previous.current.x,dy=s.player.y-previous.current.y;previous.current={x:s.player.x,y:s.player.y,time:s.time,facing:Math.abs(dx)>.005?(dx>0?1:-1):previous.current.facing,moving:Math.hypot(dx,dy)>.005};}
- const actualMoving=running&&moving&&previous.current.moving;const action=running&&s.time-s.actionAt<.48;
+ const z=BASEBALL_ZONE;const actualMoving=running&&moving&&previous.current.moving;const action=running&&s.time-s.actionAt<.48;
  return <svg viewBox="0 0 160 110" className={'detailed-sports-court court-'+s.sport} role="img" aria-label={{soccer:'여우와 곰 수비수, 곰 골키퍼가 있는 축구장',baseball:'고양이 투수와 다양한 동물 야수가 있는 야구장',basketball:'여우 수비수와 3점 라인이 있는 농구 코트',tennis:'곰 상대 선수와 네트가 있는 테니스 코트'}[s.sport]}>
   <defs><linearGradient id={id+'ground'} x2="0" y2="1"><stop stopColor={basket?'#c99865':tennis?'#4c8292':base?'#367852':'#356f4f'}/><stop offset="1" stopColor={basket?'#9d683e':tennis?'#315b78':base?'#1b563d':'#1d523e'}/></linearGradient><pattern id={id+'wood'} width="12" height="3" patternUnits="userSpaceOnUse"><path d="M0 0h12v3H0z" fill="none" stroke="#7f552b22" strokeWidth=".25"/></pattern><pattern id={id+'net'} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0z" stroke="#e3ecf699" fill="none" strokeWidth=".15"/></pattern></defs>
   <rect width="160" height="110" rx="3" fill="#182d40"/>
@@ -49,10 +50,17 @@ export function SportsCourt({game:s,moving,running=true}:{game:SportsState;movin
    <path d="M80 94L15 33M80 94l65-61" stroke="#f7e8d8" strokeWidth=".55"/>
    {[{x:80,y:31},{x:53,y:59},{x:107,y:59}].map((p,i)=><rect key={i} x={p.x-1.5} y={p.y-1.5} width="3" height="3" fill="white" transform={`rotate(45 ${p.x} ${p.y})`}/>)}
    <ellipse cx="80" cy="43" rx="6" ry="3" fill="#b78b63"/><path d="M77 88h6v3l-3 2-3-2z" fill="white"/>
-   <path d="M68 79h24v13H68z" stroke="#f7d987" strokeWidth=".4" strokeDasharray="1 1" fill="#f7d9870c"/>
+   <g aria-label="가운데 스트라이크 칸과 양쪽 볼 칸">
+    <rect x={z.left} y={z.top} width={z.right-z.left} height={z.bottom-z.top} rx=".7" fill="#efaf5926" stroke="#ffca79" strokeWidth=".5"/>
+    <rect x={z.strikeLeft} y={z.top} width={z.strikeRight-z.strikeLeft} height={z.bottom-z.top} fill="#8df2ac26" stroke="#b6f6c4" strokeWidth=".55"/>
+    <path d={`M${z.strikeLeft} ${z.top+4.3}H${z.strikeRight}M${z.strikeLeft} ${z.top+8.6}H${z.strikeRight}M${z.strikeLeft+20/3} ${z.top}V${z.bottom}M${z.strikeLeft+40/3} ${z.top}V${z.bottom}`} stroke="#a1e9b57a" strokeWidth=".25"/>
+    <path d={`M${z.left} ${z.plateY}H${z.right}`} stroke="#fff2c0" strokeWidth=".65" strokeDasharray="1 .7"/>
+    <text x="80" y="77.5" textAnchor="middle" fontSize="2.5" fontWeight="800" fill="#dbffdf">STRIKE ZONE</text>
+    <text x="64" y="77.5" textAnchor="end" fontSize="2.2" fill="#ffda9a">BALL</text><text x="96" y="77.5" fontSize="2.2" fill="#ffda9a">BALL</text>
+   </g>
    <g stroke="#f5d58e" strokeWidth=".5"><path d={`M${s.player.x-3} ${s.player.y}h6M${s.player.x} ${s.player.y-3}v6`}/><circle cx={s.player.x} cy={s.player.y} r="4" fill="#ffda7b22"/></g>
    <Athlete at={{x:80,y:43}} color="#dc7265" number="18" time={s.time} running={running} action={s.phase==='pitch'} phase={s.phase} phaseAge={s.time-s.phaseAt} sport="baseball" opponent/>
-   <Athlete at={{x:63,y:89}} color="#729cff" number="26" time={s.time} running={running} action={action} sport="baseball" batting personal/>
+   <Athlete at={{x:63,y:89}} color="#729cff" number="26" time={s.time} running={running} action={action} sport="baseball" batting personal preparing={s.phase==='windup'} swingAge={s.time-s.actionAt}/>
    {[{x:36,y:32},{x:80,y:16},{x:124,y:32},{x:47,y:63},{x:112,y:63}].map((p,i)=><Athlete key={i} at={p} color="#dc7265" number={String(i+3)} time={s.time} running={running} sport="baseball"/>)}
   </>}
   {tennis&&<>
