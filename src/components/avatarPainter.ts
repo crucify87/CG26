@@ -54,6 +54,50 @@ const features:Record<Zodiac,[number,number,number,number]>={
  dragon:[.354,.668,.611,.778],snake:[.302,.714,.597,.725],horse:[.334,.753,.577,.802],sheep:[.364,.641,.663,.759],
  monkey:[.370,.656,.676,.755],rooster:[.285,.614,.638,.719],dog:[.367,.651,.655,.754],pig:[.330,.687,.625,.782],
 };
+
+function drawHat(ctx:CanvasRenderingContext2D,hat:AvatarAppearance['hat'],y:number){
+ if(hat==='none')return;
+ ctx.save();
+ ctx.translate(50,y);
+ const color=hat==='cap'?'#436da7':hat==='beret'?'#96526a':hat==='bucket'?'#51816c':'#e8b54f';
+ const material=sheen(ctx,-14,28,color);
+ if(hat==='crown'){
+  ctx.beginPath();ctx.moveTo(-11,1);ctx.lineTo(-14,-9);ctx.lineTo(-6,-5);
+  ctx.lineTo(0,-13);ctx.lineTo(6,-5);ctx.lineTo(14,-9);ctx.lineTo(11,1);ctx.closePath();
+  ctx.fillStyle=material;ctx.fill();
+  rounded(ctx,-11,0,22,3,1,'#d69a37');
+  oval(ctx,0,-4,1.6,2.2,'#fff0ae');
+ }else if(hat==='beret'){
+  ctx.rotate(-.19);
+  oval(ctx,0,-3,14,5.8,material);
+  rounded(ctx,-10,-1,20,3,1,'#60374a');
+  rounded(ctx,-1,-10,2.4,3,1,'#60374a');
+ }else{
+  oval(ctx,hat==='cap'?3:0,1,hat==='cap'?15:17,3.8,material);
+  rounded(ctx,-11,-11,22,12,hat==='cap'?5:3,material);
+  stroke(ctx,'#ffffff65',.8,[-9,-3],[0,-4,9,-3]);
+ }
+ ctx.restore();
+}
+
+function drawNecklace(ctx:CanvasRenderingContext2D,necklace:AvatarAppearance['necklace']){
+ if(necklace==='star'){
+  stroke(ctx,'#e7b85e',1.2,[42,59],[50,71,58,59]);
+  ctx.beginPath();
+  for(let point=0;point<10;point++){
+   const angle=point*Math.PI/5-Math.PI/2,radius=point%2===0?4:1.8;
+   const x=50+Math.cos(angle)*radius,y=68+Math.sin(angle)*radius;
+   if(point===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.closePath();ctx.fillStyle='#ffdb81';ctx.fill();ctx.strokeStyle='#8a572b';ctx.lineWidth=.65;ctx.stroke();
+ }else if(necklace==='bow'){
+  ctx.beginPath();ctx.moveTo(50,65);ctx.lineTo(44,62);ctx.quadraticCurveTo(42,66,44,70);
+  ctx.lineTo(50,67);ctx.lineTo(56,70);ctx.quadraticCurveTo(58,66,56,62);ctx.closePath();
+  ctx.fillStyle=sheen(ctx,43,14,'#b75873');ctx.fill();
+  rounded(ctx,48.5,64,3,4,1,'#d9768f');
+ }
+}
+
 function drawHead(ctx:CanvasRenderingContext2D,appearance:AvatarAppearance,head:HTMLImageElement){
  const bounds=56;
  const x=22,y=6;
@@ -105,20 +149,38 @@ function drawHead(ctx:CanvasRenderingContext2D,appearance:AvatarAppearance,head:
   const dip=appearance.expression==='smile'?3.4:1;
   stroke(ctx,lip,appearance.lips==='natural'?1.05:1.75,[45.8,mouth],[50,mouth+dip,54.2,mouth]);
  }
- if(appearance.glasses==='aviator'){
+ if(appearance.glasses!=='none'){
   const left=x+leftEye*bounds,right=x+rightEye*bounds;
   const lensWidth=Math.min(8,(right-left)/2-.4);
   stroke(ctx,'#5d514c',.85,[left-lensWidth-2,eyes-1],[50,eyes-4,right+lensWidth+2,eyes-1]);
   for(const eye of [left,right]){
    const lens=ctx.createLinearGradient(eye-4,eyes-5,eye+4,eyes+5);
-   lens.addColorStop(0,'#66717e');lens.addColorStop(.46,'#24282f');lens.addColorStop(1,'#11141b');
-   ctx.beginPath();ctx.moveTo(eye-lensWidth,eyes-2);
-   ctx.bezierCurveTo(eye-lensWidth*.7,eyes-6,eye+lensWidth*.7,eyes-6,eye+lensWidth,eyes-2);
-   ctx.bezierCurveTo(eye+lensWidth*.65,eyes+8,eye-lensWidth*.65,eyes+8,eye-lensWidth,eyes-2);
-   ctx.fillStyle=lens;ctx.fill();ctx.strokeStyle='#2a2729';ctx.lineWidth=.75;ctx.stroke();
+   const colors=appearance.glasses==='rose'?['#eac1d3','#a24f79','#482638']:
+    appearance.glasses==='sport'?['#9bdde6','#3e7298','#1b314d']:['#66717e','#24282f','#11141b'];
+   lens.addColorStop(0,colors[0]);lens.addColorStop(.46,colors[1]);lens.addColorStop(1,colors[2]);
+   ctx.beginPath();
+   if(appearance.glasses==='round')ctx.ellipse(eye,eyes,Math.min(6,lensWidth),5.6,0,0,Math.PI*2);
+   else if(appearance.glasses==='sport')ctx.roundRect(eye-lensWidth,eyes-4.4,lensWidth*2,8.9,2.1);
+   else{
+    ctx.moveTo(eye-lensWidth,eyes-2);
+    ctx.bezierCurveTo(eye-lensWidth*.7,eyes-6,eye+lensWidth*.7,eyes-6,eye+lensWidth,eyes-2);
+    ctx.bezierCurveTo(eye+lensWidth*.65,eyes+8,eye-lensWidth*.65,eyes+8,eye-lensWidth,eyes-2);
+   }
+   ctx.fillStyle=appearance.glasses==='round'?'#e0edff38':lens;ctx.fill();
+   ctx.strokeStyle=appearance.glasses==='round'?'#b78142':'#2a2729';ctx.lineWidth=.9;ctx.stroke();
    stroke(ctx,'#ffffff57',.65,[eye-lensWidth*.65,eyes-1],[eye-lensWidth*.45,eyes-3.1,eye+lensWidth*.12,eyes-3.2]);
   }
  }
+ if(appearance.earrings!=='none')for(const position of [x+leftEye*bounds-7,x+rightEye*bounds+7]){
+  if(appearance.earrings==='pearl'){
+   oval(ctx,position,eyes+8.5,1.7,1.9,'#fff0dc');
+   oval(ctx,position-.45,eyes+8, .55,.6,'#ffffff');
+  }else{
+   ctx.beginPath();ctx.ellipse(position,eyes+9.5,1.65,2.6,0,0,Math.PI*2);
+   ctx.strokeStyle='#efc66f';ctx.lineWidth=1.25;ctx.stroke();
+  }
+ }
+ drawHat(ctx,appearance.hat,eyes-12.5);
  ctx.restore();
 }
 
@@ -158,6 +220,7 @@ export function paintAvatar(ctx:CanvasRenderingContext2D,appearance:AvatarAppear
    shoe(ctx,appearance,0,0);ctx.restore();
   }
   if(!portrait&&motion==='slash'&&active)drawSword(ctx,reach,65,71);
+  drawNecklace(ctx,appearance.necklace);
   drawHead(ctx,appearance,head);
   ctx.restore();
   return;
@@ -191,6 +254,7 @@ export function paintAvatar(ctx:CanvasRenderingContext2D,appearance:AvatarAppear
   rounded(ctx,49.5,62,1,16,.4,'#aadbd5');oval(ctx,56,68,2.1,2.1,'#ffd179');
  }
  if(!portrait&&motion==='slash'&&reach>0)drawSword(ctx,reach,66,74);
+ drawNecklace(ctx,appearance.necklace);
  drawHead(ctx,appearance,head);
  ctx.restore();
 }

@@ -13,13 +13,16 @@ test('십이지 동물 12종의 로컬 얼굴 이미지와 외형 저장 데이�
  }
 });
 
-test('의상마다 전용 동작 이미지가 있고 안경 설정은 기존 외형과 호환된다',()=>{
+test('의상마다 전용 동작 이미지가 있고 액세서리 설정은 기존 외형과 호환된다',()=>{
  for(const outfit of Object.keys(AVATAR_OPTIONS.outfit)){
   assert.ok(existsSync('public/branding/zodiac/outfit-'+outfit+'-v2.webp'),outfit);
  }
- const {glasses,...legacy}=DEFAULT_AVATAR;
- assert.equal(normalizeAvatar(legacy)?.glasses,glasses);
+ const {glasses,hat,earrings,necklace,...legacy}=DEFAULT_AVATAR;
+ assert.deepEqual(normalizeAvatar(legacy),{...legacy,glasses,hat,earrings,necklace});
  assert.equal(normalizeAvatar({...legacy,glasses:'aviator'})?.glasses,'aviator');
+ const accessorized={...legacy,glasses:'rose',hat:'beret',earrings:'hoop',necklace:'star'};
+ assert.deepEqual(normalizeAvatar(JSON.parse(JSON.stringify(accessorized))),accessorized);
+ assert.equal(normalizeAvatar({...legacy,hat:'unknown'})?.hat,'none');
 });
 
 test('기존 저장 데이터의 기본 토끼를 보존하고 알 수 없는 선택값을 정리한다',()=>{

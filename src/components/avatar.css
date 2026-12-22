@@ -19,7 +19,7 @@
 .avatar-preview-toggle,.avatar-option-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .avatar-preview-options label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;font-size:12px;font-weight:700}
 .avatar-editor-options{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
-.avatar-option-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.avatar-option-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .avatar-option-tabs button{padding-inline:3px;font-weight:750;word-break:keep-all}
 .avatar-controls{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:1px 5px 6px 1px}
 .avatar-controls fieldset{padding:0;margin:0;border:0;min-width:0}

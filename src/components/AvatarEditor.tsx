@@ -8,9 +8,10 @@ import './avatar.css';
 
 const groups=[
  {id:'animal',label:'동물·체형',fields:[['style','체형 스타일']]},
- {id:'face',label:'얼굴·표정',fields:[['face','얼굴'],['expression','표정'],['brows','눈썹'],['lips','입술 색'],['glasses','안경']]},
+ {id:'face',label:'얼굴·표정',fields:[['face','얼굴'],['expression','표정'],['brows','눈썹'],['lips','입술 색']]},
  {id:'hair',label:'헤어',fields:[['hair','헤어'],['hairColor','헤어 색']]},
  {id:'clothes',label:'의상·신발',fields:[['outfit','옷'],['shoes','신발'],['color','옷 색']]},
+ {id:'accessories',label:'액세서리',fields:[['glasses','안경·선글라스'],['hat','모자'],['earrings','귀걸이'],['necklace','목 장식']]},
 ] as const;
 
 export function AvatarEditorLauncher(){
