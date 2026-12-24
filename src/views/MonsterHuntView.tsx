@@ -3,6 +3,7 @@ import {ForestArtPreview} from '../components/ForestArtPreview';
 import {useCinematicAssets} from '../hooks/useCinematicAssets';
 import { HUNT_STAGES } from '../utils/huntWaves';
 import { useState } from 'react';
+import {DEFAULT_HUNT_MODE} from '../utils/sideScrollCombat';
 import { VoxelImage } from '../components/VoxelImage';
 import { HuntingArena } from '../components/HuntingArena';
 import {SideScrollHuntingArena} from '../components/SideScrollHuntingArena';
@@ -15,7 +16,7 @@ import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 
 export function MonsterHuntView() {
   const { state, profile, hunterStats, recordMonsterKill,setActiveView } = useVoxera();
-  const [sideScroll,setSideScroll]=useState(true);
+  const [sideScroll,setSideScroll]=useState(DEFAULT_HUNT_MODE==='side');
   const [zoneIdx, setZoneIdx] = useState(0);
   const [difficulty,setDifficulty]=useState<HuntDifficulty>('medium');
   const setting=HUNT_DIFFICULTIES[difficulty];
@@ -40,8 +41,8 @@ export function MonsterHuntView() {
       </div>
       <div className="lg:col-span-7">
         <div className="forest-render-controls" role="group" aria-label="전투 방식">
-          <button type="button" aria-pressed={sideScroll} onClick={()=>setSideScroll(true)}>횡스크롤 전투</button>
-          <button type="button" aria-pressed={!sideScroll} onClick={()=>setSideScroll(false)}>기존 전투</button>
+          <button type="button" aria-pressed={sideScroll} onClick={()=>setSideScroll(true)}>횡스크롤 전투 (기본)</button>
+          <button type="button" aria-pressed={!sideScroll} onClick={()=>setSideScroll(false)}>기존 전투 (선택)</button>
         </div>
         {sideScroll?<SideScrollHuntingArena cinematic={art.ready} difficulty={difficulty} avatar={state.avatarAppearance} playerName={profile.name}
           key={zone.id+'-'+difficulty+'-side'} zone={zone} stats={hunterStats} onKill={recordMonsterKill} onTown={()=>setActiveView('studio')}/>:

@@ -1,8 +1,8 @@
 import {useEffect,useId,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
 import type {AvatarAppearance} from '../data/avatar';
 import type {GearItem,HuntingZone} from '../types/voxera';
-import {combatStep,type CombatAction,type CombatState,type CombatStats} from '../utils/combat';
-import {createSideCombat,advanceSideCombat,SIDE_WORLD,sideTerrain,trapActive,trapBounds} from '../utils/sideScrollCombat';
+import {type CombatAction,type CombatState,type CombatStats} from '../utils/combat';
+import {createSideCombat,advanceSideCombat,sideAutoDecision,sideCombatAction,collectNewSideKills,SIDE_WORLD,sideTerrain,trapActive,trapBounds} from '../utils/sideScrollCombat';
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import {HUNT_STAGES,rollHuntDrop} from '../utils/huntWaves';
@@ -20,6 +20,7 @@ import './hunting.css';
 import './combat-skills.css';
 import './cinematic.css';
 import './side-scroll-hunt.css';
+import './autonomous.css';
 
 type Props={
  zone:HuntingZone;stats:CombatStats;difficulty:HuntDifficulty;playerName:string;
@@ -46,14 +47,19 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
  const live=useRef(battle),config=useRef({stats,onKill,onTown});
  config.current={stats,onKill,onTown};
  const input=useRef(new Set<string>()),field=useRef<HTMLDivElement>(null);
- const rewarded=useRef(new Set<number>());
+ const rewarded=useRef(new Set<number>()),autoRef=useRef(false);
+ const [automatic,setAutomatic]=useState(false),[autoNote,setAutoNote]=useState('수동 조작 중 · 자동 사냥을 켜면 이동·점프·공격·회복을 스스로 진행합니다.');
+ const inputTimers=useRef(new Map<string,number>());
+ const clearInput=()=>{input.current.clear();for(const timer of inputTimers.current.values())window.clearTimeout(timer);inputTimers.current.clear();};
+ const stopAuto=(reason='직접 조작하여 수동 전투로 전환했습니다.')=>{if(autoRef.current){autoRef.current=false;setAutomatic(false);setAutoNote(reason);}clearInput();};
+ const manualInput=(direction:string)=>{if(autoRef.current)stopAuto();input.current.add(direction);};
+ const pulseInput=(direction:string)=>{manualInput(direction);const prev=inputTimers.current.get(direction);if(prev!==undefined)window.clearTimeout(prev);
+  inputTimers.current.set(direction,window.setTimeout(()=>{input.current.delete(direction);inputTimers.current.delete(direction);},160));};
  const [loot,setLoot]=useState<GearItem[]>([]),[xp,setXp]=useState(0);
  const stage=HUNT_STAGES[zone.id],terrain=sideTerrain(zone.id);
  const commit=(next:CombatState,paint=true)=>{
   if(next===live.current)return;
-  for(const enemy of next.enemies){
-   if(enemy.hp>0||rewarded.current.has(enemy.id))continue;
-   rewarded.current.add(enemy.id);
+  for(const enemy of collectNewSideKills(next,rewarded.current)){
    const drop=rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
    const item=ALL_GEAR.find(entry=>entry.id===drop);
    if(item)setLoot(previous=>[item,...previous].slice(0,4));
@@ -62,14 +68,17 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
    config.current.onKill(enemy.info.name,zone.name,enemy.info.reward,drop,experience);
   }
   if(next.side?.exit&&!live.current.side?.exit){
-   input.current.clear();
+   clearInput();
    if(next.side.exit==='town'){
+    stopAuto('마을 귀환 · 자동 사냥 종료');
     live.current=next;setBattle(next);config.current.onTown();return;
    }
    rewarded.current.clear();setLoot([]);setXp(0);
-   const upcoming=createSideCombat(zone,next.wave+1,config.current.stats,difficulty);
+   const fresh=createSideCombat(zone,next.wave+1,config.current.stats,difficulty);
+   const upcoming=autoRef.current?sideCombatAction(fresh,{type:'start'},config.current.stats):fresh;
    live.current=upcoming;setBattle(upcoming);return;
   }
+  if(next.status==='defeated'){stopAuto('캐릭터가 쓰러져 자동 사냥을 종료했습니다.');clearInput();}
   live.current=next;
   if(paint)setBattle(next);
  };
@@ -80,9 +89,11 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
     .sort((a,b)=>Math.hypot(a.x-previous.hero.x,a.y-previous.hero.y)-Math.hypot(b.x-previous.hero.x,b.y-previous.hero.y))[0];
    if(target)previous={...previous,side:{...previous.side,facing:target.x<previous.hero.x?-1:1}};
   }
-  commit(combatStep(previous,action,config.current.stats));
+  commit(sideCombatAction(previous,action,config.current.stats));
  };
- const pause=()=>{input.current.clear();act({type:'pause'});};
+ const manualAct=(action:CombatAction)=>{if(autoRef.current)stopAuto();act(action);};
+ const pause=()=>{stopAuto('일시정지 · 자동 사냥 종료');clearInput();act({type:'pause'});};
+ const toggleAuto=()=>{if(autoRef.current){stopAuto('자동 사냥을 종료했습니다.');return;}if(live.current.status==='defeated'||live.current.side?.exit)return;clearInput();autoRef.current=true;setAutomatic(true);setAutoNote('자동 사냥 진행 중');if(live.current.status==='ready'||live.current.status==='paused')act({type:'start'});field.current?.focus({preventScroll:true});};
  const actions=useRef({act,pause,commit});actions.current={act,pause,commit};
  useEffect(()=>{
   if(battle.status!=='fighting'&&battle.status!=='victory')return;
@@ -90,49 +101,53 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
   const tick=(now:number)=>{
    const pressed=input.current;
    const next=advanceSideCombat(live.current,(now-last)/1000,
-    Number(pressed.has('right'))-Number(pressed.has('left')),pressed.has('jump'),config.current.stats);
+    Number(pressed.has('right'))-Number(pressed.has('left')),pressed.has('jump'),config.current.stats,autoRef.current,Math.random);
    last=now;
    if(now-lastPaint>=1000/30||next.status!==live.current.status){lastPaint=now;actions.current.commit(next);}
    else actions.current.commit(next,false);
-   frame=requestAnimationFrame(tick);
+   if(!next.side?.exit&&next.status!=='defeated'&&['fighting','victory'].includes(live.current.status))frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);
   const blur=()=>actions.current.pause();
   const visibility=()=>{if(document.hidden)blur();};
   window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
-  return()=>{cancelAnimationFrame(frame);input.current.clear();window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
- },[battle.status]);
+  return()=>{cancelAnimationFrame(frame);clearInput();window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
+ },[battle.status,battle.wave]);
  const reset=()=>{
+  stopAuto('수동 재도전 · 자동 사냥 종료');
   const nextWave=battle.status==='victory'?(battle.wave===stage.waves?1:battle.wave+1):battle.wave;
-  input.current.clear();rewarded.current.clear();setLoot([]);setXp(0);
+  clearInput();rewarded.current.clear();setLoot([]);setXp(0);
   commit(createSideCombat(zone,nextWave,config.current.stats,difficulty));
  };
  const running=battle.status==='fighting';
  const canTravel=running||battle.status==='victory';
  const camera=Math.max(0,Math.min(SIDE_WORLD.width-SIDE_WORLD.view,battle.hero.x-4));
- const horizontal=Number(input.current.has('right'))-Number(input.current.has('left'));
+ const horizontal=battle.side?.velocityX??0;
  const airborne=battle.side&&!battle.side.grounded;
  const jumpLean=airborne?Math.max(-12,Math.min(12,(battle.side?.velocityX??0)*2)):0;
  const landing=battle.side?.grounded&&(battle.side.simulationTime??0)-(battle.side.landedAt??-1)<.12;
  const pressedKey=(event:KeyboardEvent,down:boolean)=>{
   if(event.altKey||event.metaKey||event.ctrlKey)return;
   const key=event.key.toLowerCase();
+  // Let focused buttons retain their native keyboard activation (including Space).
+  if((key===' '||key==='enter')&&event.target instanceof HTMLElement&&event.target.closest('button,input,select,textarea'))return;
   const direction=({a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'jump',arrowup:'jump',' ':'jump'} as Record<string,string>)[key];
-  if(direction){event.preventDefault();if(down&&canTravel)input.current.add(direction);else input.current.delete(direction);return;}
+  if(direction){event.preventDefault();if(down&&canTravel)manualInput(direction);else input.current.delete(direction);return;}
   if(!down||event.repeat)return;
   if(key==='escape'){event.preventDefault();pause();return;}
   if(!running)return;
-  if(key==='j'){event.preventDefault();act({type:'attack',skill:false,roll:Math.random()});}
-  if(key==='h'){event.preventDefault();act({type:'potion'});}
+  if(key==='j'){event.preventDefault();manualAct({type:'attack',skill:false,roll:Math.random()});}
+  if(key==='h'){event.preventDefault();manualAct({type:'potion'});}
   const skill=COMBAT_SKILLS.find(entry=>entry.key.toLowerCase()===key);
-  if(skill){event.preventDefault();act({type:'cast',skillId:skill.id,roll:Math.random()});}
+  if(skill){event.preventDefault();manualAct({type:'cast',skillId:skill.id,roll:Math.random()});}
  };
  const boss=battle.enemies.find(enemy=>enemy.info.boss);
  return <section className="hunting-game side-hunt" data-status={battle.status} aria-label="횡스크롤 던전 전투"
   onKeyDown={event=>pressedKey(event,true)} onKeyUp={event=>pressedKey(event,false)}>
   <div className="hunt-game-top"><div><span className="hunt-eyebrow">Lv.{stage.level} · {HUNT_DIFFICULTIES[difficulty].name} · WAVE {battle.wave}/{stage.waves}</span><h2>{zone.name}</h2></div>
-   <button className="hunt-primary" disabled={!running&&battle.status!=='paused'} onClick={()=>{if(running)pause();else{act({type:'start'});field.current?.focus({preventScroll:true});}}}>{running?'일시정지':'재개'}</button>
+   <button className="hunt-primary" disabled={!canTravel&&battle.status!=='paused'} onClick={()=>{if(canTravel)pause();else{act({type:'start'});field.current?.focus({preventScroll:true});}}}>{canTravel?'일시정지':'재개'}</button>
   </div>
+  <div className="auto-combat-panel"><button type="button" aria-pressed={automatic} disabled={battle.status==='defeated'} onClick={toggleAuto}>{automatic?'자동 사냥 켜짐 · 끄기':'자동 사냥 시작'}</button><p>{automatic?sideAutoDecision(battle).reason:autoNote}<br/>장애물 점프 · 공격·스킬·회복 · 다음 웨이브 자동 이동<br/>직접 조작·일시정지·화면 이탈 시 자동 사냥 종료</p></div>
   <HunterProgress/>
   <div className="hunter-vitals" aria-label="내 전투 상태">
    {(['hp','mp'] as const).map(type=><div key={type}><div><span>{type.toUpperCase()}</span><strong>{battle.hero[type]} / {type==='hp'?battle.hero.maxHp:battle.hero.maxMp}</strong></div>
@@ -142,7 +157,7 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
   </div>
   {boss&&<div className="side-boss"><strong>{boss.info.name}</strong><span>{boss.hp} / {boss.maxHp} HP</span></div>}
   <div className="side-viewport" ref={field} tabIndex={0} role="group" aria-label="횡스크롤 전투 필드. A D 이동, Space 점프, J 공격"
-   onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))input.current.clear();}}
+   onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))clearInput();}}
    style={{backgroundImage:'linear-gradient(#0c183238,#101a3933),url("'+CINEMATIC_BACKGROUNDS[zone.id]+'")',
     backgroundPosition:(50-camera/(SIDE_WORLD.width-SIDE_WORLD.view)*22)+'% center','--side-light':HUNT_LIGHTS[zone.id]} as CSSProperties}>
    <div className="side-world" style={{width:SIDE_WORLD.width/SIDE_WORLD.view*100+'%',transform:'translateX('+(-camera/SIDE_WORLD.width*100)+'%)'}}>
@@ -196,7 +211,7 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
      style={sidePosition(battle.hero.x,battle.hero.y)} data-testid="side-hero" data-x={battle.hero.x.toFixed(2)} data-y={battle.hero.y.toFixed(2)}>
      <span className="side-name">{playerName}</span>
      <div className="side-facing" style={{transform:'rotate('+jumpLean+'deg) scaleX('+(battle.side?.facing??1)+') scaleY('+(landing?.9:1)+')'}}>
-      {cinematic||avatar?<CinematicSprite key={battle.attackAt} kind="hero" avatar={avatar} walking={running&&horizontal!==0&&!!battle.side?.grounded}
+      {cinematic||avatar?<CinematicSprite key={battle.attackAt} kind="hero" avatar={avatar} walking={canTravel&&Math.abs(horizontal)>.1&&!!battle.side?.grounded}
        jumping={!!airborne}
        hurt={battle.effects.some(effect=>effect.type==='hurt'&&battle.clock-effect.at<250)}
        attack={battle.clock-battle.attackAt<375?battle.attackKind:undefined}/>:
@@ -221,17 +236,17 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
   {battle.status==='victory'&&<p className="side-clear-message" role="status">웨이브 클리어! 오른쪽 끝 출구로 이동하면 {battle.wave===stage.waves?'마을로 귀환합니다.':'다음 웨이브로 진행합니다.'} 왼쪽 끝에서도 마을로 돌아갈 수 있습니다.</p>}
   <div className="side-touch-controls" aria-label="횡스크롤 이동 조작">
    {([{id:'left',label:'왼쪽',symbol:'←'},{id:'right',label:'오른쪽',symbol:'→'},{id:'jump',label:'점프',symbol:'↑ 점프'}]).map(control=><button key={control.id} disabled={!canTravel} aria-label={control.label}
-    onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);input.current.add(control.id);}}
+    onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);manualInput(control.id);}}
     onPointerUp={()=>input.current.delete(control.id)} onPointerCancel={()=>input.current.delete(control.id)} onLostPointerCapture={()=>input.current.delete(control.id)}
-    onClick={event=>{if(event.detail===0){input.current.add(control.id);setTimeout(()=>input.current.delete(control.id),120);}}}>{control.symbol}</button>)}
-   <button disabled={!running} onClick={()=>act({type:'attack',skill:false,roll:Math.random()})}>⚔ 공격 <small>J</small></button>
-   <button disabled={!running||battle.potions===0} onClick={()=>act({type:'potion'})}>물약 {battle.potions}<small>H</small></button>
+    onClick={event=>{if(event.detail===0&&canTravel)pulseInput(control.id);}}>{control.symbol}</button>)}
+   <button disabled={!running} onClick={()=>manualAct({type:'attack',skill:false,roll:Math.random()})}>⚔ 공격 <small>J</small></button>
+   <button disabled={!running||battle.potions===0} onClick={()=>manualAct({type:'potion'})}>물약 {battle.potions}<small>H</small></button>
   </div>
   <div className="combat-skillbar" role="group" aria-label="전투 스킬">
    {COMBAT_SKILLS.map(skill=>{
     const remaining=Math.max(0,(battle.skillReady[skill.id]??0)-battle.clock);
     return <button key={skill.id} className={'combat-skill skill-'+skill.id} disabled={!running||remaining>0||battle.hero.mp<skill.cost}
-     onClick={()=>act({type:'cast',skillId:skill.id,roll:Math.random()})}><span>{skill.symbol}</span><strong>{skill.name}</strong><small>{remaining>0?(remaining/1000).toFixed(1)+'초':skill.key+' · MP '+skill.cost}</small></button>;
+     onClick={()=>manualAct({type:'cast',skillId:skill.id,roll:Math.random()})}><span>{skill.symbol}</span><strong>{skill.name}</strong><small>{remaining>0?(remaining/1000).toFixed(1)+'초':skill.key+' · MP '+skill.cost}</small></button>;
    })}
   </div>
   <p className="combat-help">A/D 또는 ←/→ 이동 · Space/W/↑ 점프 · J 공격 · K/L/U 스킬 · I 치유 · O 장벽 · H 물약<br/>방향키와 점프를 함께 누르면 해당 방향으로 도약합니다. 공중에서 방향을 조절할 수 있습니다.<br/>왼쪽 끝 ← 마을 귀환 · 몬스터를 모두 처치한 뒤 오른쪽 끝 → 다음 웨이브 · 최종 웨이브는 마을 귀환</p>
