@@ -1,4 +1,5 @@
 import {normalizeAvatar,type AvatarAppearance} from '../data/avatar';
+import {additionalGameAchievements} from '../utils/gameAchievements';
 import {useCloudGame} from '../hooks/useCloudGame';
 import {applyGameSave} from '../utils/cloudGame';
 import {migrateGameWallet} from '../utils/gameWallet';
@@ -297,8 +298,9 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
         rewardLabel: '게임 골드 +1,000 G',
         targetView: 'myhouse',
       },
+      ...additionalGameAchievements(state),
     ];
-  }, [state.gamePeakCoins, state.kills, state.weaponName, state.deco]);
+  }, [state.gamePeakCoins, state.kills, state.weaponName, state.deco,state.hunterXp,state.inventoryIds,state.equippedIds,state.placedDecorIds,state.creativity]);
 
   const doneAchievementsCount = useMemo(
     () => achievements.filter((a) => a.cur >= a.max || state.claimedTrophies.includes(a.id)).length,
@@ -448,7 +450,7 @@ export function VoxeraProvider({ children }: { children: React.ReactNode }) {
     rewardPts = achievement.rewardPts;
     title = achievement.title;
     playVoxelSound('victory', state.muted);
-    setState(prev=>({...awardGameCoins(prev,rewardPts,title,'게임 업적 보상'),claimedTrophies:[...prev.claimedTrophies,id]}));
+    setState(prev=>prev.claimedTrophies.includes(id)?prev:({...awardGameCoins(prev,rewardPts,title,'게임 업적 보상'),claimedTrophies:[...prev.claimedTrophies,id]}));
     return true;
   };
 
