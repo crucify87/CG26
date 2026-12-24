@@ -1,8 +1,11 @@
 import type {HuntingZone} from '../types/voxera';
 import type {HuntDifficulty} from '../data/huntDifficulty';
-import {combatStep,createCombat,type CombatState,type CombatStats} from './combat';
+import {combatStep,createCombat,distance,type CombatAction,type CombatState,type CombatStats,type Enemy} from './combat';
 import {HUNT_STAGES} from './huntWaves';
+import {COMBAT_SKILLS,type CombatSkillId} from '../data/combatSkills';
+import {enemyThreatens} from './enemyAttacks';
 
+export const DEFAULT_HUNT_MODE='side' as const;
 export const SIDE_WORLD={width:36,height:9,view:14,gravity:23,speed:4.5,jump:9.5};
 export type SidePlatform={x:number;y:number;width:number;height:number;kind:'ground'|'ledge'|'crate'};
 export type SideTrap={x:number;width:number;kind:'spikes'|'pulse';phase:number};
@@ -98,13 +101,86 @@ function hazardHit(battle:CombatState,fall:boolean,kind?:SideTrap['kind']):Comba
   log:[text,...battle.log].slice(0,4)};
 }
 
-export function advanceSideCombat(previous:CombatState,seconds:number,axis:number,jump:boolean,stats:CombatStats):CombatState{
+export type SideAutoDecision={axis:number;jump:boolean;action?:CombatAction;reason:string};
+
+// Side-scroll controls must follow the continuous terrain, not the classic integer-grid route.
+// Keep jump held in the air and release once on landing so a later obstacle can trigger a new one.
+function navigationJump(battle:CombatState,axis:number,targetY:number){
+ const side=battle.side!;
+ if(!side.grounded)return side.jumpHeld;
+ if(side.jumpHeld)return false;
+ const hero=battle.hero,x=hero.x,look=x+axis*1.15;
+ if(targetY<hero.y-1.25&&Math.abs(axis)<.1)return true;
+ if(!axis)return false;
+ const {platforms,traps}=sideTerrain(side.zoneId);
+ const obstacle=platforms.some(p=>p.kind==='crate'&&p.y<hero.y-.15&&look+.3>=p.x&&look-.3<=p.x+p.width);
+ const trap=hero.y>6.35&&traps.some(t=>look+.35>=t.x&&look-.35<=t.x+t.width);
+ const pit=hero.y>6.3&&(axis>0?x>=13.65&&x<15.2:x<=18.35&&x>16.8);
+ return obstacle||trap||pit;
+}
+export function sideAutoDecision(battle:CombatState):SideAutoDecision{
+ const side=battle.side;
+ const idle={axis:0,jump:false,reason:'자동 사냥 대기'};
+ if(!side||side.exit||!['fighting','victory'].includes(battle.status))return idle;
+ if(battle.status==='victory')return {axis:1,jump:navigationJump(battle,1,7),reason:'웨이브 완료 · 오른쪽 출구로 이동'};
+ const enemies=battle.enemies.filter(e=>e.hp>0).sort((a,b)=>distance(a,battle.hero)-distance(b,battle.hero));
+ const target=enemies[0];if(!target)return idle;
+ const hero=battle.hero,hp=hero.hp/hero.maxHp;
+ const can=(id:CombatSkillId)=>{const skill=COMBAT_SKILLS.find(x=>x.id===id)!;return battle.clock>=battle.cooldown&&battle.clock>=(battle.skillReady[id]||0)&&hero.mp>=skill.cost;};
+ const cast=(skillId:CombatSkillId,reason:string):SideAutoDecision=>({axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'cast',skillId},reason});
+ if(hp<.30&&battle.potions>0)return {axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'potion'},reason:'체력 회복 물약'};
+ if(hp<.58&&can('heal'))return cast('heal','치유의 빛');
+ const range=distance(target,hero),near=enemies.filter(e=>distance(e,hero)<=3.3);
+ const threatened=enemies.some(e=>e.warning&&enemyThreatens(e,hero));
+ if((threatened||target.info.boss||near.length>2)&&battle.shieldUntil<=battle.clock&&hp<.88&&can('guard'))return cast('guard','수호 장벽으로 피해 감소');
+ if(near.length>=2&&can('nova'))return cast('nova','회전 참격으로 다수 공격');
+ if(near.length>=2&&near.some(e=>(e.slowUntil||0)<=battle.clock)&&can('frost'))return cast('frost','서리 파동으로 적 둔화');
+ if(range<=5&&can('fire'))return cast('fire','화염창 공격');
+ if(range<=1.5&&battle.clock>=battle.cooldown)return {axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'attack',skill:false},reason:'기본 공격 · MP 회복'};
+ if(hp<.7&&hero.mp<18&&battle.potions>0)return {axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'potion'},reason:'체력과 MP 회복'};
+ // Close the horizontal distance, then jump for an enemy on a raised platform.
+ // Never intentionally auto-exit via the left (town) portal during combat.
+ const dx=target.x-hero.x;
+ let axis=range>1.3&&Math.abs(dx)>.70?Math.sign(dx):0;
+ if(hero.x<1.2&&axis<0)axis=0;
+ const jump=navigationJump(battle,axis,target.y)||(!axis&&side.grounded&&!side.jumpHeld&&target.y<hero.y-1.1);
+ return {axis,jump,reason:jump?'장애물·함정 도약':axis?'몹에게 접근':'공격 재사용 대기'};
+}
+export function sideCombatAction(previous:CombatState,action:CombatAction,stats:CombatStats){
+ if(previous.side&&action.type==='pause'&&['fighting','victory'].includes(previous.status)){
+  return {...previous,status:'paused' as const,side:{...previous.side,resumeVictory:previous.status==='victory',velocityX:0,jumpHeld:false,jumpBufferUntil:0}};
+ }
+ if(previous.side&&action.type==='start'&&previous.status==='paused'&&previous.side.resumeVictory){
+  return {...previous,status:'victory' as const,side:{...previous.side,resumeVictory:false}};
+ }
+ return combatStep(previous,action,stats);
+}
+// Payouts are external effects; the arena owns a per-wave set so repainting or
+// re-observing an already defeated monster never grants a duplicate reward.
+export function collectNewSideKills(battle:CombatState,paid:Set<number>):Enemy[]{
+ const defeated=battle.enemies.filter(e=>e.hp===0&&!paid.has(e.id));
+ for(const enemy of defeated)paid.add(enemy.id);
+ return defeated;
+}
+
+export function advanceSideCombat(previous:CombatState,seconds:number,axis:number,jump:boolean,stats:CombatStats,automatic=false,roll:()=>number=()=>.5):CombatState{
  if(!['fighting','victory'].includes(previous.status)||!previous.side||previous.side.exit)return previous;
  let battle=previous;
  const {platforms,traps}=sideTerrain(previous.side.zoneId);
  let remaining=Math.max(0,Math.min(.25,seconds));
  while(remaining>1e-8&&['fighting','victory'].includes(battle.status)){
   const dt=Math.min(remaining,1/120);
+  if(automatic){
+   const decision=sideAutoDecision(battle);axis=decision.axis;jump=decision.jump;
+   const action=decision.action;
+   if(action){
+    if(action.type==='attack'||action.type==='cast'){
+     const target=battle.enemies.filter(e=>e.hp>0).sort((a,b)=>distance(a,battle.hero)-distance(b,battle.hero))[0];
+     if(target)battle={...battle,side:{...battle.side!,facing:target.x<battle.hero.x?-1:1}};
+     battle=combatStep(battle,{...action,roll:roll()},stats);
+    }else battle=combatStep(battle,action,stats);
+   }
+  }
   const side={...battle.side!};
   const time=(side.simulationTime??0)+dt;
   side.simulationTime=time;

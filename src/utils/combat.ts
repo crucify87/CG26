@@ -12,7 +12,7 @@ export type CombatStats = { atk: number; def: number; crit: number; maxHp?:numbe
 export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];warningArea?:EnemyAttackArea;attackArea?:EnemyAttackArea;attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   difficulty?:HuntDifficulty;
-  side?:{zoneId:number;velocityY:number;velocityX?:number;simulationTime?:number;lastGrounded?:number;jumpBufferUntil?:number;landedAt?:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;exit?:'town'|'next'};
+  side?:{zoneId:number;velocityY:number;velocityX?:number;simulationTime?:number;lastGrounded?:number;jumpBufferUntil?:number;landedAt?:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;resumeVictory?:boolean;exit?:'town'|'next'};
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
   clock: number; cooldown: number; moveAt: number; potions: number; wave: number;

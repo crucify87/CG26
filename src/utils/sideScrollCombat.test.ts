@@ -2,8 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNTING_ZONES} from '../data/voxeraData';
 import {combatStep,type CombatState} from './combat';
-import {advanceSideCombat,createSideCombat,sideTerrain,trapActive,trapBounds,trapTouches,sideExitDestination} from './sideScrollCombat';
+import {advanceSideCombat,createSideCombat,sideAutoDecision,sideCombatAction,collectNewSideKills,DEFAULT_HUNT_MODE,sideTerrain,trapActive,trapBounds,trapTouches,sideExitDestination} from './sideScrollCombat';
 import {HUNT_STAGES} from './huntWaves';
+import {HUNT_DIFFICULTIES} from '../data/huntDifficulty';
+import {monsterExperience} from './progression';
 
 const stats={atk:40,def:8,crit:0};
 function started(){
@@ -139,4 +141,61 @@ test('함정 그림에 사용하는 크기와 충돌 범위가 같고 분출 시
  assert.match(active.log[0],/분출 함정 피해/);
  const paused=combatStep(active,{type:'pause'},stats);
  assert.equal(travel(paused,2),paused);
+});
+
+const autoStats={atk:29,def:15,crit:13,maxHp:200,maxMp:100};
+function autoRun(state:CombatState,stats=autoStats,limit=1800){
+ let s=state,steps=0;const paid=new Set<number>();let gold=0,xp=0;
+ const setting=HUNT_DIFFICULTIES[s.difficulty??'low'];
+ const initialEnemies=s.enemies.map(e=>({...e}));
+ for(;steps<limit&&!s.side?.exit&&s.status!=='defeated';steps++){
+  s=advanceSideCombat(s,.1,0,false,stats,true,()=>.5);
+  for(const enemy of collectNewSideKills(s,paid)){gold+=enemy.info.reward;xp+=Math.round(monsterExperience(enemy.info.level||1,!!enemy.info.boss)*setting.reward);}
+  assert.equal(collectNewSideKills(s,paid).length,0,'same-frame payout duplicated');
+ }
+ return {s,steps,paid,gold,xp,initialEnemies};
+}
+test('side-scroll is the default; a starter character auto-clears low and medium first wave and advances',()=>{
+ assert.equal(DEFAULT_HUNT_MODE,'side');
+ for(const difficulty of ['low','medium'] as const){
+  const initial=createSideCombat(HUNTING_ZONES[0],1,autoStats,difficulty);
+  assert.equal(advanceSideCombat(initial,1,0,false,autoStats,true),initial);
+  const active=sideCombatAction(initial,{type:'start'},autoStats);
+  const result=autoRun(active);
+  assert.equal(result.s.status,'victory');assert.equal(result.s.side?.exit,'next');assert.ok(result.s.hero.hp>0);
+  assert.equal(result.paid.size,initial.enemies.length);assert.equal(result.gold,initial.enemies.reduce((sum,e)=>sum+e.info.reward,0));
+  assert.equal(result.xp,initial.enemies.reduce((sum,e)=>sum+Math.round(monsterExperience(e.info.level!,!!e.info.boss)*HUNT_DIFFICULTIES[difficulty].reward),0));
+  assert.equal(advanceSideCombat(result.s,.25,1,true,autoStats,true),result.s);
+ }
+});
+test('auto traversal crosses terrain and defeats bosses in every region, then returns to town',()=>{
+ const strong={atk:1200,def:900,crit:20,maxHp:1800,maxMp:200};
+ for(const zone of HUNTING_ZONES){
+  const state=sideCombatAction(createSideCombat(zone,HUNT_STAGES[zone.id].waves,strong,'medium'),{type:'start'},strong);
+  const result=autoRun(state,strong,1800);
+  assert.equal(result.s.status,'victory',zone.name);assert.equal(result.s.side?.exit,'town',zone.name);
+  assert.equal(result.paid.size,state.enemies.length);assert.ok(state.enemies.some(enemy=>enemy.info.boss));
+ }
+});
+test('auto decisions are inactive while paused, defeated or exited; victory travel pauses and resumes',()=>{
+ let s=sideCombatAction(createSideCombat(HUNTING_ZONES[0],1,autoStats,'medium'),{type:'start'},autoStats);
+ s=advanceSideCombat(s,.2,0,false,autoStats,true);
+ const paused=sideCombatAction(s,{type:'pause'},autoStats);
+ assert.equal(paused.status,'paused');assert.equal(advanceSideCombat(paused,.5,1,true,autoStats,true),paused);assert.equal(sideAutoDecision(paused).axis,0);
+ const won={...s,status:'victory' as const,enemies:[]};
+ const pausedWon=sideCombatAction(won,{type:'pause'},autoStats);
+ assert.equal(pausedWon.status,'paused');assert.equal(advanceSideCombat(pausedWon,.5,1,true,autoStats,true),pausedWon);
+ const resumedWon=sideCombatAction(pausedWon,{type:'start'},autoStats);
+ assert.equal(resumedWon.status,'victory');
+ const defeated={...s,status:'defeated' as const,hero:{...s.hero,hp:0}};
+ assert.equal(sideAutoDecision(defeated).action,undefined);assert.equal(advanceSideCombat(defeated,.5,1,true,autoStats,true),defeated);
+});
+test('auto uses existing damage/cooldown/heal rules and does not make an attack out of range',()=>{
+ let s=sideCombatAction(createSideCombat(HUNTING_ZONES[0],1,autoStats,'medium'),{type:'start'},autoStats);
+ s={...s,hero:{...s.hero,x:2},enemies:[{...s.enemies[0],x:25,y:7}]};
+ assert.equal(sideAutoDecision(s).action,undefined);
+ const hurt={...s,hero:{...s.hero,hp:10}};
+ assert.equal(sideAutoDecision(hurt).action?.type,'potion');
+ const healed=advanceSideCombat(hurt,.01,0,false,autoStats,true);
+ assert.equal(healed.potions,hurt.potions-1);assert.ok(healed.hero.hp>hurt.hero.hp);
 });
