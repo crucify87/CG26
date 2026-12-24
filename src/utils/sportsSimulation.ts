@@ -6,13 +6,13 @@ export type SportsState={
  player:Point;opponent:Point;defenders:Point[];ball:Ball;trail:Point[];
  phase:'possession'|'flight'|'reset'|'windup'|'pitch'|'batted'|'rally';
  phaseAt:number;actionAt:number;charging:boolean;charge:number;aim:number;stamina:number;
- start:Point;target:Point;flightDuration:number;power:number;shotValue:number;
+ start:Point;target:Point;flightDuration:number;power:number;shotValue:number;zAtContact?:number;
  attempts:number;made:number;rally:number;bestRally:number;pitchNumber:number;strikes:number;balls:number;outs:number;hits:number;
  message:string;event:string;eventAt:number;
 };
 export const SPORTS={
  soccer:{name:'축구',action:'슛',subtitle:'수비 돌파 & 조준 슈팅',help:'방향키/WASD로 드리블 · 조준 방향 선택 · Space를 누르고 있다 놓아 슛 · Shift로 대시. 수비수를 피해 골문을 노리세요.'},
- baseball:{name:'야구',action:'스윙',subtitle:'구종 읽기 & 정교한 타격',help:'방향키/WASD로 타격 커서 이동 · 공이 홈플레이트 타격 구역에 왔을 때 Space로 스윙. 직구·커브·체인지업을 구별하세요. 3아웃이면 종료됩니다.'},
+ baseball:{name:'야구',action:'스윙',subtitle:'구종 읽기 & 정교한 타격',help:'방향키/WASD로 타격 커서를 움직이고, 공이 홈플레이트에 닿기 직전에 Space로 스윙하세요. 지켜본 공은 플레이트를 지날 때 9칸 안이면 스트라이크, 밖이면 볼입니다.'},
  basketball:{name:'농구',action:'슛',subtitle:'드리블 & 거리별 릴리스',help:'방향키/WASD로 슈팅 위치 이동 · Space를 누르고 초록 영역에서 놓으면 슛. 3점 라인 밖에서는 3점! 수비수와 거리를 벌리세요.'},
  tennis:{name:'테니스',action:'리턴',subtitle:'상대 AI와 코스 공략',help:'방향키/WASD로 이동 · 공이 가까이 왔을 때 Space로 리턴 · 조준 방향으로 좌우 코스 공략 · Shift로 대시. 15·30·40·듀스 규칙으로 한 게임을 겨룹니다.'},
 } as const;
@@ -20,8 +20,17 @@ export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const toward=(a:Point,b:Point,speed:number,dt:number):Point=>{const d=dist(a,b);const k=d?Math.min(1,speed*dt/d):0;return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};};
 const ballAt=(x:number,y:number):Ball=>({x,y,z:0,vx:0,vy:0});
+export const BASEBALL_ZONE={left:72,right:88,top:79,bottom:88,plate:91} as const;
+export function inStrikeZone({x,y}:Point){
+ const {left,right,top,bottom}=BASEBALL_ZONE;
+ return x>=left&&x<=right&&y>=top&&y<=bottom;
+}
+const PITCH_LOCATIONS:readonly Point[]=[
+ {x:80,y:84},{x:90,y:85},{x:75,y:81},{x:84,y:89},{x:86,y:86},
+ {x:70,y:84},{x:77,y:85},{x:80,y:77},{x:83,y:83},
+];
 export function createSports(sport:Sport):SportsState{
- const player={x:80,y:sport==='baseball'?86:82};
+ const player={x:80,y:sport==='baseball'?84:82};
  return {sport,time:0,duration:60,done:false,score:0,opponentScore:0,player,opponent:{x:80,y:sport==='basketball'?64:17},defenders:[{x:62,y:47},{x:98,y:35}],
   ball:ballAt(80,sport==='baseball'?43:sport==='tennis'?22:78),trail:[],phase:sport==='baseball'?'windup':sport==='tennis'?'reset':'possession',phaseAt:0,actionAt:-10,
   charging:false,charge:0,aim:0,stamina:100,start:player,target:{x:80,y:10},flightDuration:1,power:0,shotValue:0,
@@ -48,15 +57,16 @@ export function sportsPress(s:SportsState):SportsState{
  if(s.sport==='soccer'||s.sport==='basketball')return s.phase==='possession'&&!s.charging?{...s,charging:true,charge:0}:s;
  if(s.time-s.actionAt<.35)return s;
  if(s.sport==='baseball'){
-  if(s.phase!=='pitch')return s;
+  if(s.phase!=='pitch'||s.actionAt>=s.phaseAt)return s;
   const next={...s,attempts:s.attempts+1,actionAt:s.time};
-  const timing=Math.abs(s.ball.y-86);const contact=dist(s.ball,s.player);
-  if(timing>7||contact>9)return baseballStrike(next,'헛스윙! 타격 구역에 공이 왔을 때 휘두르세요.');
-  const quality=clamp(1-timing/12-contact/18,0,1);
+  const timing=BASEBALL_ZONE.plate-s.ball.y;
+  const contact=dist({x:s.ball.x,y:s.ball.y-s.ball.z},s.player);
+  if(timing<0||timing>6||contact>5)return {...next,message:'스윙이 공에 닿지 않았습니다.'};
+  const quality=clamp(1-timing/15-contact/10,0,1);
   const value=quality>.82?4:quality>.57?2:quality>.27?1:0;
   const label=value===4?'HOME RUN!':value===2?'2루타!':value===1?'안타!':'뜬공 아웃';
   const target={x:clamp(80+s.aim*55+(s.ball.x-s.player.x)*3,10,150),y:value===4?4:value===2?22:40};
-  return event({...next,phase:'batted',phaseAt:s.time,start:{x:s.ball.x,y:s.ball.y},target,flightDuration:1.65,power:quality,score:s.score+value,made:s.made+Number(value>0),hits:s.hits+Number(value>0),outs:s.outs+Number(!value),strikes:0,balls:0},label+(value?' +'+value+'점':''),label);
+  return event({...next,phase:'batted',phaseAt:s.time,start:{x:s.ball.x,y:s.ball.y},zAtContact:s.ball.z,trail:[],target,flightDuration:1.65,power:quality,score:s.score+value,made:s.made+Number(value>0),hits:s.hits+Number(value>0),outs:s.outs+Number(!value),strikes:0,balls:0},label+(value?' +'+value+'점':''),label);
  }
  if(s.phase!=='rally'||s.ball.vy<=0)return s;
  if(s.ball.y<70||s.ball.y>96||dist(s.ball,s.player)>13)return event({...s,actionAt:s.time},'라켓이 닿지 않았어요. 공 가까이 이동한 뒤 타이밍을 맞추세요.','헛스윙');
@@ -87,7 +97,7 @@ export function sportsTick(s:SportsState,dt:number,dx:number,dy:number,dash=fals
 function stepSports(s:SportsState,dt:number,dx:number,dy:number,dash:boolean):SportsState{
  const time=Math.min(s.duration,s.time+dt);const mag=Math.hypot(dx,dy)||1;
  const sprint=dash&&s.stamina>1&&!s.charging&&s.sport!=='baseball';const speed=(s.sport==='baseball'?20:s.sport==='tennis'?42:27)*(sprint?1.65:1)*(s.charging?.45:1);
- const bounds=s.sport==='baseball'?[68,92,79,92]:s.sport==='tennis'?[33,127,65,94]:[18,142,s.sport==='soccer'?25:35,92];
+ const bounds=s.sport==='baseball'?[68,92,76,91]:s.sport==='tennis'?[33,127,65,94]:[18,142,s.sport==='soccer'?25:35,92];
  let n:SportsState={...s,time,player:{x:clamp(s.player.x+dx/mag*speed*dt,bounds[0],bounds[1]),y:clamp(s.player.y+dy/mag*speed*dt,bounds[2],bounds[3])},ball:{...s.ball},opponent:{...s.opponent},defenders:s.defenders.map(p=>({...p})),charging:s.charging,charge:s.charging?clamp(s.charge+dt*.85,0,1):s.charge,stamina:clamp(s.stamina+(sprint?-28:16)*dt,0,100)};
  if(time>=s.duration||s.outs>=3)return {...n,done:true,charging:false,message:'경기 종료! 최종 '+s.score+'점'};
  const age=time-s.phaseAt;
@@ -122,14 +132,23 @@ function stepSports(s:SportsState,dt:number,dx:number,dy:number,dash:boolean):Sp
    if(p>=1){const made=Math.abs(s.target.x-80)<3;return resetPlay({...n,ball:{...n.ball,vx:made?0:Math.sign(s.target.x-80)*14,vy:made?9:14},score:s.score+(made?s.shotValue:0),made:s.made+Number(made)},made?(s.shotValue===3?'3점 슛 성공!':'2점 슛 성공!'):'림을 맞고 튕겨 나왔습니다. 거리별 초록 구간을 확인하세요.',made?'+'+s.shotValue+' POINTS':'RIM OUT');}
   }
  }else if(s.sport==='baseball'){
-  const kind=s.pitchNumber%3;const duration=[1.12,1.48,1.8][kind];const targetX=80+Math.sin(s.pitchNumber*2.7)*13;
-  if(s.phase==='windup'&&age>=.8)return {...n,phase:'pitch',phaseAt:time,start:{x:80,y:43},target:{x:targetX,y:91},flightDuration:duration,message:pitchName(s)+'! 공의 궤적과 타이밍을 읽으세요.'};
+  const kind=s.pitchNumber%3;const duration=[1.12,1.48,1.8][kind];
+  const locationIndex=(s.pitchNumber+Math.floor(s.pitchNumber/PITCH_LOCATIONS.length)*4)%PITCH_LOCATIONS.length;
+  if(s.phase==='windup'&&age>=.8)return {...n,phase:'pitch',phaseAt:time,start:{x:80,y:43},target:PITCH_LOCATIONS[locationIndex],flightDuration:duration,message:pitchName(s)+'! 공의 궤적과 타이밍을 읽으세요.'};
   if(s.phase==='pitch'){
-   const p=clamp(age/s.flightDuration,0,1);n.ball={...s.ball,x:80+(s.target.x-80)*p+(kind===1?Math.sin(p*Math.PI)*9:0),y:43+48*p,z:1.2};
-   if(p>=1){if(Math.abs(s.target.x-80)>10){const walk=s.balls>=3;return resetPlay({...n,balls:walk?0:s.balls+1,strikes:walk?0:s.strikes,score:s.score+Number(walk)},walk?'볼넷! +1점':'볼! 바깥 공을 잘 골랐습니다.',walk?'WALK':'BALL');}return baseballStrike(n,'지켜본 공이 스트라이크입니다.');}
+   const p=clamp(age/s.flightDuration,0,1);
+   const flightArc=Math.sin(p*Math.PI);
+   n.ball={...s.ball,x:80+(s.target.x-80)*p+(kind===1?flightArc*8:0),
+    y:43+(BASEBALL_ZONE.plate-43)*p,z:2+(BASEBALL_ZONE.plate-s.target.y-2)*p+flightArc*(kind===2?4:1)};
+   if(p>=1){
+    if(s.actionAt>=s.phaseAt)return baseballStrike(n,'헛스윙 스트라이크');
+    if(inStrikeZone(s.target))return baseballStrike(n,'스트라이크존을 통과했습니다.');
+    const walk=s.balls>=3;
+    return resetPlay({...n,balls:walk?0:s.balls+1,strikes:walk?0:s.strikes,score:s.score+Number(walk)},walk?'볼넷! +1점':'스트라이크존 바깥으로 들어왔습니다.',walk?'WALK':'BALL');
+   }
   }
   if(s.phase==='batted'){
-   const p=clamp(age/s.flightDuration,0,1);n.ball={...s.ball,x:s.start.x+(s.target.x-s.start.x)*p,y:s.start.y+(s.target.y-s.start.y)*p,z:Math.sin(p*Math.PI)*(12+s.power*22)};
+   const p=clamp(age/s.flightDuration,0,1);n.ball={...s.ball,x:s.start.x+(s.target.x-s.start.x)*p,y:s.start.y+(s.target.y-s.start.y)*p,z:(s.zAtContact??0)*(1-p)+Math.sin(p*Math.PI)*(12+s.power*22)};
    if(p>=1)return {...n,phase:'reset',phaseAt:time};
   }
  }else if(s.sport==='tennis'&&s.phase==='rally'){

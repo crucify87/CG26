@@ -36,6 +36,20 @@ const REGIONS = [
   enemies:[['orbeye','고리눈 감시체'],['comethare','진홍 혜성 토끼'],['orbitserpent','비취 궤도 뱀'],['eclipsearchon','일식 군주 솔녹스']],
   gear:[['star_helmet','helmet','별강철 투구',38,52,12],['cosmic_guard','shield','성운 건틀릿 방패',35,68,10],['eclipse_ring','ring','일식의 태양 고리',63,47,28]],
  },
+ {
+  key:'thorn',name:'황혼의 가시 정원',level:90,waves:9,particle:'spore',light:'#f2a5cf',
+  atmosphere:'장미 아치 · 발광 가시 · 황혼의 꽃길',story:'가시 고슴도치의 돌진과 요정의 씨앗 폭발을 피하세요. 가시 사슴 여왕은 원형 강타와 가시 직선 공격, 바깥 고리 공격을 번갈아 사용합니다.',
+  bossSkill:'만개하는 가시 왕관',range:3.2,
+  enemies:[['thornhog','장미 갑옷 고슴도치'],['petalmantis','진홍 꽃잎 사마귀'],['briarfae','황혼 가시 요정'],['thornstag','가시 사슴 여왕 로제리아']],
+  gear:[['rose_rapier','weapon','황혼의 장미 레이피어',168,25,22],['vine_shield','shield','휘감는 가시 방패',35,94,15],['bloom_crown','helmet','만개한 여왕의 관',82,78,29]],
+ },
+ {
+  key:'clock',name:'시간의 태엽 공방',level:100,waves:10,particle:'data',light:'#8de7ed',
+  atmosphere:'황동 톱니 · 진자 회랑 · 청록 시간 코어',story:'태엽 쥐의 돌진과 시계 부엉이의 시간탄이 교차합니다. 크로노 사자의 직선 진동과 고리형 시간 파동은 예고된 안전지대로 이동해 피하세요.',
+  bossSkill:'크로노 코어 붕괴',range:3.4,
+  enemies:[['gearmouse','황동 태엽 쥐'],['cogknight','구리 톱니 기사'],['hourglassowl','모래시계 부엉이'],['clocklion','시간 군주 크로노 사자']],
+  gear:[['gear_hammer','weapon','태엽 분쇄 전쟁 망치',192,37,24],['clock_boots','boots','진자 강철 부츠',46,86,19],['hourglass_amulet','necklace','영원의 모래시계',98,84,32]],
+ },
 ] as const satisfies readonly {
  key:string;name:string;level:number;waves:number;particle:string;light:string;atmosphere:string;story:string;bossSkill:string;range:number;
  enemies:readonly (readonly [MonsterInfo['kind'],string])[];

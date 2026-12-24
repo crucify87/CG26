@@ -25,7 +25,9 @@ export interface MonsterInfo {
   kind: 'slime' | 'wolf' | 'bat' | 'golem' | 'yeti' | 'wisp' | 'knight' | 'robot' | 'spider' | 'lava' | 'dragon' | 'imp'
     | 'scarab' | 'jackal' | 'sandworm' | 'sphinx' | 'crab' | 'jelly' | 'moray' | 'kraken'
     | 'cloudram' | 'skymanta' | 'rook' | 'thunderbird' | 'toadstool' | 'mantis' | 'caveslug' | 'mycelia'
-    | 'orbeye' | 'comethare' | 'orbitserpent' | 'eclipsearchon';
+    | 'orbeye' | 'comethare' | 'orbitserpent' | 'eclipsearchon'
+    | 'thornhog' | 'petalmantis' | 'briarfae' | 'thornstag'
+    | 'gearmouse' | 'cogknight' | 'hourglassowl' | 'clocklion';
   attack: number;
   tier: string;
   name: string;

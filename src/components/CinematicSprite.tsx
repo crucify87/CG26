@@ -7,7 +7,7 @@ import type {MonsterInfo} from '../types/voxera';
 import type {MonsterMotion} from '../utils/battleMotion';
 
 const FOREST_ROWS:Record<string,string>={slime:'0%',wolf:'33.333333%',bat:'66.666667%',golem:'100%'};
-const FLOATING=new Set(['bat','jelly','moray','skymanta','rook','thunderbird','orbeye','orbitserpent','eclipsearchon']);
+const FLOATING=new Set(['bat','jelly','moray','skymanta','rook','thunderbird','orbeye','orbitserpent','eclipsearchon','briarfae','hourglassowl']);
 type Props={
  kind:MonsterInfo['kind']|'hero';
  attack?:'basic'|'skill';

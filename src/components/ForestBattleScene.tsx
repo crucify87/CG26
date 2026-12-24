@@ -234,7 +234,7 @@ export default function ForestBattleScene(props:Props){
      else limb.rotation.x=steps*(index%2===0?1:-1)*.46+(motion==='strike'?-1.12:0);
     });
     const warning=warnings[i];
-    if(enemy.warning&&warning){
+    if(enemy.warning&&!enemy.warningCells&&warning){
      warning.visible=true;warning.position.set(goal.x,.024,goal.z);
      warning.scale.setScalar(enemyAttackProfile(enemy).range*1.13);
     }

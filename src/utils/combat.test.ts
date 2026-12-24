@@ -5,9 +5,9 @@ import { combatStep, createCombat, FIELD } from './combat';
 const stats = { atk:25,def:5,crit:10 };
 const step = (s: ReturnType<typeof createCombat>, action: Parameters<typeof combatStep>[1]) => combatStep(s,action,stats);
 function started() { return step(createCombat(HUNTING_ZONES[0]),{type:'start'}); }
-test('9개 지역의 27종 몬스터는 다른 외형과 전투 능력치를 가진다',()=>{
+test('11개 지역의 33종 일반 몬스터는 다른 외형과 전투 능력치를 가진다',()=>{
   const definitions=HUNTING_ZONES.flatMap(z=>z.monsters);
-  assert.equal(definitions.length,27); assert.equal(new Set(definitions.map(m=>m.kind)).size,27);
+  assert.equal(definitions.length,33); assert.equal(new Set(definitions.map(m=>m.kind)).size,33);
   assert.ok(definitions.every(m=>m.attack>0&&m.maxHp>0));
 });
 test('시작 전과 일시정지 상태에서는 피해 및 자동 이동이 없다',()=>{

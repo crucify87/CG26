@@ -1,10 +1,37 @@
 import {EXPANSION_ZONES} from '../data/huntExpansion';
 const expandedAttacks=new Map<MonsterInfo['kind'],{name:string;range:number}>(EXPANSION_ZONES.map(({stage,region})=>[stage.boss.kind,{name:region.bossSkill,range:region.range}]));
 import type {MonsterInfo} from '../types/voxera';
-export function enemyAttackProfile(enemy:{info:MonsterInfo;hp:number;maxHp:number}){
+type Attacker={info:MonsterInfo;hp:number;maxHp:number;attackCycle?:number;warningCells?:{x:number;y:number}[];x?:number;y?:number};
+export function enemyAttackProfile(enemy:Attacker){
  const boss=!!enemy.info.boss;const enraged=boss&&enemy.hp>0&&enemy.hp<=enemy.maxHp*.35;
  const custom=expandedAttacks.get(enemy.info.kind);
  const names:Partial<Record<MonsterInfo['kind'],string>>={golem:'대지 강타',yeti:'서리 폭발',robot:'전자기 충격',dragon:'용염 폭발'};
  const ranges:Partial<Record<MonsterInfo['kind'],number>>={golem:2,yeti:2.3,robot:2.5,dragon:2.8};
- return {name:boss?custom?.name||names[enemy.info.kind]||'광역 강타':'근접 공격',range:boss?custom?.range||ranges[enemy.info.kind]||2:1.5,windup:boss?1100:750,cooldown:enraged?650:875,multiplier:enraged?1.25:1,enraged};
+ const ranged=['wisp','robot','imp','jelly','rook','toadstool','orbeye','briarfae','hourglassowl'].includes(enemy.info.kind);
+ const charging=['wolf','jackal','sandworm','moray','mantis','comethare','thornhog','petalmantis','gearmouse'].includes(enemy.info.kind);
+ const cycle=enemy.attackCycle??0;
+ const pattern: 'circle'|'line'|'ring'|'target'=boss?(['circle','line','ring','target'] as const)[cycle%4]:ranged?'target':charging?'line':'circle';
+ const baseName=boss?custom?.name||names[enemy.info.kind]||'광역 강타':'근접 강타';
+ const name=pattern==='line'?(boss?'관통 파동':'돌진'):pattern==='ring'?'고리형 충격파':pattern==='target'?(boss?'추적 지점 폭발':'원거리 마력탄'):baseName;
+ return {name,pattern,range:boss?custom?.range||ranges[enemy.info.kind]||2:ranged?4.5:charging?3:1.5,windup:boss?1100:ranged?1000:750,cooldown:enraged?650:875,multiplier:enraged?1.25:1,enraged};
+}
+
+export function enemyAttackCells(enemy:Attacker&{x:number;y:number},hero:{x:number;y:number}){
+ const profile=enemyAttackProfile(enemy),cells:{x:number;y:number}[]=[];
+ const dx=hero.x-enemy.x,dy=hero.y-enemy.y,length=Math.hypot(dx,dy)||1;
+ for(let y=0;y<7;y++)for(let x=0;x<9;x++){
+  const distance=Math.hypot(x-enemy.x,y-enemy.y);
+  const along=((x-enemy.x)*dx+(y-enemy.y)*dy)/length;
+  const across=Math.abs((x-enemy.x)*dy-(y-enemy.y)*dx)/length;
+  const hit=profile.pattern==='target'?Math.hypot(x-hero.x,y-hero.y)<=1:
+   profile.pattern==='line'?along>=0&&along<=profile.range+1&&across<=.6:
+   profile.pattern==='ring'?distance>=1.5&&distance<=profile.range+1:distance<=profile.range;
+  if(hit)cells.push({x,y});
+ }
+ return cells;
+}
+
+export function enemyThreatens(enemy:Attacker&{x:number;y:number},point:{x:number;y:number}){
+ if(enemy.warningCells)return enemy.warningCells.some(cell=>Math.hypot(cell.x-point.x,cell.y-point.y)<.55);
+ return Math.hypot(enemy.x-point.x,enemy.y-point.y)<=enemyAttackProfile(enemy).range;
 }

@@ -1,6 +1,7 @@
 import {COMBAT_SKILLS} from '../data/combatSkills';
+import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import type {CombatSkillId} from '../data/combatSkills';
-import {enemyAttackProfile} from './enemyAttacks';
+import {enemyAttackProfile,enemyAttackCells,enemyThreatens} from './enemyAttacks';
 import { HUNT_STAGES, waveMonsters } from './huntWaves';
 import type { HuntingZone, MonsterInfo } from '../types/voxera';
 
@@ -8,8 +9,9 @@ export const FIELD = { width: 9, height: 7 };
 export const SKILL_COST = 25;
 export type Position = { x: number; y: number };
 export type CombatStats = { atk: number; def: number; crit: number; maxHp?:number; maxMp?:number };
-export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
+export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];attackCells?:Position[];attackCycle?:number;attackTarget?:Position; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
+  difficulty?:HuntDifficulty;
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
   clock: number; cooldown: number; moveAt: number; potions: number; wave: number;
@@ -22,15 +24,19 @@ export type CombatAction = { type: 'start' | 'pause' | 'tick' | 'potion' }
   | { type: 'move'; dx: number; dy: number }
   | { type: 'attack'; skill: boolean; roll?: number };
 export const distance = (a: Position, b: Position) => Math.hypot(a.x - b.x, a.y - b.y);
-export function createCombat(zone: HuntingZone, wave = 1, stats?:CombatStats): CombatState {
+export function createCombat(zone: HuntingZone, wave = 1, stats?:CombatStats,difficulty:HuntDifficulty='low'): CombatState {
   wave=Math.max(1,Math.min(HUNT_STAGES[zone.id].waves,Math.floor(wave)||1));
   const maxHp=stats?.maxHp||200,maxMp=stats?.maxMp||100;
+  const setting=HUNT_DIFFICULTIES[difficulty];
   return {
+    difficulty,
     hero: { x: 2, y: 3, hp: maxHp, mp: maxMp, maxHp, maxMp },
-    enemies: waveMonsters(zone,wave).map((info, id) => ({ id, info, x: 6 + id % 2, y: 1 + id % 3 * 2,
-      hp: Math.round(info.maxHp * (1 + (wave - 1) * .12)), maxHp: Math.round(info.maxHp * (1 + (wave - 1) * .12)),
-      nextAction: 1100 + id * 350, warning: false })),
-    status: 'ready', clock: 0, cooldown: 0, moveAt: 0, potions: 3, wave,
+    enemies: waveMonsters(zone,wave).map((monster, id) => {
+      const info={...monster,attack:Math.round(monster.attack*setting.attack),reward:Math.round(monster.reward*setting.reward)};
+      const hp=Math.round(info.maxHp*(1+(wave-1)*.12)*setting.hp);
+      return {id,info,x:6+id%2,y:1+id%3*2,hp,maxHp:hp,nextAction:Math.round((1100+id*350)*setting.tempo),warning:false};
+    }),
+    status: 'ready', clock: 0, cooldown: 0, moveAt: 0, potions: setting.potions, wave,
     log: ['전투를 시작하세요. 붉은 원이 나타나면 이동해 공격을 피하세요.'],
     effects: [], skillReady:{},shieldUntil:0,lastSkill:null,castAt:-10000, sequence: 0, attackKind: 'basic', attackAt: -1000,
   };
@@ -99,14 +105,22 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
       if (enemy.hp === 0 || enemy.nextAction > state.clock) continue;
       const profile=enemyAttackProfile(enemy);
       if (enemy.warning) {
-        if (distance(enemy, state.hero) <= profile.range) {
+        if (enemyThreatens(enemy,state.hero)) {
           const rawDamage = Math.max(3, Math.round(enemy.info.attack * (1 + (state.wave - 1) * .08) * profile.multiplier - stats.def * .65));
           const damage=state.shieldUntil>state.clock?Math.max(1,Math.round(rawDamage*.4)):rawDamage;
           state.hero.hp = Math.max(0, state.hero.hp - damage); effect(state, state.hero, `-${damage}`, 'hurt'); log(state, `${enemy.info.name}의 반격! HP -${damage}`);
         } else { effect(state, enemy, '회피!', 'heal'); }
-        enemy.attackAt=state.clock; enemy.warning = false; enemy.nextAction = state.clock + profile.cooldown;
+        if(profile.pattern==='line'&&!enemy.info.boss&&enemy.attackTarget){
+          const destination=enemy.attackTarget;
+          if(distance(destination,state.hero)>0&&!state.enemies.some(other=>other.id!==enemy.id&&other.hp>0&&distance(other,destination)===0)){
+            enemy.x=destination.x;enemy.y=destination.y;enemy.movedAt=state.clock;enemy.travelMs=250;
+          }
+        }
+        enemy.attackAt=state.clock; enemy.warning = false;enemy.attackCells=enemy.warningCells;enemy.warningCells=undefined;enemy.attackCycle=(enemy.attackCycle??0)+1;
+        enemy.nextAction = state.clock + Math.round(profile.cooldown*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo);
       } else if (distance(enemy, state.hero) <= profile.range) {
-        enemy.warning = true; enemy.nextAction = state.clock + profile.windup;
+        enemy.warning = true;enemy.warningCells=enemyAttackCells(enemy,state.hero);enemy.attackTarget={x:state.hero.x,y:state.hero.y};
+        enemy.nextAction = state.clock + Math.max(250,Math.round(profile.windup*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo));
       } else {
         const dx = Math.sign(state.hero.x - enemy.x), dy = Math.sign(state.hero.y - enemy.y);
         const candidates = Math.abs(state.hero.x - enemy.x) >= Math.abs(state.hero.y - enemy.y)

@@ -17,8 +17,8 @@ test('all hunting regions have distinct local cinematic backgrounds and sprite c
  for(const path of [...Object.values(CINEMATIC_ART),...Object.values(CINEMATIC_BACKGROUNDS),...Object.values(EXPANSION_SPRITES).map(entry=>entry.src),...ALL_GEAR.flatMap(item=>item.image?[item.image]:[])])assert.ok(existsSync('public'+path),path);
 });
 
-test('five new regions provide unique monsters, bosses and gear and load only their active art',()=>{
- assert.equal(EXPANSION_ZONES.length,5);
+test('expansion regions provide unique monsters, bosses and gear and load only their active art',()=>{
+ assert.equal(EXPANSION_ZONES.length,7);
  const kinds=new Set(HUNTING_ZONES.slice(0,4).flatMap(zone=>[
   ...zone.monsters.map(monster=>monster.kind),HUNT_STAGES[zone.id].boss.kind,
  ]));
@@ -38,5 +38,5 @@ test('five new regions provide unique monsters, bosses and gear and load only th
    assert.ok(!huntAssets(zone.id).includes(other.atlas));
   }
  }
- assert.equal(loot.size,15);
+ assert.equal(loot.size,EXPANSION_ZONES.length*3);
 });

@@ -1,4 +1,5 @@
 import type {AvatarAppearance} from '../data/avatar';
+import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import {enemyMotion,heroIsMoving} from '../utils/battleMotion';
 import {CinematicSprite} from './CinematicSprite';
 import {CINEMATIC_BACKGROUNDS,HUNT_LIGHTS} from '../data/cinematicArt';
@@ -10,7 +11,7 @@ import type {CombatSkillId} from '../data/combatSkills';
 import './combat-skills.css';
 import {DungeonAtmosphere} from './DungeonAtmosphere';
 import {DUNGEON_THEMES} from '../data/dungeonThemes';
-import {enemyAttackProfile} from '../utils/enemyAttacks';
+import {enemyAttackProfile,enemyThreatens} from '../utils/enemyAttacks';
 import './dungeon-details.css';
 import {HunterProgress} from './HunterProgress';
 import {monsterExperience} from '../utils/progression';
@@ -32,10 +33,10 @@ import {projectForest} from './forestProjection';
 const ForestBattleScene=lazy(()=>import('./ForestBattleScene'));
 import type {CSSProperties} from 'react';
 
-type Props = { avatar?:AvatarAppearance|null; cinematic?:boolean; playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
+type Props = { difficulty?:HuntDifficulty; avatar?:AvatarAppearance|null; cinematic?:boolean; playerName: string; zone: HuntingZone; stats: CombatStats; muted: boolean; onKill: (name: string, zoneName: string, reward: number, drop: string, experience:number) => unknown };
 
 
-export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cinematic=false }: Props) {
+export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cinematic=false,difficulty='low' }: Props) {
   const stage=HUNT_STAGES[zone.id];
   const theme=DUNGEON_THEMES[zone.id];
   const [forestMode,setForestMode]=useState(true);
@@ -60,7 +61,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
   const [showGrid,setShowGrid]=useState(false);
   const [xpGain,setXpGain]=useState(0);
   const [loot,setLoot]=useState<GearItem[]>([]);
-  const [battle, setBattle] = useState(() => createCombat(zone,1,stats));
+  const [battle, setBattle] = useState(() => createCombat(zone,1,stats,difficulty));
   const current = useRef(battle);
   const config = useRef({ stats, muted, onKill });
   config.current = { stats, muted, onKill };
@@ -73,7 +74,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
     const previous = current.current;
     const next = combatStep(previous, action, config.current.stats);
     if (next === previous) return;
-    if(next.hero.x!==previous.hero.x||next.hero.y!==previous.hero.y){if(next.hero.x!==previous.hero.x)facing.current=next.hero.x<previous.hero.x?-1:1;const escaped=previous.enemies.some(e=>e.hp>0&&e.warning&&Math.hypot(e.x-previous.hero.x,e.y-previous.hero.y)<=enemyAttackProfile(e).range&&Math.hypot(e.x-next.hero.x,e.y-next.hero.y)>enemyAttackProfile(e).range);if(escaped)evadeAt.current=next.clock;}
+    if(next.hero.x!==previous.hero.x||next.hero.y!==previous.hero.y){if(next.hero.x!==previous.hero.x)facing.current=next.hero.x<previous.hero.x?-1:1;const escaped=previous.enemies.some(e=>e.hp>0&&e.warning&&enemyThreatens(e,previous.hero)&&!enemyThreatens(e,next.hero));if(escaped)evadeAt.current=next.clock;}
     if(next.attackAt!==previous.attackAt){const victim=previous.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-previous.hero.x,a.y-previous.hero.y)-Math.hypot(b.x-previous.hero.x,b.y-previous.hero.y))[0];if(victim)facing.current=victim.x<previous.hero.x?-1:1;}
     for (const enemy of next.enemies) {
       if (enemy.hp === 0 && !rewarded.current.has(enemy.id)) {
@@ -81,7 +82,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
         const drop = rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
         const item=ALL_GEAR.find(g=>g.id===drop);
         if(item)setLoot(previous=>[item,...previous].slice(0,4));
-        const experience=monsterExperience(enemy.info.level||stage.level,!!enemy.info.boss);
+        const experience=Math.round(monsterExperience(enemy.info.level||stage.level,!!enemy.info.boss)*HUNT_DIFFICULTIES[difficulty].reward);
         setXpGain(previous=>previous+experience);
         config.current.onKill(enemy.info.name, zone.name, enemy.info.reward, drop,experience);
       }
@@ -105,7 +106,7 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
   const cast = (skillId:CombatSkillId) => manualAction({type:'cast',skillId,roll:Math.random()});
   const attack = (skill: boolean) => manualAction({ type: 'attack', skill, roll: Math.random() });
   const reset = (nextWave: boolean) => {
-    stopHold(); evadeAt.current=-10000;rewarded.current.clear(); setLoot([]); setXpGain(0); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave,config.current.stats));
+    stopHold(); evadeAt.current=-10000;rewarded.current.clear(); setLoot([]); setXpGain(0); commit(createCombat(zone, nextWave ? (current.current.wave===stage.waves?1:current.current.wave + 1) : current.current.wave,config.current.stats,difficulty));
   };
   const fighting = battle.status === 'fighting';
   const boss=battle.enemies.find(e=>e.info.boss);
@@ -150,7 +151,18 @@ export function HuntingArena({ playerName, zone, stats, muted, onKill,avatar,cin
       <div className="field-grid" aria-hidden="true"/>
       <button className="dungeon-grid-toggle" type="button" aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}>{showGrid?'격자 숨기기':'이동 격자'}</button>
       <span className="field-tag">{zone.diff} · 남은 몬스터 {alive.length} / {battle.enemies.length}</span>
-      {battle.enemies.filter(enemy=>enemy.warning&&enemy.hp>0).map(enemy=>{const profile=enemyAttackProfile(enemy);return <div key={'warn-'+enemy.id} className={'ground-warning '+(enemy.info.boss?'boss-warning':'')} style={{...positionStyle(enemy),width:profile.range*2/FIELD.width*(cinematic?78+22*(enemy.y+.5)/FIELD.height:100)+'%',height:profile.range*2/FIELD.height*(cinematic?70:100)+'%'}} aria-hidden="true"><i/><span>{profile.name} · {Math.max(0,(enemy.nextAction-battle.clock)/1000).toFixed(1)}s</span></div>;})}
+      {battle.enemies.filter(enemy=>enemy.warning&&enemy.hp>0).map(enemy=>{
+        const profile=enemyAttackProfile(enemy);
+        return <div key={'warn-'+enemy.id} aria-hidden="true">
+          {(enemy.warningCells??[]).map(cell=><i key={cell.x+','+cell.y} className="attack-danger-cell"
+            style={{...positionStyle(cell),width:100/FIELD.width+'%',height:(cinematic?70:100)/FIELD.height+'%'}}/>)}
+          <span className="attack-pattern-label" style={positionStyle(enemy)}>{profile.name} · {Math.max(0,(enemy.nextAction-battle.clock)/1000).toFixed(1)}s</span>
+        </div>;
+      })}
+      {battle.enemies.filter(enemy=>enemy.hp>0&&enemy.attackAt!==undefined&&battle.clock-enemy.attackAt<375)
+        .flatMap(enemy=>(enemy.attackCells??[]).map(cell=><i key={'impact-'+enemy.id+'-'+cell.x+'-'+cell.y}
+          className="attack-danger-cell attack-impact-cell" aria-hidden="true"
+          style={{...positionStyle(cell),width:100/FIELD.width+'%',height:(cinematic?70:100)/FIELD.height+'%'}}/>))}
       {cinematic&&battle.enemies.filter(enemy=>enemy.info.boss&&enemyMotion(enemy,battle.clock)==='strike').map(enemy=>
         <div key={'impact-'+enemy.id+'-'+enemy.attackAt} className="hunt-boss-impact" style={positionStyle(enemy)} aria-hidden="true"/>
       )}

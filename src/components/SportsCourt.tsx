@@ -3,6 +3,25 @@ import {AnimalAthlete} from './AnimalAthlete';
 import {ANIMAL_ROSTER,sportsAnimalPose} from '../utils/sportsCharacterMotion';
 import {useId,useRef} from 'react';
 import type {Point,SportsState} from '../utils/sportsSimulation';
+import {BASEBALL_ZONE,inStrikeZone} from '../utils/sportsSimulation';
+
+function BaseballBat({game:s}:{game:SportsState}){
+ const age=s.time-s.actionAt;
+ const progress=Math.max(0,Math.min(1,age/.48));
+ const aiming=Math.atan2(s.player.y-86,s.player.x-67)*180/Math.PI;
+ const swinging=age>=0&&age<.48;
+ const angle=swinging?aiming-90+Math.sin(progress*Math.PI/2)*175:-65+Math.sin(s.time*3)*2;
+ return <g transform={`translate(67 86) rotate(${angle})`}>
+  {swinging&&<path d="M8-9Q23-8 22 5" fill="none" stroke="#fff0bf" strokeWidth="2.7" opacity={(1-progress)*.5}/>}
+  <path d="M0-.65L6-.8Q9-1.8 13-1.8H20Q22 0 20 1.8H13Q9 1.8 6 .8L0 .65Z" fill="#c99657" stroke="#694626" strokeWidth=".35"/>
+  <path d="M8-.7L19-.9" fill="none" stroke="#ffe3ad" strokeWidth=".45"/>
+  <path d="M0 0H6" stroke="#403848" strokeWidth="1.5"/>
+  {[1,2,3,4,5].map(x=><path key={x} d={`M${x}-.6l.5 1.2`} stroke="#d6c5ac" strokeWidth=".22"/>)}
+  <ellipse rx=".6" ry="1.2" fill="#78512f"/>
+  <ellipse cx="3" rx="1.1" ry="1" fill="#eee0ca"/>
+  <ellipse cx="5" rx="1.1" ry="1" fill="#eee0ca"/>
+ </g>;
+}
 
 function Athlete({at,number,time,action=false,sport,opponent=false,batting=false,personal=false,facing=1,preparing=false,running=false,phase,phaseAge,keeper=false}:{at:Point;color:string;number:string;time:number;moving?:boolean;action?:boolean;sport:string;opponent?:boolean;batting?:boolean;personal?:boolean;facing?:number;preparing?:boolean;running?:boolean;phase?:string;phaseAge?:number;keeper?:boolean}){
  const previous=useRef({x:at.x,y:at.y,time,facing:1,moving:false});
@@ -13,7 +32,7 @@ function Athlete({at,number,time,action=false,sport,opponent=false,batting=false
  return <g transform={`translate(${at.x} ${at.y})`}>
   <ellipse cy="3" rx="4.5" ry="1.8" fill="#07192940"/>
   <foreignObject x="-7" y="-11" width="14" height="14">{personal?<LifeCharacter key={action?'action':preparing?'prepare':'rest'} facing={facing} pose={action?(sport==='soccer'?'kick':sport==='basketball'?'throw':'swing'):preparing?'prepare':moving?'walk':'idle'}/>:<AnimalAthlete kind={animal} pose={pose} facing={previous.current.facing}/>}</foreignObject>
-  {(sport==='tennis'||batting)&&<g transform={`rotate(${action?-85:opponent?-20:15} 4 -3)`}>{sport==='tennis'?<><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/></>:<path d="M4-2l6-12" stroke="#e8ba79" strokeWidth="1.6" strokeLinecap="round"/>}</g>}
+  {sport==='tennis'&&<g transform={`rotate(${action?-85:opponent?-20:15} 4 -3)`}><path d="M4-2l3-4" stroke="#e4e8ed" strokeWidth=".8"/><ellipse cx="9" cy="-9" rx="2.5" ry="3.8" fill="#c7e56e33" stroke="#c7e56e" strokeWidth=".8"/><path d="M7-11h4M7-9h4M7-7h4M8-12v6M10-12v6" stroke="#eaf0be" strokeWidth=".15"/></g>}
  </g>;
 }
 
@@ -49,10 +68,16 @@ export function SportsCourt({game:s,moving,running=true}:{game:SportsState;movin
    <path d="M80 94L15 33M80 94l65-61" stroke="#f7e8d8" strokeWidth=".55"/>
    {[{x:80,y:31},{x:53,y:59},{x:107,y:59}].map((p,i)=><rect key={i} x={p.x-1.5} y={p.y-1.5} width="3" height="3" fill="white" transform={`rotate(45 ${p.x} ${p.y})`}/>)}
    <ellipse cx="80" cy="43" rx="6" ry="3" fill="#b78b63"/><path d="M77 88h6v3l-3 2-3-2z" fill="white"/>
-   <path d="M68 79h24v13H68z" stroke="#f7d987" strokeWidth=".4" strokeDasharray="1 1" fill="#f7d9870c"/>
+   <rect x={BASEBALL_ZONE.left} y={BASEBALL_ZONE.top} width={BASEBALL_ZONE.right-BASEBALL_ZONE.left} height={BASEBALL_ZONE.bottom-BASEBALL_ZONE.top} fill="#16354d50" stroke="#fff4bf" strokeWidth=".55"/>
+   {[1,2].map(i=><g key={i} stroke="#fff4bf88" strokeWidth=".22">
+    <path d={`M${BASEBALL_ZONE.left+i*(BASEBALL_ZONE.right-BASEBALL_ZONE.left)/3} ${BASEBALL_ZONE.top}V${BASEBALL_ZONE.bottom}`}/>
+    <path d={`M${BASEBALL_ZONE.left} ${BASEBALL_ZONE.top+i*(BASEBALL_ZONE.bottom-BASEBALL_ZONE.top)/3}H${BASEBALL_ZONE.right}`}/>
+   </g>)}
+   {s.phase==='reset'&&['BALL','WALK','STRIKE','STRIKE OUT'].includes(s.event)&&<circle cx={s.target.x} cy={s.target.y} r="1.8" fill="none" stroke={inStrikeZone(s.target)?'#ffb895':'#96daff'} strokeWidth=".6"/>}
    <g stroke="#f5d58e" strokeWidth=".5"><path d={`M${s.player.x-3} ${s.player.y}h6M${s.player.x} ${s.player.y-3}v6`}/><circle cx={s.player.x} cy={s.player.y} r="4" fill="#ffda7b22"/></g>
    <Athlete at={{x:80,y:43}} color="#dc7265" number="18" time={s.time} running={running} action={s.phase==='pitch'} phase={s.phase} phaseAge={s.time-s.phaseAt} sport="baseball" opponent/>
    <Athlete at={{x:63,y:89}} color="#729cff" number="26" time={s.time} running={running} action={action} sport="baseball" batting personal/>
+   <BaseballBat game={s}/>
    {[{x:36,y:32},{x:80,y:16},{x:124,y:32},{x:47,y:63},{x:112,y:63}].map((p,i)=><Athlete key={i} at={p} color="#dc7265" number={String(i+3)} time={s.time} running={running} sport="baseball"/>)}
   </>}
   {tennis&&<>

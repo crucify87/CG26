@@ -32,8 +32,8 @@ test('야구는 와인드업 후 구종마다 다른 투구 시간과 궤적',()
  const values=[];for(let kind=0;kind<3;kind++){let s=createSports('baseball');s.pitchNumber=kind;s=advance(s,.9);assert.equal(s.phase,'pitch');values.push(s.flightDuration);s=advance(s,.4);assert.ok(s.ball.y>43&&s.ball.y<91);}assert.equal(new Set(values).size,3);
 });
 test('야구는 타격 타이밍·커서로 홈런·안타·헛스윙을 구분하고 3스트라이크 아웃',()=>{
- for(const [y,value] of [[86,4],[83,2],[81,1],[60,0]]){let s=createSports('baseball');s.phase='pitch';s.ball={...s.ball,x:80,y};s=sportsPress(s);assert.equal(s.score,value);assert.equal(s.attempts,1);assert.equal(sportsPress(s),s);}
- let s=createSports('baseball');s.phase='pitch';s.strikes=2;s.ball.y=50;s=sportsPress(s);assert.equal(s.outs,1);assert.equal(s.strikes,0);
+ for(const [y,z,x,value] of [[89,5,80,4],[87,3,80,2],[85,1,83,1],[60,0,80,0]]){let s=createSports('baseball');s.phase='pitch';s.ball={...s.ball,x,y,z};s=sportsPress(s);assert.equal(s.score,value);assert.equal(s.attempts,1);assert.equal(sportsPress(s),s);}
+ let s=createSports('baseball');s.phase='pitch';s.target={x:80,y:84};s.strikes=2;s.ball.y=50;s=sportsPress(s);assert.equal(s.outs,0);s=advance(s,1.1);assert.equal(s.outs,1);assert.equal(s.strikes,0);
  s={...s,time:2,phase:'pitch',actionAt:0,player:{x:92,y:86},ball:{...s.ball,x:70,y:86}};assert.equal(sportsPress(s).score,0);
 });
 test('테니스는 실제 리턴 입력 후 AI가 놓쳤을 때 포인트를 얻는다',()=>{
@@ -50,7 +50,17 @@ test('프레임 지연에도 작은 물리 스텝으로 골키퍼 충돌과 타�
 test('야구는 바깥 공을 골라 볼넷을 얻고 3아웃에서 경기 종료',()=>{
  let s=createSports('baseball');s={...s,phase:'pitch',phaseAt:0,flightDuration:1,target:{x:93,y:91},time:.99,balls:3};
  s=sportsTick(s,.04,0,0);assert.equal(s.event,'WALK');assert.equal(s.score,1);assert.equal(s.balls,0);
- s={...createSports('baseball'),outs:2,strikes:2,phase:'pitch',ball:{x:80,y:50,z:0,vx:0,vy:0}};s=sportsPress(s);s=sportsTick(s,.01,0,0);assert.equal(s.outs,3);assert.equal(s.done,true);
+ s={...createSports('baseball'),outs:2,strikes:2,phase:'pitch',ball:{x:80,y:50,z:0,vx:0,vy:0}};s=sportsPress(s);s=advance(s,1.1);assert.equal(s.outs,3);assert.equal(s.done,true);
+});
+test('야구의 9칸 존 경계와 판정 시각이 실제 화면 공 위치와 일치한다',()=>{
+ for(const [x,y,strike] of [[72,79,true],[88,88,true],[80,84,true],[71.99,84,false],[88.01,84,false],[80,78.99,false],[80,88.01,false]] as const){
+  let s=createSports('baseball');
+  s={...s,phase:'pitch',phaseAt:0,flightDuration:1,target:{x,y},time:.95};
+  s=sportsTick(s,.02,0,0);assert.equal(s.strikes,0);assert.equal(s.balls,0);
+  s=sportsTick(s,.05,0,0);assert.equal(s.event,strike?'STRIKE':'BALL');
+  assert.ok(Math.abs(s.ball.x-x)<.00001);
+  assert.ok(Math.abs(s.ball.y-s.ball.z-y)<.00001);
+ }
 });
 test('테니스 네트에 걸린 리턴과 최종 GAME 점수를 판정',()=>{
  let s=createSports('tennis');s={...s,phase:'rally',power:.2,ball:{x:80,y:54.1,z:1,vx:0,vy:-50}};s=sportsTick(s,.01,0,0);assert.equal(s.opponentScore,1);assert.match(s.message,/네트/);

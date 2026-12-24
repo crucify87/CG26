@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { VoxelImage } from '../components/VoxelImage';
 import { useVoxera } from '../context/VoxeraContext';
 import { IMAGES } from '../data/voxeraData';
+import {CINEMATIC_ART} from '../data/cinematicArt';
 
 type StudioTab = 'decor' | 'hobbies';
 
@@ -50,7 +51,7 @@ export function StudioView() {
         <div className="studio-room-card voxel-shadow bg-light-surface dark:bg-dark-surface border-2 border-light-outline dark:border-dark-outline rounded-md overflow-hidden">
           <div className="relative">
             <VoxelImage
-              src={IMAGES.forest}
+              src={CINEMATIC_ART.forest}
               priority
               alt="에메랄드 고대 숲 사냥터 입구"
               fallbackIcon="forest"
@@ -64,7 +65,7 @@ export function StudioView() {
               <span className="material-symbols-outlined text-sm" aria-hidden="true">
                 swords
               </span>
-              <img src={IMAGES.forest} alt="" width={40} height={28} className="rounded object-cover"/><span>숲 사냥터 입장</span>
+              <img src={CINEMATIC_ART.forest} alt="" width={40} height={28} className="rounded object-cover"/><span>숲 사냥터 입장</span>
             </button>
           </div>
           <div className="p-4 flex items-center gap-3">

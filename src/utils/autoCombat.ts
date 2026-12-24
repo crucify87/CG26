@@ -1,7 +1,7 @@
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {distance,FIELD} from './combat';
 import type {CombatAction,CombatState,Position} from './combat';
-import {enemyAttackProfile} from './enemyAttacks';
+import {enemyThreatens} from './enemyAttacks';
 export type AutoDecision={action:CombatAction;reason:string};
 function route(s:CombatState,goal:(p:Position)=>boolean){
  const enemies=s.enemies.filter(e=>e.hp>0),queue:Array<Position&{first:Position|null}>=[{x:s.hero.x,y:s.hero.y,first:null}],seen=new Set([s.hero.x+','+s.hero.y]);
@@ -15,7 +15,7 @@ export function autoCombatDecision(s:CombatState):AutoDecision|null{
  const available=(id:typeof COMBAT_SKILLS[number]['id'])=>{const skill=COMBAT_SKILLS.find(x=>x.id===id)!;return s.clock>=s.cooldown&&s.clock>=(s.skillReady[id]||0)&&s.hero.mp>=skill.cost;};
  const cast=(skillId:typeof COMBAT_SKILLS[number]['id'],reason:string):AutoDecision=>({action:{type:'cast',skillId},reason});
  if(s.hero.hp/s.hero.maxHp<.28&&s.potions>0)return {action:{type:'potion'},reason:'위험한 체력: 회복 물약 사용'};
- const warnings=enemies.filter(e=>e.warning);const safe=(p:Position)=>warnings.every(e=>distance(e,p)>enemyAttackProfile(e).range);
+ const warnings=enemies.filter(e=>e.warning);const safe=(p:Position)=>warnings.every(e=>!enemyThreatens(e,p));
  if(!safe(s.hero)&&s.clock>=s.moveAt){const escape=route(s,safe);if(escape)return {action:{type:'move',dx:escape.x,dy:escape.y},reason:'공격 예고 범위 밖으로 회피'};if(s.shieldUntil<=s.clock&&available('guard'))return cast('guard','퇴로가 없어 수호 장벽 사용');}
  if(s.hero.hp/s.hero.maxHp<.5&&available('heal'))return cast('heal','체력이 낮아 치유의 빛 사용');
  if(s.hero.hp/s.hero.maxHp<.65&&s.hero.mp<18&&s.potions>0)return {action:{type:'potion'},reason:'체력과 MP를 함께 회복'};
