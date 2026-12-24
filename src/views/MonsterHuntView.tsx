@@ -15,18 +15,17 @@ import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 
 export function MonsterHuntView() {
   const { state, profile, hunterStats, recordMonsterKill,setActiveView } = useVoxera();
-  const [cinematic,setCinematic]=useState(true);
   const [sideScroll,setSideScroll]=useState(true);
   const [zoneIdx, setZoneIdx] = useState(0);
   const [difficulty,setDifficulty]=useState<HuntDifficulty>('medium');
   const setting=HUNT_DIFFICULTIES[difficulty];
   const zone = HUNTING_ZONES[zoneIdx];
-  const art=useCinematicAssets(cinematic,zone.id);
+  const art=useCinematicAssets(true,zone.id);
   const drops=[...zone.drops,HUNT_STAGES[zone.id].legend].map(id=>ALL_GEAR.find(item=>item.id===id)).filter(item=>item!==undefined);
   const handleSelectZone = (id: number) => setZoneIdx(id);
   return (
     <main className="hunt-page live-hunt-page flex-1 w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {<div className="lg:col-span-12"><ForestArtPreview enabled={cinematic} onChange={setCinematic} ready={art.ready} status={art.status} retry={art.retry}/></div>}
+      {<div className="lg:col-span-12"><ForestArtPreview ready={art.ready} status={art.status} retry={art.retry}/></div>}
       <div className="lg:col-span-12 hunt-zone-picker"><label>이동할 사냥터
         <select value={zoneIdx} onChange={event=>handleSelectZone(Number(event.target.value))}>
           {HUNTING_ZONES.map(entry=><option key={entry.id} value={entry.id}>{entry.name} · Lv.{HUNT_STAGES[entry.id].level}</option>)}

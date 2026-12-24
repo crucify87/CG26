@@ -2,7 +2,7 @@ import {useEffect,useId,useRef,useState,type CSSProperties,type KeyboardEvent} f
 import type {AvatarAppearance} from '../data/avatar';
 import type {GearItem,HuntingZone} from '../types/voxera';
 import {combatStep,type CombatAction,type CombatState,type CombatStats} from '../utils/combat';
-import {createSideCombat,advanceSideCombat,SIDE_WORLD,sideTerrain,trapActive} from '../utils/sideScrollCombat';
+import {createSideCombat,advanceSideCombat,SIDE_WORLD,sideTerrain,trapActive,trapBounds} from '../utils/sideScrollCombat';
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import {HUNT_STAGES,rollHuntDrop} from '../utils/huntWaves';
@@ -149,9 +149,23 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
     <div className="side-distant-ridge" aria-hidden="true"/>
     {terrain.platforms.map((platform,i)=><div key={i} className={'side-platform side-'+platform.kind} aria-label={platform.kind==='crate'?'장애물':undefined}
      style={{...sidePosition(platform.x,platform.y),width:platform.width/SIDE_WORLD.width*100+'%',height:platform.height/SIDE_WORLD.height*100+'%'}}><i/></div>)}
-    {terrain.traps.map((trap,i)=><div key={i} className={'side-trap '+trap.kind+(battle.status!=='victory'&&trapActive(trap,battle.clock)?' active':'')}
-     style={{...sidePosition(trap.x,7),width:trap.width/SIDE_WORLD.width*100+'%'}} aria-label={trap.kind==='spikes'?'가시 함정':'주기적으로 켜지는 분출 함정'}>
-     <span>{trap.kind==='spikes'?'▲▲▲':'♨'}</span></div>)}
+    {terrain.traps.map((trap,i)=>{
+     const bounds=trapBounds(trap);
+     const active=battle.status!=='victory'&&trapActive(trap,battle.clock);
+     const warning=battle.status!=='victory'&&trap.kind==='pulse'&&!active&&(battle.clock+trap.phase)%2600>=900;
+     const label=trap.kind==='spikes'?'가시 함정':active?'분출 함정 · 작동 중':warning?'분출 함정 · 곧 분출':'분출 함정 · 대기';
+     return <div key={i} className={'side-trap '+trap.kind+(active?' active':warning?' warning':'')}
+      style={{...sidePosition(bounds.x,7),width:bounds.width/SIDE_WORLD.width*100+'%',height:bounds.height/SIDE_WORLD.height*100+'%'}} aria-label={label}>
+      <svg viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
+       {trap.kind==='spikes'?<><path d="M0 100L20 0L40 100L60 0L80 100L100 0L120 100Z" fill="#c6d5df" stroke="#586879" strokeWidth="3"/>
+        <path d="M20 8L25 90M60 8L65 90M100 8L105 90" stroke="#eef9ff" strokeWidth="3"/></>:
+        <><path className="side-flame" d="M5 96Q0 58 23 38Q19 70 41 57Q32 18 65 0Q53 40 87 34Q77 67 106 45Q122 73 115 96Z" fill="#ff9b45"/>
+         <path className="side-flame" d="M25 96Q12 76 46 60Q35 79 65 44Q62 75 96 70Q111 87 95 96Z" fill="#ffe9a2"/>
+         <path d="M0 97H120" stroke="#c5d0db" strokeWidth="7"/></>}
+      </svg>
+      {trap.kind==='pulse'&&<small>{active?'분출':warning?'위험 예고':'대기'}</small>}
+     </div>;
+    })}
     <span className="side-pit-label" style={sidePosition(16,8)}>낭떠러지</span>
     <svg viewBox="0 0 36 9" preserveAspectRatio="none" className="side-attack-effects" aria-hidden="true">
      <defs><radialGradient id={glowId}><stop stopColor="#fff4c0" stopOpacity=".55"/><stop offset=".65" stopColor="#ff914a" stopOpacity=".4"/><stop offset="1" stopColor="#ff7244" stopOpacity="0"/></radialGradient></defs>
@@ -177,7 +191,8 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
      </div>
      {enemy.warning&&<span className="side-attack-label">{enemyAttackProfile(enemy).name} · {((enemy.nextAction-battle.clock)/1000).toFixed(1)}초</span>}
     </div>)}
-    <div className={'side-actor side-player '+(airborne?'is-jumping ':'')+(battle.status==='defeated'?'side-dead':'')}
+    <div className={'side-actor side-player '+(airborne?'is-jumping ':'')+
+     (battle.effects.some(effect=>effect.type==='hurt'&&battle.clock-effect.at<250)?'is-hurt ':'')+(battle.status==='defeated'?'side-dead':'')}
      style={sidePosition(battle.hero.x,battle.hero.y)} data-testid="side-hero" data-x={battle.hero.x.toFixed(2)} data-y={battle.hero.y.toFixed(2)}>
      <span className="side-name">{playerName}</span>
      <div className="side-facing" style={{transform:'rotate('+jumpLean+'deg) scaleX('+(battle.side?.facing??1)+') scaleY('+(landing?.9:1)+')'}}>

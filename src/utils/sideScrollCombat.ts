@@ -30,6 +30,15 @@ export function sideTerrain(zoneId:number){
 export function trapActive(trap:SideTrap,clock:number){
  return trap.kind==='spikes'||(clock+trap.phase)%2600>=1300;
 }
+export function trapBounds(trap:SideTrap){
+ const height=trap.kind==='spikes'?.65:1.7;
+ return {x:trap.x,y:7-height,width:trap.width,height};
+}
+export function trapTouches(trap:SideTrap,hero:{x:number;y:number},clock:number){
+ const bounds=trapBounds(trap);
+ return trapActive(trap,clock)&&hero.x+.3>bounds.x&&hero.x-.3<bounds.x+bounds.width&&
+  hero.y>bounds.y&&hero.y-1.05<bounds.y+bounds.height;
+}
 export function createSideCombat(zone:HuntingZone,wave:number,stats:CombatStats,difficulty:HuntDifficulty):CombatState{
  const battle=createCombat(zone,wave,stats,difficulty);
  return {...battle,hero:{...battle.hero,x:2,y:7},
@@ -58,8 +67,10 @@ function moveBody(x:number,y:number,velocityY:number,axis:number,dt:number,platf
  let nextX=Math.max(radius,Math.min(SIDE_WORLD.width-radius,x+axis*SIDE_WORLD.speed*dt));
  for(const platform of platforms){
   if(platform.kind==='ledge'||y<=platform.y+.02||y-height>=platform.y+platform.height)continue;
-  if(x+radius<=platform.x&&nextX+radius>platform.x)nextX=platform.x-radius;
-  if(x-radius>=platform.x+platform.width&&nextX-radius<platform.x+platform.width)nextX=platform.x+platform.width+radius;
+  const overlaps=nextX+radius>platform.x&&nextX-radius<platform.x+platform.width;
+  if(!overlaps)continue;
+  if(axis>0&&x<platform.x+platform.width/2)nextX=platform.x-radius;
+  else if(axis<0&&x>=platform.x+platform.width/2)nextX=platform.x+platform.width+radius;
  }
  let vy=velocityY+SIDE_WORLD.gravity*dt;
  let nextY=y+vy*dt,grounded=false;
@@ -74,15 +85,16 @@ function moveBody(x:number,y:number,velocityY:number,axis:number,dt:number,platf
  return {x:nextX,y:nextY,velocityY:vy,grounded};
 }
 
-function hazardHit(battle:CombatState,fall:boolean):CombatState{
+function hazardHit(battle:CombatState,fall:boolean,kind?:SideTrap['kind']):CombatState{
  const side=battle.side!;
  if(!fall&&battle.clock<side.hazardReady)return battle;
  const amount=Math.max(1,Math.round(battle.hero.maxHp*(fall?.2:.12)*(battle.shieldUntil>battle.clock?.4:1)));
  const hero={...battle.hero,hp:Math.max(0,battle.hero.hp-amount),...(fall?{x:2,y:7}:{})};
- const text=fall?'낭떠러지에 떨어졌습니다. 입구로 복귀합니다.':'함정 피해! 점프로 넘어가세요.';
+ const label=kind==='pulse'?'분출 함정':'가시 함정';
+ const text=fall?'낭떠러지에 떨어졌습니다. 입구로 복귀합니다.':label+' 피해 -'+amount+' HP! 점프로 넘어가세요.';
  return {...battle,hero,status:hero.hp===0?'defeated':battle.status,sequence:battle.sequence+1,
   side:{...side,velocityY:fall?0:side.velocityY,velocityX:fall?0:side.velocityX,grounded:fall||side.grounded,hazardReady:battle.clock+1000},
-  effects:[...battle.effects,{id:battle.sequence+1,x:hero.x,y:hero.y,text:'-'+amount,type:'hurt',at:battle.clock}],
+  effects:[...battle.effects,{id:battle.sequence+1,x:hero.x,y:hero.y,text:(fall?'추락':label)+' -'+amount,type:'hurt',at:battle.clock}],
   log:[text,...battle.log].slice(0,4)};
 }
 
@@ -135,8 +147,9 @@ export function advanceSideCombat(previous:CombatState,seconds:number,axis:numbe
   if(moved.y>9){
    battle=battle.status==='victory'?{...battle,hero:{...battle.hero,x:2,y:7},side:{...battle.side!,velocityY:0,velocityX:0,grounded:true}}:hazardHit(battle,true);
   }
-  else if(battle.status==='fighting'&&traps.some(trap=>trapActive(trap,battle.clock)&&moved.y>=(trap.kind==='pulse'?5.3:6.35)&&moved.x+.28>trap.x&&moved.x-.28<trap.x+trap.width)){
-   battle=hazardHit(battle,false);
+  else if(battle.status==='fighting'){
+   const trap=traps.find(entry=>trapTouches(entry,battle.hero,battle.clock));
+   if(trap)battle=hazardHit(battle,false,trap.kind);
   }
   if(battle.side!.tickRemainder>=125&&['fighting','victory'].includes(battle.status)){
    battle={...battle,side:{...battle.side!,tickRemainder:battle.side!.tickRemainder-125}};

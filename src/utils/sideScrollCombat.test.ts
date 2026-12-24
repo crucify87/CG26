@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNTING_ZONES} from '../data/voxeraData';
 import {combatStep,type CombatState} from './combat';
-import {advanceSideCombat,createSideCombat,sideTerrain,trapActive,sideExitDestination} from './sideScrollCombat';
+import {advanceSideCombat,createSideCombat,sideTerrain,trapActive,trapBounds,trapTouches,sideExitDestination} from './sideScrollCombat';
 import {HUNT_STAGES} from './huntWaves';
 
 const stats={atk:40,def:8,crit:0};
@@ -111,4 +111,32 @@ test('점프 버튼을 일찍 놓으면 낮게 뛰고 착지 후 수직 속도�
  assert.equal(landed.side?.grounded,true);
  assert.equal(landed.side?.velocityY,0);
  assert.ok((landed.side?.landedAt??0)>0);
+});
+
+test('장애물 양쪽 경계에서 이동을 계속 눌러도 상자를 관통하지 않는다',()=>{
+ const left=travel(started(),4,1,false,.1);
+ assert.ok(left.hero.x<=4.7+.000001);
+ const original=started();
+ const right=travel({...original,hero:{...original.hero,x:6.7}},4,-1,false,.1);
+ assert.ok(right.hero.x>=6.5-.000001);
+ const touching={...original,hero:{...original.hero,x:4.7+1e-10}};
+ assert.ok(travel(touching,2,1).hero.x<=4.7+.000001);
+});
+
+test('함정 그림에 사용하는 크기와 충돌 범위가 같고 분출 시 실제 HP를 깎는다',()=>{
+ const pulse=sideTerrain(0).traps.find(trap=>trap.kind==='pulse')!;
+ const bounds=trapBounds(pulse);
+ assert.equal(bounds.y+bounds.height,7);
+ const hero={x:pulse.x+pulse.width/2,y:7};
+ assert.equal(trapTouches(pulse,hero,0),false);
+ assert.equal(trapTouches(pulse,hero,1400),true);
+ assert.equal(trapTouches(pulse,{...hero,y:bounds.y-.01},1400),false);
+ const original=started();
+ const idle=travel({...original,hero:{...original.hero,...hero}},.8);
+ assert.equal(idle.hero.hp,original.hero.hp);
+ const active=travel(idle,.7);
+ assert.ok(active.hero.hp<idle.hero.hp);
+ assert.match(active.log[0],/분출 함정 피해/);
+ const paused=combatStep(active,{type:'pause'},stats);
+ assert.equal(travel(paused,2),paused);
 });
