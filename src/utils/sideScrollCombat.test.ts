@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNTING_ZONES} from '../data/voxeraData';
 import {combatStep,type CombatState} from './combat';
-import {advanceSideCombat,createSideCombat,sideTerrain,trapActive} from './sideScrollCombat';
+import {advanceSideCombat,createSideCombat,sideTerrain,trapActive,sideExitDestination} from './sideScrollCombat';
+import {HUNT_STAGES} from './huntWaves';
 
 const stats={atk:40,def:8,crit:0};
 function started(){
@@ -61,4 +62,28 @@ test('분출 함정의 작동 주기와 낭떠러지 복귀, 일시정지 상태
  assert.ok(fallen.hero.hp<s.hero.hp);
  const paused=combatStep(fallen,{type:'pause'},stats);
  assert.equal(advanceSideCombat(paused,.2,1,true,stats),paused);
+});
+
+test('왼쪽 끝은 마을, 오른쪽 끝은 클리어한 경우에만 다음 웨이브로 연결한다',()=>{
+ let s=started();
+ s={...s,hero:{...s.hero,x:.4}};
+ assert.equal(sideExitDestination(s,-1),'town');
+ assert.equal(sideExitDestination(s,1),null);
+ s={...s,hero:{...s.hero,x:35.6}};
+ assert.equal(sideExitDestination(s,1),null);
+ s={...s,status:'victory'};
+ assert.equal(sideExitDestination(s,1),'next');
+ s={...s,wave:HUNT_STAGES[0].waves};
+ assert.equal(sideExitDestination(s,1),'town');
+ assert.equal(sideExitDestination({...s,status:'defeated'},1),null);
+});
+
+test('클리어 후 이동과 출구 전환을 지원하고 출구 신호는 한 번만 발생한다',()=>{
+ let s=started();
+ s={...s,status:'victory',hero:{...s.hero,x:35.3}};
+ const exit=travel(s,.2,1);
+ assert.equal(exit.side?.exit,'next');
+ assert.equal(advanceSideCombat(exit,.2,1,false,stats),exit);
+ const town=travel({...started(),hero:{...s.hero,x:.7}},.2,-1);
+ assert.equal(town.side?.exit,'town');
 });

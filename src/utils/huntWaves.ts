@@ -10,7 +10,7 @@ export const HUNT_STAGES = [
 export const LEGENDARY_DROP_RATE=.2;
 export function waveMonsters(zone:HuntingZone,wave:number):MonsterInfo[] {
  const stage=HUNT_STAGES[zone.id];const final=wave===stage.waves;
- const count=final?2:Math.min(5,3+Math.floor((wave-1)/2));
+ const count=Math.min(18,6+(wave-1)*2);
  const regular=Array.from({length:count},(_,i)=>{
    const source=zone.monsters[(i+wave-1)%zone.monsters.length];
    return {...source,tier:wave>1?'WAVE '+wave:source.tier,level:stage.level+wave-1,name:(wave>1&&i===count-1?'정예 ':wave>2&&i===0?'강화 ':'')+source.name};

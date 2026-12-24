@@ -14,7 +14,7 @@ import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 
 
 export function MonsterHuntView() {
-  const { state, profile, hunterStats, recordMonsterKill } = useVoxera();
+  const { state, profile, hunterStats, recordMonsterKill,setActiveView } = useVoxera();
   const [cinematic,setCinematic]=useState(true);
   const [sideScroll,setSideScroll]=useState(true);
   const [zoneIdx, setZoneIdx] = useState(0);
@@ -45,7 +45,7 @@ export function MonsterHuntView() {
           <button type="button" aria-pressed={!sideScroll} onClick={()=>setSideScroll(false)}>기존 전투</button>
         </div>
         {sideScroll?<SideScrollHuntingArena cinematic={art.ready} difficulty={difficulty} avatar={state.avatarAppearance} playerName={profile.name}
-          key={zone.id+'-'+difficulty+'-side'} zone={zone} stats={hunterStats} onKill={recordMonsterKill}/>:
+          key={zone.id+'-'+difficulty+'-side'} zone={zone} stats={hunterStats} onKill={recordMonsterKill} onTown={()=>setActiveView('studio')}/>:
           <HuntingArena difficulty={difficulty} avatar={state.avatarAppearance} playerName={profile.name} key={zone.id+'-'+difficulty}
             zone={zone} stats={hunterStats} muted={state.muted} cinematic={art.ready} onKill={recordMonsterKill}/>}
       </div>

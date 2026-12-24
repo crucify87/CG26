@@ -12,7 +12,7 @@ export type CombatStats = { atk: number; def: number; crit: number; maxHp?:numbe
 export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   difficulty?:HuntDifficulty;
-  side?:{zoneId:number;velocityY:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number};
+  side?:{zoneId:number;velocityY:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;exit?:'town'|'next'};
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
   clock: number; cooldown: number; moveAt: number; potions: number; wave: number;
@@ -35,7 +35,7 @@ export function createCombat(zone: HuntingZone, wave = 1, stats?:CombatStats,dif
     enemies: waveMonsters(zone,wave).map((monster, id) => {
       const info={...monster,attack:Math.round(monster.attack*setting.attack),reward:Math.round(monster.reward*setting.reward)};
       const hp=Math.round(info.maxHp*(1+(wave-1)*.12)*setting.hp);
-      return {id,info,x:6+id%2,y:1+id%3*2,hp,maxHp:hp,nextAction:Math.round((1100+id*350)*setting.tempo),warning:false};
+      return {id,info,x:6+id%3,y:Math.floor(id/3),hp,maxHp:hp,nextAction:Math.round((1100+id*350)*setting.tempo),warning:false};
     }),
     status: 'ready', clock: 0, cooldown: 0, moveAt: 0, potions: setting.potions, wave,
     log: ['전투를 시작하세요. 붉은 원이 나타나면 이동해 공격을 피하세요.'],

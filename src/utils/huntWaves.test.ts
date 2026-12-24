@@ -9,6 +9,7 @@ test('각 레벨의 최종 웨이브에만 보스 1마리가 등장하고 구성
  for(const zone of HUNTING_ZONES){const stage=HUNT_STAGES[zone.id];
  for(let wave=1;wave<=stage.waves;wave++){
  const enemies=waveMonsters(zone,wave);assert.equal(enemies.filter(m=>m.boss).length,wave===stage.waves?1:0);
+ assert.equal(enemies.filter(m=>!m.boss).length,Math.min(18,6+(wave-1)*2));
  assert.ok(enemies.every(m=>m.level===stage.level+wave-1));
  if(wave>1)assert.notDeepEqual(enemies.map(m=>m.name),waveMonsters(zone,wave-1).map(m=>m.name));
  const combat=createCombat(zone,wave);assert.equal(new Set(combat.enemies.map(e=>e.x+','+e.y)).size,combat.enemies.length);assert.ok(combat.enemies.every(e=>e.x<FIELD.width&&e.y<FIELD.height));

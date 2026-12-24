@@ -1,6 +1,7 @@
 import type {HuntingZone} from '../types/voxera';
 import type {HuntDifficulty} from '../data/huntDifficulty';
 import {combatStep,createCombat,type CombatState,type CombatStats} from './combat';
+import {HUNT_STAGES} from './huntWaves';
 
 export const SIDE_WORLD={width:36,height:9,view:14,gravity:23,speed:4.5,jump:9.5};
 export type SidePlatform={x:number;y:number;width:number;height:number;kind:'ground'|'ledge'|'crate'};
@@ -32,9 +33,23 @@ export function trapActive(trap:SideTrap,clock:number){
 export function createSideCombat(zone:HuntingZone,wave:number,stats:CombatStats,difficulty:HuntDifficulty):CombatState{
  const battle=createCombat(zone,wave,stats,difficulty);
  return {...battle,hero:{...battle.hero,x:2,y:7},
-  enemies:battle.enemies.map((enemy,i)=>({...enemy,x:10+i*6,y:7})),
+  enemies:battle.enemies.map((enemy,i)=>{
+   let x=enemy.info.boss?33.7:8+i*24/Math.max(1,battle.enemies.length-1);
+   if(x>14.7&&x<17.3)x+=3;
+   const support=sideTerrain(zone.id).platforms.find(platform=>platform.kind==='crate'&&x>=platform.x&&x<=platform.x+platform.width);
+   return {...enemy,x,y:support?.y??7};
+  }),
   side:{zoneId:zone.id,velocityY:0,grounded:true,jumpHeld:false,tickRemainder:0,hazardReady:0,facing:1},
   log:['좌우로 이동하고 점프로 장애물과 함정을 넘어가세요. J로 공격합니다.']};
+}
+
+export function sideExitDestination(battle:CombatState,axis:number):'town'|'next'|null{
+ if(!battle.side||!['fighting','victory'].includes(battle.status)||battle.hero.y<6)return null;
+ if(axis<0&&battle.hero.x<=.5)return 'town';
+ if(axis>0&&battle.hero.x>=SIDE_WORLD.width-.5&&battle.status==='victory'){
+  return battle.wave===HUNT_STAGES[battle.side.zoneId].waves?'town':'next';
+ }
+ return null;
 }
 
 // Feet positions and swept collisions keep narrow ledges solid at low frame rates.
@@ -72,11 +87,11 @@ function hazardHit(battle:CombatState,fall:boolean):CombatState{
 }
 
 export function advanceSideCombat(previous:CombatState,seconds:number,axis:number,jump:boolean,stats:CombatStats):CombatState{
- if(previous.status!=='fighting'||!previous.side)return previous;
+ if(!['fighting','victory'].includes(previous.status)||!previous.side||previous.side.exit)return previous;
  let battle=previous;
  const {platforms,traps}=sideTerrain(previous.side.zoneId);
  let remaining=Math.max(0,Math.min(.25,seconds));
- while(remaining>0&&battle.status==='fighting'){
+ while(remaining>0&&['fighting','victory'].includes(battle.status)){
   const dt=Math.min(remaining,1/120);
   const side={...battle.side!};
   if(jump&&!side.jumpHeld&&side.grounded){side.velocityY=-SIDE_WORLD.jump;side.grounded=false;}
@@ -104,14 +119,18 @@ export function advanceSideCombat(previous:CombatState,seconds:number,axis:numbe
     return {...enemy,x:next.x,y:next.y>9?7:next.y,velocityY:next.y>9?0:next.velocityY,
      movedAt:chasing?battle.clock:enemy.movedAt};
    })};
-  if(moved.y>9)battle=hazardHit(battle,true);
-  else if(traps.some(trap=>trapActive(trap,battle.clock)&&moved.y>=(trap.kind==='pulse'?5.3:6.35)&&moved.x+.28>trap.x&&moved.x-.28<trap.x+trap.width)){
+  if(moved.y>9){
+   battle=battle.status==='victory'?{...battle,hero:{...battle.hero,x:2,y:7},side:{...battle.side!,velocityY:0,grounded:true}}:hazardHit(battle,true);
+  }
+  else if(battle.status==='fighting'&&traps.some(trap=>trapActive(trap,battle.clock)&&moved.y>=(trap.kind==='pulse'?5.3:6.35)&&moved.x+.28>trap.x&&moved.x-.28<trap.x+trap.width)){
    battle=hazardHit(battle,false);
   }
-  if(battle.side!.tickRemainder>=125&&battle.status==='fighting'){
+  if(battle.side!.tickRemainder>=125&&['fighting','victory'].includes(battle.status)){
    battle={...battle,side:{...battle.side!,tickRemainder:battle.side!.tickRemainder-125}};
-   battle=combatStep(battle,{type:'tick'},stats);
+   battle=battle.status==='fighting'?combatStep(battle,{type:'tick'},stats):{...battle,clock:battle.clock+125,effects:battle.effects.filter(effect=>battle.clock-effect.at<1200)};
   }
+  const exit=sideExitDestination(battle,direction);
+  if(exit)return {...battle,side:{...battle.side!,exit}};
   remaining-=dt;
  }
  return battle;
