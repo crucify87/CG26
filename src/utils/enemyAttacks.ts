@@ -16,10 +16,10 @@ export function enemyAttackProfile(enemy:Attacker){
  return {name,pattern,range:boss?custom?.range||ranges[enemy.info.kind]||2:ranged?4.5:charging?3:1.5,windup:boss?1100:ranged?1000:750,cooldown:enraged?650:875,multiplier:enraged?1.25:1,enraged};
 }
 
-export function enemyAttackCells(enemy:Attacker&{x:number;y:number},hero:{x:number;y:number}){
+export function enemyAttackCells(enemy:Attacker&{x:number;y:number},hero:{x:number;y:number},field={width:9,height:7}){
  const profile=enemyAttackProfile(enemy),cells:{x:number;y:number}[]=[];
  const dx=hero.x-enemy.x,dy=hero.y-enemy.y,length=Math.hypot(dx,dy)||1;
- for(let y=0;y<7;y++)for(let x=0;x<9;x++){
+ for(let y=0;y<field.height;y++)for(let x=0;x<field.width;x++){
   const distance=Math.hypot(x-enemy.x,y-enemy.y);
   const along=((x-enemy.x)*dx+(y-enemy.y)*dy)/length;
   const across=Math.abs((x-enemy.x)*dy-(y-enemy.y)*dx)/length;
@@ -32,6 +32,6 @@ export function enemyAttackCells(enemy:Attacker&{x:number;y:number},hero:{x:numb
 }
 
 export function enemyThreatens(enemy:Attacker&{x:number;y:number},point:{x:number;y:number}){
- if(enemy.warningCells)return enemy.warningCells.some(cell=>Math.hypot(cell.x-point.x,cell.y-point.y)<.55);
+ if(enemy.warningCells)return enemy.warningCells.some(cell=>Math.abs(cell.x-point.x)<=.5&&Math.abs(cell.y-point.y)<=.5);
  return Math.hypot(enemy.x-point.x,enemy.y-point.y)<=enemyAttackProfile(enemy).range;
 }

@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {HUNTING_ZONES} from '../data/voxeraData';
+import {combatStep,type CombatState} from './combat';
+import {advanceSideCombat,createSideCombat,sideTerrain,trapActive} from './sideScrollCombat';
+
+const stats={atk:40,def:8,crit:0};
+function started(){
+ const battle=combatStep(createSideCombat(HUNTING_ZONES[0],1,stats,'medium'),{type:'start'},stats);
+ return {...battle,enemies:[]};
+}
+function travel(state:CombatState,seconds:number,axis=0,jump=false,step=1/60){
+ let next=state;
+ for(let elapsed=0;elapsed<seconds-.00001;elapsed+=step){
+  next=advanceSideCombat(next,Math.min(step,seconds-elapsed),axis,jump,stats);
+ }
+ return next;
+}
+test('횡스크롤은 좌우 스크롤용 필드와 던전별 장애물·함정을 제공한다',()=>{
+ for(const zone of HUNTING_ZONES){
+  const s=createSideCombat(zone,1,stats,'hardcore');
+  assert.equal(s.side?.zoneId,zone.id);
+  assert.equal(s.potions,1);
+  assert.ok(s.enemies.every(enemy=>enemy.x>5&&enemy.x<36));
+  assert.ok(sideTerrain(zone.id).platforms.some(platform=>platform.kind==='crate'));
+  assert.ok(sideTerrain(zone.id).traps.some(trap=>trap.kind==='pulse'));
+ }
+});
+test('상자가 이동을 막고 점프로 넘어가며 점프를 누른 채로 자동 재점프하지 않는다',()=>{
+ const blocked=travel(started(),1,1);
+ assert.ok(blocked.hero.x<=4.701);
+ let s=travel(blocked,.45,1,true);
+ assert.ok(s.hero.x>5.3);
+ assert.ok(s.hero.y<6);
+ s=travel(s,1,0,true);
+ assert.ok(s.side?.grounded);
+ assert.equal(s.side?.velocityY,0);
+});
+test('낮은 프레임에서도 이동과 중력·발판 충돌이 동일하다',()=>{
+ const fine=travel(started(),.6,1,true,1/120);
+ const coarse=travel(started(),.6,1,true,.1);
+ assert.ok(Math.abs(fine.hero.x-coarse.hero.x)<.01);
+ assert.ok(Math.abs(fine.hero.y-coarse.hero.y)<.01);
+});
+test('가시 피해는 무적 시간으로 제한되며 점프해서 지나면 피해가 없다',()=>{
+ const original=started();
+ const onSpikes={...original,hero:{...original.hero,x:7.5,y:7}};
+ const hit=travel(onSpikes,.5);
+ assert.equal(hit.hero.hp,original.hero.hp-Math.round(original.hero.maxHp*.12));
+ const above={...onSpikes,hero:{...onSpikes.hero,y:5},side:{...onSpikes.side!,grounded:false}};
+ assert.equal(travel(above,.1).hero.hp,original.hero.hp);
+});
+test('분출 함정의 작동 주기와 낭떠러지 복귀, 일시정지 상태를 보존한다',()=>{
+ const pulse=sideTerrain(0).traps.find(trap=>trap.kind==='pulse')!;
+ assert.equal(trapActive(pulse,0),false);
+ assert.equal(trapActive(pulse,1400),true);
+ let s=started();
+ s={...s,hero:{...s.hero,x:16,y:8.9},side:{...s.side!,grounded:false,velocityY:5}};
+ const fallen=travel(s,.1);
+ assert.equal(fallen.hero.x,2);
+ assert.ok(fallen.hero.hp<s.hero.hp);
+ const paused=combatStep(fallen,{type:'pause'},stats);
+ assert.equal(advanceSideCombat(paused,.2,1,true,stats),paused);
+});

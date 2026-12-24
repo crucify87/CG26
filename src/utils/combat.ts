@@ -9,9 +9,10 @@ export const FIELD = { width: 9, height: 7 };
 export const SKILL_COST = 25;
 export type Position = { x: number; y: number };
 export type CombatStats = { atk: number; def: number; crit: number; maxHp?:number; maxMp?:number };
-export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];attackCells?:Position[];attackCycle?:number;attackTarget?:Position; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
+export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   difficulty?:HuntDifficulty;
+  side?:{zoneId:number;velocityY:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number};
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
   clock: number; cooldown: number; moveAt: number; potions: number; wave: number;
@@ -110,7 +111,7 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
           const damage=state.shieldUntil>state.clock?Math.max(1,Math.round(rawDamage*.4)):rawDamage;
           state.hero.hp = Math.max(0, state.hero.hp - damage); effect(state, state.hero, `-${damage}`, 'hurt'); log(state, `${enemy.info.name}의 반격! HP -${damage}`);
         } else { effect(state, enemy, '회피!', 'heal'); }
-        if(profile.pattern==='line'&&!enemy.info.boss&&enemy.attackTarget){
+        if(profile.pattern==='line'&&!state.side&&!enemy.info.boss&&enemy.attackTarget){
           const destination=enemy.attackTarget;
           if(distance(destination,state.hero)>0&&!state.enemies.some(other=>other.id!==enemy.id&&other.hp>0&&distance(other,destination)===0)){
             enemy.x=destination.x;enemy.y=destination.y;enemy.movedAt=state.clock;enemy.travelMs=250;
@@ -119,9 +120,10 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
         enemy.attackAt=state.clock; enemy.warning = false;enemy.attackCells=enemy.warningCells;enemy.warningCells=undefined;enemy.attackCycle=(enemy.attackCycle??0)+1;
         enemy.nextAction = state.clock + Math.round(profile.cooldown*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo);
       } else if (distance(enemy, state.hero) <= profile.range) {
-        enemy.warning = true;enemy.warningCells=enemyAttackCells(enemy,state.hero);enemy.attackTarget={x:state.hero.x,y:state.hero.y};
+        enemy.warning = true;enemy.warningCells=enemyAttackCells(enemy,state.hero,state.side?{width:36,height:9}:undefined);enemy.attackTarget={x:state.hero.x,y:state.hero.y};
         enemy.nextAction = state.clock + Math.max(250,Math.round(profile.windup*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo));
       } else {
+        if(state.side){enemy.nextAction=state.clock+125;continue;}
         const dx = Math.sign(state.hero.x - enemy.x), dy = Math.sign(state.hero.y - enemy.y);
         const candidates = Math.abs(state.hero.x - enemy.x) >= Math.abs(state.hero.y - enemy.y)
           ? [{ x: enemy.x + dx, y: enemy.y }, { x: enemy.x, y: enemy.y + dy }]

@@ -1,0 +1,175 @@
+import {useEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
+import type {AvatarAppearance} from '../data/avatar';
+import type {GearItem,HuntingZone} from '../types/voxera';
+import {combatStep,type CombatAction,type CombatState,type CombatStats} from '../utils/combat';
+import {createSideCombat,advanceSideCombat,SIDE_WORLD,sideTerrain,trapActive} from '../utils/sideScrollCombat';
+import {COMBAT_SKILLS} from '../data/combatSkills';
+import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
+import {HUNT_STAGES,rollHuntDrop} from '../utils/huntWaves';
+import {monsterExperience} from '../utils/progression';
+import {enemyAttackProfile} from '../utils/enemyAttacks';
+import {enemyMotion} from '../utils/battleMotion';
+import {CINEMATIC_BACKGROUNDS,HUNT_LIGHTS} from '../data/cinematicArt';
+import {ALL_GEAR} from '../data/voxeraData';
+import {CinematicSprite} from './CinematicSprite';
+import {CombatSprite} from './CombatSprite';
+import {GearImage} from './GearImage';
+import {HunterProgress} from './HunterProgress';
+import './hunting.css';
+import './combat-skills.css';
+import './cinematic.css';
+import './side-scroll-hunt.css';
+
+type Props={
+ zone:HuntingZone;stats:CombatStats;difficulty:HuntDifficulty;playerName:string;
+ avatar?:AvatarAppearance|null;
+ cinematic:boolean;
+ onKill:(name:string,zone:string,reward:number,drop:string,experience:number)=>unknown;
+};
+const sidePosition=(x:number,y:number):CSSProperties=>({left:x/SIDE_WORLD.width*100+'%',top:y/SIDE_WORLD.height*100+'%'});
+
+export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,onKill,cinematic}:Props){
+ const [battle,setBattle]=useState(()=>createSideCombat(zone,1,stats,difficulty));
+ const live=useRef(battle),config=useRef({stats,onKill});
+ config.current={stats,onKill};
+ const input=useRef(new Set<string>()),field=useRef<HTMLDivElement>(null);
+ const rewarded=useRef(new Set<number>());
+ const [loot,setLoot]=useState<GearItem[]>([]),[xp,setXp]=useState(0);
+ const stage=HUNT_STAGES[zone.id],terrain=sideTerrain(zone.id);
+ const commit=(next:CombatState,paint=true)=>{
+  if(next===live.current)return;
+  for(const enemy of next.enemies){
+   if(enemy.hp>0||rewarded.current.has(enemy.id))continue;
+   rewarded.current.add(enemy.id);
+   const drop=rollHuntDrop(zone,!!enemy.info.boss,Math.random(),Math.random());
+   const item=ALL_GEAR.find(entry=>entry.id===drop);
+   if(item)setLoot(previous=>[item,...previous].slice(0,4));
+   const experience=Math.round(monsterExperience(enemy.info.level||stage.level,!!enemy.info.boss)*HUNT_DIFFICULTIES[difficulty].reward);
+   setXp(previous=>previous+experience);
+   config.current.onKill(enemy.info.name,zone.name,enemy.info.reward,drop,experience);
+  }
+  live.current=next;
+  if(paint)setBattle(next);
+ };
+ const act=(action:CombatAction)=>commit(combatStep(live.current,action,config.current.stats));
+ const pause=()=>{input.current.clear();act({type:'pause'});};
+ const actions=useRef({act,pause,commit});actions.current={act,pause,commit};
+ useEffect(()=>{
+  if(battle.status!=='fighting')return;
+  let frame=0,last=performance.now(),lastPaint=last;
+  const tick=(now:number)=>{
+   const pressed=input.current;
+   const next=advanceSideCombat(live.current,(now-last)/1000,
+    Number(pressed.has('right'))-Number(pressed.has('left')),pressed.has('jump'),config.current.stats);
+   last=now;
+   if(now-lastPaint>=1000/30||next.status!==live.current.status){lastPaint=now;actions.current.commit(next);}
+   else actions.current.commit(next,false);
+   frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  const blur=()=>actions.current.pause();
+  const visibility=()=>{if(document.hidden)blur();};
+  window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
+  return()=>{cancelAnimationFrame(frame);input.current.clear();window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);};
+ },[battle.status]);
+ const reset=()=>{
+  const nextWave=battle.status==='victory'?(battle.wave===stage.waves?1:battle.wave+1):battle.wave;
+  input.current.clear();rewarded.current.clear();setLoot([]);setXp(0);
+  commit(createSideCombat(zone,nextWave,config.current.stats,difficulty));
+ };
+ const running=battle.status==='fighting';
+ const camera=Math.max(0,Math.min(SIDE_WORLD.width-SIDE_WORLD.view,battle.hero.x-4));
+ const horizontal=Number(input.current.has('right'))-Number(input.current.has('left'));
+ const pressedKey=(event:KeyboardEvent,down:boolean)=>{
+  if(event.altKey||event.metaKey||event.ctrlKey)return;
+  const key=event.key.toLowerCase();
+  const direction=({a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'jump',arrowup:'jump',' ':'jump'} as Record<string,string>)[key];
+  if(direction){event.preventDefault();if(down&&running)input.current.add(direction);else input.current.delete(direction);return;}
+  if(!down||event.repeat)return;
+  if(key==='escape'){event.preventDefault();pause();return;}
+  if(!running)return;
+  if(key==='j'){event.preventDefault();act({type:'attack',skill:false,roll:Math.random()});}
+  if(key==='h'){event.preventDefault();act({type:'potion'});}
+  const skill=COMBAT_SKILLS.find(entry=>entry.key.toLowerCase()===key);
+  if(skill){event.preventDefault();act({type:'cast',skillId:skill.id,roll:Math.random()});}
+ };
+ const boss=battle.enemies.find(enemy=>enemy.info.boss);
+ return <section className="hunting-game side-hunt" data-status={battle.status} aria-label="횡스크롤 던전 전투"
+  onKeyDown={event=>pressedKey(event,true)} onKeyUp={event=>pressedKey(event,false)}>
+  <div className="hunt-game-top"><div><span className="hunt-eyebrow">Lv.{stage.level} · {HUNT_DIFFICULTIES[difficulty].name} · WAVE {battle.wave}/{stage.waves}</span><h2>{zone.name}</h2></div>
+   <button className="hunt-primary" disabled={!running&&battle.status!=='paused'} onClick={()=>{if(running)pause();else{act({type:'start'});field.current?.focus({preventScroll:true});}}}>{running?'일시정지':'재개'}</button>
+  </div>
+  <HunterProgress/>
+  <div className="hunter-vitals" aria-label="내 전투 상태">
+   {(['hp','mp'] as const).map(type=><div key={type}><div><span>{type.toUpperCase()}</span><strong>{battle.hero[type]} / {type==='hp'?battle.hero.maxHp:battle.hero.maxMp}</strong></div>
+    <div className={'vital-track '+(type==='mp'?'mp':'')} role="progressbar" aria-label={type.toUpperCase()} aria-valuemin={0} aria-valuemax={type==='hp'?battle.hero.maxHp:battle.hero.maxMp} aria-valuenow={battle.hero[type]}>
+     <i style={{width:100*battle.hero[type]/(type==='hp'?battle.hero.maxHp:battle.hero.maxMp)+'%'}}/>
+    </div></div>)}
+  </div>
+  {boss&&<div className="side-boss"><strong>{boss.info.name}</strong><span>{boss.hp} / {boss.maxHp} HP</span></div>}
+  <div className="side-viewport" ref={field} tabIndex={0} role="group" aria-label="횡스크롤 전투 필드. A D 이동, Space 점프, J 공격"
+   onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))input.current.clear();}}
+   style={{backgroundImage:'linear-gradient(#0c183238,#101a3933),url("'+CINEMATIC_BACKGROUNDS[zone.id]+'")',
+    backgroundPosition:(50-camera/(SIDE_WORLD.width-SIDE_WORLD.view)*22)+'% center','--side-light':HUNT_LIGHTS[zone.id]} as CSSProperties}>
+   <div className="side-world" style={{width:SIDE_WORLD.width/SIDE_WORLD.view*100+'%',transform:'translateX('+(-camera/SIDE_WORLD.width*100)+'%)'}}>
+    <div className="side-distant-ridge" aria-hidden="true"/>
+    {terrain.platforms.map((platform,i)=><div key={i} className={'side-platform side-'+platform.kind} aria-label={platform.kind==='crate'?'장애물':undefined}
+     style={{...sidePosition(platform.x,platform.y),width:platform.width/SIDE_WORLD.width*100+'%',height:platform.height/SIDE_WORLD.height*100+'%'}}><i/></div>)}
+    {terrain.traps.map((trap,i)=><div key={i} className={'side-trap '+trap.kind+(trapActive(trap,battle.clock)?' active':'')}
+     style={{...sidePosition(trap.x,7),width:trap.width/SIDE_WORLD.width*100+'%'}} aria-label={trap.kind==='spikes'?'가시 함정':'주기적으로 켜지는 분출 함정'}>
+     <span>{trap.kind==='spikes'?'▲▲▲':'♨'}</span></div>)}
+    <span className="side-pit-label" style={sidePosition(16,8)}>낭떠러지</span>
+    {battle.enemies.filter(enemy=>enemy.hp>0&&enemy.warning).flatMap(enemy=>(enemy.warningCells??[]).map(cell=><i key={enemy.id+'-'+cell.x+'-'+cell.y}
+     className="side-danger" style={sidePosition(cell.x,cell.y)} aria-hidden="true"/>))}
+    {battle.enemies.map(enemy=><div key={enemy.id} className={'side-actor side-monster '+(enemy.info.boss?'side-boss-actor ':'')+(enemy.hp===0?'side-dead':'')}
+     style={sidePosition(enemy.x,enemy.y)} aria-label={enemy.info.name+', HP '+enemy.hp+'/'+enemy.maxHp}>
+     <span className="side-name">{enemy.info.name}</span><span className="side-enemy-health"><i style={{width:enemy.hp/enemy.maxHp*100+'%'}}/></span>
+     <div className="side-facing" style={{transform:enemy.x<battle.hero.x?'scaleX(-1)':undefined}}>
+      {cinematic?<CinematicSprite kind={enemy.info.kind} boss={!!enemy.info.boss} motion={running?enemyMotion(enemy,battle.clock):'idle'}/>:
+       <CombatSprite kind={enemy.info.kind} boss={!!enemy.info.boss}/>}
+     </div>
+     {enemy.warning&&<span className="side-attack-label">{enemyAttackProfile(enemy).name} · {((enemy.nextAction-battle.clock)/1000).toFixed(1)}초</span>}
+    </div>)}
+    <div className={'side-actor side-player '+(!battle.side?.grounded?'is-jumping ':'')+(battle.status==='defeated'?'side-dead':'')}
+     style={sidePosition(battle.hero.x,battle.hero.y)} data-testid="side-hero" data-x={battle.hero.x.toFixed(2)} data-y={battle.hero.y.toFixed(2)}>
+     <span className="side-name">{playerName}</span>
+     <div className="side-facing" style={{transform:'scaleX('+(battle.side?.facing??1)+')'}}>
+      {cinematic||avatar?<CinematicSprite key={battle.attackAt} kind="hero" avatar={avatar} walking={running&&horizontal!==0&&!!battle.side?.grounded}
+       hurt={battle.effects.some(effect=>effect.type==='hurt'&&battle.clock-effect.at<250)}
+       attack={battle.clock-battle.attackAt<375?battle.attackKind:undefined}/>:
+       <CombatSprite kind="hero" attack={battle.clock-battle.attackAt<375?battle.attackKind:undefined}/>}
+      {battle.clock-battle.attackAt<375&&<i className="side-slash" aria-hidden="true"/>}
+     </div>
+     {battle.shieldUntil>battle.clock&&<i className="side-shield" aria-hidden="true"/>}
+    </div>
+    {battle.effects.map(effect=><span key={effect.id} className={'side-damage '+effect.type} style={sidePosition(effect.x,effect.y-1.3)}>{effect.text}</span>)}
+    <span className="side-exit" style={sidePosition(34.5,7)} aria-hidden="true">✧</span>
+   </div>
+   <span className="side-position">진행 {Math.round(battle.hero.x/SIDE_WORLD.width*100)}% · 남은 적 {battle.enemies.filter(enemy=>enemy.hp>0).length}</span>
+   {!running&&<div className="combat-overlay"><h3>{({ready:'횡스크롤 사냥을 시작할까요?',paused:'잠시 쉬어가는 중',victory:'웨이브 클리어!',defeated:'다시 도전해보세요'} as const)[battle.status as Exclude<typeof battle.status,'fighting'>]}</h3>
+    <p>{battle.status==='ready'?'점프로 상자와 가시를 넘고, 발판을 타고 낭떠러지를 건너세요.':battle.status==='victory'?'게임 골드·경험치·장비가 지급되었습니다.':'준비되면 다시 출발하세요.'}</p>
+    <button className="hunt-primary" onClick={()=>{if(battle.status==='ready'||battle.status==='paused')act({type:'start'});else reset();field.current?.focus({preventScroll:true});}}>
+     {battle.status==='ready'?'전투 시작':battle.status==='paused'?'전투 재개':battle.status==='victory'?(battle.wave===stage.waves?'처음부터 다시':'다음 웨이브'):'회복 후 재도전'}
+    </button></div>}
+  </div>
+  <div className="side-touch-controls" aria-label="횡스크롤 이동 조작">
+   {([{id:'left',label:'왼쪽',symbol:'←'},{id:'right',label:'오른쪽',symbol:'→'},{id:'jump',label:'점프',symbol:'↑ 점프'}]).map(control=><button key={control.id} disabled={!running} aria-label={control.label}
+    onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);input.current.add(control.id);}}
+    onPointerUp={()=>input.current.delete(control.id)} onPointerCancel={()=>input.current.delete(control.id)} onLostPointerCapture={()=>input.current.delete(control.id)}
+    onClick={event=>{if(event.detail===0){input.current.add(control.id);setTimeout(()=>input.current.delete(control.id),120);}}}>{control.symbol}</button>)}
+   <button disabled={!running} onClick={()=>act({type:'attack',skill:false,roll:Math.random()})}>⚔ 공격 <small>J</small></button>
+   <button disabled={!running||battle.potions===0} onClick={()=>act({type:'potion'})}>물약 {battle.potions}<small>H</small></button>
+  </div>
+  <div className="combat-skillbar" role="group" aria-label="전투 스킬">
+   {COMBAT_SKILLS.map(skill=>{
+    const remaining=Math.max(0,(battle.skillReady[skill.id]??0)-battle.clock);
+    return <button key={skill.id} className={'combat-skill skill-'+skill.id} disabled={!running||remaining>0||battle.hero.mp<skill.cost}
+     onClick={()=>act({type:'cast',skillId:skill.id,roll:Math.random()})}><span>{skill.symbol}</span><strong>{skill.name}</strong><small>{remaining>0?(remaining/1000).toFixed(1)+'초':skill.key+' · MP '+skill.cost}</small></button>;
+   })}
+  </div>
+  <p className="combat-help">A/D 또는 ←/→ 이동 · Space/W/↑ 점프 · J 공격 · K/L/U 스킬 · I 치유 · O 장벽 · H 물약<br/>가시는 점프로 통과 · 분출 함정은 꺼질 때 이동 · 붉은 공격 예고 칸에서 벗어나세요.</p>
+  <p className="side-rewards">이번 웨이브 +{xp.toLocaleString()} EXP · {battle.enemies.filter(enemy=>enemy.hp===0).reduce((sum,enemy)=>sum+enemy.info.reward,0).toLocaleString()} G</p>
+  {loot.length>0&&<div className="hunt-loot" role="status">{loot.map((item,i)=><div key={i} className="hunt-loot-entry"><GearImage item={item}/><p>{item.rarity==='legendary'?'★ 전설 획득 · ':''}{item.name}</p></div>)}</div>}
+  <div className="combat-log" role="log"><strong>전투 기록</strong>{battle.log.map((entry,i)=><p key={i}>{entry}</p>)}</div>
+ </section>;
+}
