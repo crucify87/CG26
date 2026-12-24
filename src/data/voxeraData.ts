@@ -80,6 +80,8 @@ export const HUNTING_ZONES: HuntingZone[] = [
 
 export const ALL_GEAR: GearItem[] = [
   ...EXPANSION_GEAR,
+  // Compensation-only catalog entry. Never add it to starter inventory or automatic drop tables.
+  {id:'reward_astral_bow',rarity:'legendary',slot:'weapon',kind:'전설 활',name:'성좌의 천뢰궁',atk:132,def:24,crit:23,stat:'공격 +132 · 방어 +24 · 치명 +23%',image:'/hunting/loot/reward_astral_bow.svg'},
   {id:'legend_forest',rarity:'legendary',slot:'weapon',kind:'전설 검',name:'세계수의 서약',atk:46,def:8,crit:15,stat:'공격 +46 · 방어 +8 · 치명 +15%'},
   {id:'legend_frost',rarity:'legendary',slot:'armor',kind:'전설 갑옷',name:'영겁의 서리 갑옷',atk:8,def:38,crit:5,stat:'공격 +8 · 방어 +38 · 치명 +5%'},
   {id:'legend_neon',rarity:'legendary',slot:'ring',kind:'전설 반지',name:'제로 코어의 인장',atk:24,def:16,crit:22,stat:'공격 +24 · 방어 +16 · 치명 +22%'},
