@@ -12,19 +12,20 @@ type Props={
  kind:MonsterInfo['kind']|'hero';
  attack?:'basic'|'skill';
  walking?:boolean;
+ jumping?:boolean;
  boss?:boolean;
  motion?:MonsterMotion;
  hurt?:boolean;
  evading?:boolean;
  avatar?:AvatarAppearance|null;
 };
-export const CinematicSprite=memo(function CinematicSprite({kind,attack,walking=false,boss=false,motion='idle',hurt=false,evading=false,avatar}:Props){
+export const CinematicSprite=memo(function CinematicSprite({kind,attack,walking=false,jumping=false,boss=false,motion='idle',hurt=false,evading=false,avatar}:Props){
  const hero=kind==='hero';
  const expansion=EXPANSION_SPRITES[kind],regionalRow=REGION_MONSTER_ROWS[kind];
  if(!hero&&!expansion&&!regionalRow&&!FOREST_SPRITE_POSITION[kind])return <CombatSprite kind={kind} boss={boss}/>;
  const floating=FLOATING.has(kind);
  const row=expansion?.row??regionalRow??FOREST_ROWS[kind]??'0%';
- const heroPhase=hurt?'hurt':evading?'evade':attack==='basic'?'slash':attack==='skill'?'cast':walking?'walk':'idle';
+ const heroPhase=hurt?'hurt':evading?'evade':attack==='basic'?'slash':attack==='skill'?'cast':jumping?'jump':walking?'walk':'idle';
  const phase=hero?heroPhase:motion;
  if(hero&&avatar)return <span className="combat-sprite cinematic-sprite motion-v2 cinematic-hero" data-motion={phase} aria-hidden="true">
   <AvatarCharacter appearance={avatar} motion={heroPhase}/>

@@ -1,7 +1,8 @@
 import {EXPANSION_ZONES} from '../data/huntExpansion';
 const expandedAttacks=new Map<MonsterInfo['kind'],{name:string;range:number}>(EXPANSION_ZONES.map(({stage,region})=>[stage.boss.kind,{name:region.bossSkill,range:region.range}]));
 import type {MonsterInfo} from '../types/voxera';
-type Attacker={info:MonsterInfo;hp:number;maxHp:number;attackCycle?:number;warningCells?:{x:number;y:number}[];x?:number;y?:number};
+export type EnemyAttackArea={shape:'circle'|'ring'|'line'|'target';x:number;y:number;radius:number;inner:number;endX:number;endY:number};
+type Attacker={info:MonsterInfo;hp:number;maxHp:number;attackCycle?:number;warningCells?:{x:number;y:number}[];warningArea?:EnemyAttackArea;x?:number;y?:number};
 export function enemyAttackProfile(enemy:Attacker){
  const boss=!!enemy.info.boss;const enraged=boss&&enemy.hp>0&&enemy.hp<=enemy.maxHp*.35;
  const custom=expandedAttacks.get(enemy.info.kind);
@@ -32,6 +33,28 @@ export function enemyAttackCells(enemy:Attacker&{x:number;y:number},hero:{x:numb
 }
 
 export function enemyThreatens(enemy:Attacker&{x:number;y:number},point:{x:number;y:number}){
+ if(enemy.warningArea)return attackAreaContains(enemy.warningArea,point);
  if(enemy.warningCells)return enemy.warningCells.some(cell=>Math.abs(cell.x-point.x)<=.5&&Math.abs(cell.y-point.y)<=.5);
  return Math.hypot(enemy.x-point.x,enemy.y-point.y)<=enemyAttackProfile(enemy).range;
+}
+
+export function enemyAttackArea(enemy:Attacker&{x:number;y:number},hero:{x:number;y:number}):EnemyAttackArea{
+ const profile=enemyAttackProfile(enemy);
+ const dx=hero.x-enemy.x,dy=hero.y-enemy.y,length=Math.hypot(dx,dy)||1;
+ const center=profile.pattern==='target'?hero:enemy;
+ return {shape:profile.pattern,x:center.x,y:center.y,
+  radius:profile.pattern==='target'?1:profile.pattern==='line'?.6:profile.range+(profile.pattern==='ring'?1:0),
+  inner:profile.pattern==='ring'?1.5:0,
+  endX:enemy.x+dx/length*(profile.range+1),endY:enemy.y+dy/length*(profile.range+1)};
+}
+
+export function attackAreaContains(area:EnemyAttackArea,point:{x:number;y:number}){
+ if(area.shape==='line'){
+  const dx=area.endX-area.x,dy=area.endY-area.y;
+  const lengthSquared=dx*dx+dy*dy;
+  const t=lengthSquared?Math.max(0,Math.min(1,((point.x-area.x)*dx+(point.y-area.y)*dy)/lengthSquared)):0;
+  return Math.hypot(point.x-area.x-dx*t,point.y-area.y-dy*t)<=area.radius;
+ }
+ const distance=Math.hypot(point.x-area.x,point.y-area.y);
+ return distance<=area.radius&&distance>=area.inner;
 }

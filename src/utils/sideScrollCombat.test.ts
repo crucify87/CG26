@@ -87,3 +87,28 @@ test('클리어 후 이동과 출구 전환을 지원하고 출구 신호는 한
  const town=travel({...started(),hero:{...s.hero,x:.7}},.2,-1);
  assert.equal(town.side?.exit,'town');
 });
+
+test('방향 점프는 수평 관성을 유지하고 반대 방향 입력으로 부드럽게 전환한다',()=>{
+ let s=travel(started(),.15,1,true);
+ assert.ok(s.hero.x>2);
+ assert.ok(s.hero.y<7);
+ const before=s.side!.velocityX!;
+ const drifting=travel(s,.05,0,true);
+ assert.ok(drifting.hero.x>s.hero.x);
+ assert.ok(drifting.side!.velocityX!>0);
+ const turning=travel(s,.05,-1,true);
+ assert.ok(turning.side!.velocityX!<before);
+ s=travel(turning,.3,-1,true);
+ assert.ok(s.side!.velocityX!<0);
+});
+
+test('점프 버튼을 일찍 놓으면 낮게 뛰고 착지 후 수직 속도가 멈춘다',()=>{
+ const start=travel(started(),.08,0,true);
+ const short=travel(start,.18,0,false);
+ const full=travel(start,.18,0,true);
+ assert.ok(full.hero.y<short.hero.y);
+ const landed=travel(short,1,0,false);
+ assert.equal(landed.side?.grounded,true);
+ assert.equal(landed.side?.velocityY,0);
+ assert.ok((landed.side?.landedAt??0)>0);
+});

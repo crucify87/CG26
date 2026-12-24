@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {enemyAttackProfile,enemyAttackCells,enemyThreatens} from './enemyAttacks';
+import {enemyAttackProfile,enemyAttackCells,enemyAttackArea,attackAreaContains,enemyThreatens} from './enemyAttacks';
 import {combatStep,createCombat} from './combat';
 import {HUNTING_ZONES} from '../data/voxeraData';
 import {HUNT_STAGES} from './huntWaves';
@@ -54,4 +54,19 @@ test('원거리 지점 공격은 예고한 위치에 고정되고 회피한 캐�
  for(let tick=0;tick<9;tick++)s=combatStep(s,{type:'tick'},stats);
  assert.equal(s.hero.hp,200);
  assert.equal(s.enemies[0].attackCycle,1);
+});
+
+test('횡스크롤 공격은 소수 좌표의 원·고리·직선 궤적으로 판정한다',()=>{
+ const enemy={...bossBattle().enemies[0],x:10.3,y:6.7};
+ const circle=enemyAttackArea(enemy,{x:12,y:6.7});
+ assert.equal(attackAreaContains(circle,{x:12.29,y:6.7}),true);
+ assert.equal(attackAreaContains(circle,{x:12.31,y:6.7}),false);
+ const ring=enemyAttackArea({...enemy,attackCycle:2},{x:12,y:6.7});
+ assert.equal(attackAreaContains(ring,{x:10.3,y:6.7}),false);
+ const line=enemyAttackArea({...enemy,attackCycle:1},{x:12,y:6.7});
+ assert.equal(attackAreaContains(line,{x:11.4,y:7.29}),true);
+ assert.equal(attackAreaContains(line,{x:11.4,y:7.31}),false);
+ const target=enemyAttackArea({...enemy,attackCycle:3},{x:12.2,y:5.9});
+ assert.equal(target.x,12.2);
+ assert.equal(enemyThreatens({...enemy,warningArea:target},{x:12.2,y:5.9}),true);
 });

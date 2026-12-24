@@ -1,7 +1,7 @@
 import {zodiacImage,type AvatarAppearance,type Zodiac} from '../data/avatar';
 import {drawAvatarOutfit} from './avatarOutfits';
 
-export type AvatarMotion='idle'|'walk'|'use'|'kick'|'throw'|'swing'|'dance'|'prepare'|'slash'|'cast'|'hurt'|'evade';
+export type AvatarMotion='idle'|'walk'|'use'|'kick'|'throw'|'swing'|'dance'|'prepare'|'slash'|'cast'|'hurt'|'evade'|'jump';
 const colors={teal:'#28978b',berry:'#924e9b',blue:'#4a77c5',gold:'#d2a238',ink:'#485368',rose:'#d9829c'};
 const hairColors={brown:'#633e34',black:'#343044',silver:'#b8bbc9',auburn:'#a9533d',blond:'#d9a866'};
 const fur:Record<Zodiac,string>={mouse:'#aaa7b6',ox:'#bc8a60',tiger:'#e8a34d',rabbit:'#eee0ca',dragon:'#6ca88a',snake:'#64a79f',horse:'#a9734e',sheep:'#e8dfd4',monkey:'#b9896e',rooster:'#daa44b',dog:'#c69c6f',pig:'#f2aeb0'};
@@ -197,7 +197,7 @@ const FEET=[[.346,.652],[.394,.597],[.286,.708]] as const;
 
 export function paintAvatar(ctx:CanvasRenderingContext2D,appearance:AvatarAppearance,head:HTMLImageElement,size:number,motion:AvatarMotion='idle',elapsed=0,portrait=false,still=false){
  const time=still?0:elapsed;
- const stride=motion==='walk'?Math.sin(time*11):motion==='kick'?Math.sin(Math.min(1,time/.48)*Math.PI):0;
+ const stride=motion==='walk'?Math.sin(time*11):motion==='jump'?.72:motion==='kick'?Math.sin(Math.min(1,time/.48)*Math.PI):0;
  const action=['use','throw','swing','slash','cast','kick'].includes(motion);
  const beat=motion==='dance'?Math.sin(time*Math.PI*4):0;
  const reach=action?Math.sin(Math.min(1,time/.52)*Math.PI):beat*.3;

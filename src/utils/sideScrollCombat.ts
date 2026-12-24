@@ -81,7 +81,7 @@ function hazardHit(battle:CombatState,fall:boolean):CombatState{
  const hero={...battle.hero,hp:Math.max(0,battle.hero.hp-amount),...(fall?{x:2,y:7}:{})};
  const text=fall?'낭떠러지에 떨어졌습니다. 입구로 복귀합니다.':'함정 피해! 점프로 넘어가세요.';
  return {...battle,hero,status:hero.hp===0?'defeated':battle.status,sequence:battle.sequence+1,
-  side:{...side,velocityY:fall?0:side.velocityY,grounded:fall||side.grounded,hazardReady:battle.clock+1000},
+  side:{...side,velocityY:fall?0:side.velocityY,velocityX:fall?0:side.velocityX,grounded:fall||side.grounded,hazardReady:battle.clock+1000},
   effects:[...battle.effects,{id:battle.sequence+1,x:hero.x,y:hero.y,text:'-'+amount,type:'hurt',at:battle.clock}],
   log:[text,...battle.log].slice(0,4)};
 }
@@ -91,14 +91,27 @@ export function advanceSideCombat(previous:CombatState,seconds:number,axis:numbe
  let battle=previous;
  const {platforms,traps}=sideTerrain(previous.side.zoneId);
  let remaining=Math.max(0,Math.min(.25,seconds));
- while(remaining>0&&['fighting','victory'].includes(battle.status)){
+ while(remaining>1e-8&&['fighting','victory'].includes(battle.status)){
   const dt=Math.min(remaining,1/120);
   const side={...battle.side!};
-  if(jump&&!side.jumpHeld&&side.grounded){side.velocityY=-SIDE_WORLD.jump;side.grounded=false;}
+  const time=(side.simulationTime??0)+dt;
+  side.simulationTime=time;
+  if(side.grounded)side.lastGrounded=time;
+  if(jump&&!side.jumpHeld)side.jumpBufferUntil=time+.12;
+  if((side.jumpBufferUntil??0)>time&&(side.grounded||time-(side.lastGrounded??-1)<.09)){
+   side.velocityY=-SIDE_WORLD.jump;side.grounded=false;side.lastGrounded=-1;side.jumpBufferUntil=0;
+  }
+  if(!jump&&side.jumpHeld&&side.velocityY<-4)side.velocityY=-4;
   side.jumpHeld=jump;
   const direction=Math.sign(axis);
   if(direction)side.facing=direction;
-  const moved=moveBody(battle.hero.x,battle.hero.y,side.velocityY,direction,dt,platforms);
+  const velocityX=side.velocityX??0;
+  const target=direction*SIDE_WORLD.speed;
+  const acceleration=side.grounded?26:direction?15:1.8;
+  side.velocityX=velocityX+Math.max(-acceleration*dt,Math.min(acceleration*dt,target-velocityX));
+  const moved=moveBody(battle.hero.x,battle.hero.y,side.velocityY,side.velocityX/SIDE_WORLD.speed,dt,platforms);
+  if(Math.abs(moved.x-battle.hero.x)<.00001)side.velocityX=0;
+  if(moved.grounded&&!side.grounded)side.landedAt=time;
   side.velocityY=moved.velocityY;side.grounded=moved.grounded;side.tickRemainder+=dt*1000;
   battle={...battle,hero:{...battle.hero,x:moved.x,y:moved.y},side,
    moveAt:direction?battle.clock+125:battle.moveAt,
@@ -120,7 +133,7 @@ export function advanceSideCombat(previous:CombatState,seconds:number,axis:numbe
      movedAt:chasing?battle.clock:enemy.movedAt};
    })};
   if(moved.y>9){
-   battle=battle.status==='victory'?{...battle,hero:{...battle.hero,x:2,y:7},side:{...battle.side!,velocityY:0,grounded:true}}:hazardHit(battle,true);
+   battle=battle.status==='victory'?{...battle,hero:{...battle.hero,x:2,y:7},side:{...battle.side!,velocityY:0,velocityX:0,grounded:true}}:hazardHit(battle,true);
   }
   else if(battle.status==='fighting'&&traps.some(trap=>trapActive(trap,battle.clock)&&moved.y>=(trap.kind==='pulse'?5.3:6.35)&&moved.x+.28>trap.x&&moved.x-.28<trap.x+trap.width)){
    battle=hazardHit(battle,false);

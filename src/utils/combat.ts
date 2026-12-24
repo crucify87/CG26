@@ -1,7 +1,7 @@
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import type {CombatSkillId} from '../data/combatSkills';
-import {enemyAttackProfile,enemyAttackCells,enemyThreatens} from './enemyAttacks';
+import {enemyAttackProfile,enemyAttackCells,enemyAttackArea,enemyThreatens,type EnemyAttackArea} from './enemyAttacks';
 import { HUNT_STAGES, waveMonsters } from './huntWaves';
 import type { HuntingZone, MonsterInfo } from '../types/voxera';
 
@@ -9,10 +9,10 @@ export const FIELD = { width: 9, height: 7 };
 export const SKILL_COST = 25;
 export type Position = { x: number; y: number };
 export type CombatStats = { atk: number; def: number; crit: number; maxHp?:number; maxMp?:number };
-export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
+export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];warningArea?:EnemyAttackArea;attackArea?:EnemyAttackArea;attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   difficulty?:HuntDifficulty;
-  side?:{zoneId:number;velocityY:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;exit?:'town'|'next'};
+  side?:{zoneId:number;velocityY:number;velocityX?:number;simulationTime?:number;lastGrounded?:number;jumpBufferUntil?:number;landedAt?:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;exit?:'town'|'next'};
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
   clock: number; cooldown: number; moveAt: number; potions: number; wave: number;
@@ -117,10 +117,13 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
             enemy.x=destination.x;enemy.y=destination.y;enemy.movedAt=state.clock;enemy.travelMs=250;
           }
         }
-        enemy.attackAt=state.clock; enemy.warning = false;enemy.attackCells=enemy.warningCells;enemy.warningCells=undefined;enemy.attackCycle=(enemy.attackCycle??0)+1;
+        enemy.attackAt=state.clock; enemy.warning = false;enemy.attackArea=enemy.warningArea;enemy.warningArea=undefined;enemy.attackCells=enemy.warningCells;enemy.warningCells=undefined;enemy.attackCycle=(enemy.attackCycle??0)+1;
         enemy.nextAction = state.clock + Math.round(profile.cooldown*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo);
       } else if (distance(enemy, state.hero) <= profile.range) {
-        enemy.warning = true;enemy.warningCells=enemyAttackCells(enemy,state.hero,state.side?{width:36,height:9}:undefined);enemy.attackTarget={x:state.hero.x,y:state.hero.y};
+        enemy.warning = true;
+        if(state.side)enemy.warningArea=enemyAttackArea(enemy,state.hero);
+        else enemy.warningCells=enemyAttackCells(enemy,state.hero);
+        enemy.attackTarget={x:state.hero.x,y:state.hero.y};
         enemy.nextAction = state.clock + Math.max(250,Math.round(profile.windup*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo));
       } else {
         if(state.side){enemy.nextAction=state.clock+125;continue;}
