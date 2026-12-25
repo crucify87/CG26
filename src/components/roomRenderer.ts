@@ -132,13 +132,14 @@ export function drawRoom(ctx:CanvasRenderingContext2D,width:number,height:number
   ctx.drawImage(resident.image,resident.frame*w,resident.row*h,w,h,-size/2,-size,size,size);
   ctx.restore();
  };
- let drewResident=false;
- for(const face of painted){
-  if(feet&&!drewResident&&face.depth>feet.depth){drawResident();drewResident=true;}
+ const inFront=new Set(objects.filter(object=>feet&&project([object.x,0,object.y]).depth>feet.depth).map(object=>object.id));
+ const drawFace=(face:PaintedFace)=>{
   fill(ctx,face.points,face.color);
   ctx.strokeStyle=face.color;ctx.lineWidth=.65;ctx.stroke();
- }
- if(!drewResident)drawResident();
+ };
+ for(const face of painted)if(!inFront.has(face.id!))drawFace(face);
+ drawResident();
+ for(const face of painted)if(inFront.has(face.id!))drawFace(face);
  return painted;
 }
 
