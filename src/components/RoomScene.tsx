@@ -17,7 +17,7 @@ type Props={
  living:boolean;
  command:{id:string;nonce:number}|null;
  onSelect:(id:string)=>void;
- onPlace:(id:string,point:Pick<DecorPlacement,'x'|'y'>,commit:boolean)=>void;
+ onPlace:(id:string,point:Pick<DecorPlacement,'x'|'y'>,commit:boolean,useSnap?:boolean)=>void;
  onUse:(id:string)=>void;
  onCancel:()=>void;
 };
@@ -35,6 +35,9 @@ export function RoomScene(props:Props){
  const resident=useRef(createResident());
  const command=useRef<Props['command']>(null);
  useEffect(()=>{repaint.current=true;},[props,camera]);
+ useEffect(()=>{
+  if(props.editing&&props.selected)canvas.current?.focus({preventScroll:true});
+ },[props.editing,props.selected]);
  useEffect(()=>{
   if(!props.avatar)return;
   const head=getAvatarHead(props.avatar.species),outfit=getAvatarOutfit(props.avatar.outfit);
@@ -109,6 +112,7 @@ export function RoomScene(props:Props){
  const rotate=(delta:number)=>setCamera(value=>({...value,angle:(value.angle+delta)%(2*Math.PI)}));
  const down=(event:PointerEvent<HTMLCanvasElement>)=>{
   if(event.button!==0)return;
+  event.currentTarget.focus({preventScroll:true});
   const start=point(event);
   const id=orbitMode?undefined:roomObjectAt(hits.current,start);
   const location=floor(start);
@@ -153,7 +157,24 @@ export function RoomScene(props:Props){
    <label>높이<input type="range" min=".27" max="1.15" step=".04" value={camera.pitch} onChange={e=>setCamera(value=>({...value,pitch:Number(e.target.value)}))}/></label>
   </div>
   <canvas ref={canvas} className={'room-3d-canvas'+(orbitMode?' orbit-mode':'')} aria-label="회전 가능한 3D 인테리어 공간" tabIndex={0}
-   onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rotate(e.key==='ArrowLeft'?-.15:.15);}}}
+   onKeyDown={event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    const directions:Record<string,Point2>={ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0},ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1}};
+    const direction=directions[event.key];
+    if(!direction)return;
+    const item=props.items.find(entry=>entry.id===props.selected);
+    if(props.editing&&item){
+     event.preventDefault();
+     const position=props.layout[item.id]??item.position;
+     const projection=roomProjection(size.current.width,size.current.height,camera);
+     const screen=projection.project([position.x*100,0,position.y*100]);
+     const step=projection.scale*(event.shiftKey?1:.25);
+     const [x,,y]=projection.floor({x:screen.x+direction.x*step,y:screen.y+direction.y*step});
+     props.onPlace(item.id,{x:x/100,y:y/100},true,false);
+    }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+     event.preventDefault();rotate(event.key==='ArrowLeft'?-.15:.15);
+    }
+   }}
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{gesture.current=null;props.onCancel();}}
   />
  </div>;

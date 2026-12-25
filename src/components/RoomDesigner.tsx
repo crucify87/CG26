@@ -38,7 +38,7 @@ export function RoomDesigner({initialCatalog=true}:{initialCatalog?:boolean}){
  const select=(id:string)=>{
   if(selected!==id)setDraft(null);
   setSelected(id);setEditing(true);
-  setMessage('소품을 드래그하거나 원하는 바닥 위치를 누르세요.');
+  setMessage('방향키로 미세 조정 · Shift+방향키로 크게 이동 · 드래그로 자유 배치');
  };
  const place=(id:string,point:Pick<DecorPlacement,'x'|'y'>,commit:boolean,useSnap=snap)=>{
   const entry=DECOR_ITEMS.find(candidate=>candidate.id===id);
@@ -73,6 +73,7 @@ export function RoomDesigner({initialCatalog=true}:{initialCatalog?:boolean}){
   </div>
   <RoomScene avatar={state.avatarAppearance} items={DECOR_ITEMS} layout={layout} editing={editing} selected={selected} living={living} command={command} onSelect={select} onPlace={place} onUse={useItem} onCancel={()=>setDraft(null)}/>
   {editing&&<div className="room-layout-controls">
+   <p>소품 선택 후 방향키로 미세 조정 · Shift+방향키로 크게 이동 · 위치 자동 저장</p>
    <label className="room-grid-snap"><input type="checkbox" checked={snap} onChange={event=>setSnap(event.target.checked)}/> 격자에 맞추기</label>
    <label>배치된 소품<select value={position?selected??'':''} onChange={event=>event.target.value?select(event.target.value):setSelected(null)}>
     <option value="">소품 선택</option>{placed.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
