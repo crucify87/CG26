@@ -119,7 +119,7 @@ export function drawRoom(ctx:CanvasRenderingContext2D,width:number,height:number
  const drawResident=()=>{
   if(!resident||!feet)return;
   if(resident.avatar){
-   const size=scale*16;
+   const size=scale*24;
    ctx.save();ctx.translate(feet.x,feet.y);ctx.scale(resident.facing,1);ctx.translate(-size/2,-size*.94);
    paintAvatar(ctx,resident.avatar,getAvatarHead(resident.avatar.species),size,resident.row===1?'use':resident.animated?'walk':'idle',resident.row===1?(resident.time??0)%1.25:resident.time);
    ctx.restore();return;
@@ -127,7 +127,7 @@ export function drawRoom(ctx:CanvasRenderingContext2D,width:number,height:number
   if(!resident.image.complete||!resident.image.naturalWidth)return;
   const columns=resident.animated?6:4,rows=resident.animated?3:2;
   const w=resident.image.naturalWidth/columns,h=resident.image.naturalHeight/rows;
-  const size=scale*14;
+  const size=scale*28;
   ctx.save();ctx.translate(feet.x,feet.y);ctx.scale(resident.facing,1);
   ctx.drawImage(resident.image,resident.frame*w,resident.row*h,w,h,-size/2,-size,size,size);
   ctx.restore();
