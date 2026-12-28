@@ -12,7 +12,13 @@ import { GearImage } from '../components/GearImage';
 import { ALL_GEAR,HUNTING_ZONES } from '../data/voxeraData';
 import { EquipmentPanel } from '../components/EquipmentPanel';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
+import {dungeonChallenge,ENDGAME_START_ID} from '../data/huntEndgame';
 
+const zoneGroups=[
+  {label:'Lv.1–100',zones:HUNTING_ZONES.slice(0,ENDGAME_START_ID)},
+  {label:'Lv.110–150',zones:HUNTING_ZONES.slice(ENDGAME_START_ID,ENDGAME_START_ID+5)},
+  {label:'Lv.160–200',zones:HUNTING_ZONES.slice(ENDGAME_START_ID+5)},
+];
 
 export function MonsterHuntView() {
   const { state, profile, hunterStats, recordMonsterKill,setActiveView } = useVoxera();
@@ -29,7 +35,9 @@ export function MonsterHuntView() {
       {<div className="lg:col-span-12"><ForestArtPreview ready={art.ready} status={art.status} retry={art.retry}/></div>}
       <div className="lg:col-span-12 hunt-zone-picker"><label>이동할 사냥터
         <select value={zoneIdx} onChange={event=>handleSelectZone(Number(event.target.value))}>
-          {HUNTING_ZONES.map(entry=><option key={entry.id} value={entry.id}>{entry.name} · Lv.{HUNT_STAGES[entry.id].level}</option>)}
+          {zoneGroups.map(group=><optgroup key={group.label} label={group.label}>
+            {group.zones.map(entry=><option key={entry.id} value={entry.id}>{entry.name} · Lv.{HUNT_STAGES[entry.id].level}</option>)}
+          </optgroup>)}
         </select>
       </label>
       <label>난이도
@@ -37,7 +45,9 @@ export function MonsterHuntView() {
           {Object.entries(HUNT_DIFFICULTIES).map(([id,entry])=><option key={id} value={id}>{entry.name}</option>)}
         </select>
       </label>
-      <p className="text-xs">몬스터 체력 ×{setting.hp} · 공격력 ×{setting.attack} · 골드·경험치 ×{setting.reward} · 회복 물약 {setting.potions}개<br/>난이도를 변경하면 선택한 지역의 첫 웨이브부터 시작합니다.</p>
+      <p className="text-xs">몬스터 체력 ×{setting.hp} · 공격력 ×{setting.attack} · 골드·경험치 ×{setting.reward} · 회복 물약 {setting.potions}개<br/>
+        {dungeonChallenge(zone.id)>0&&<>{zone.diff} · 권장 레벨이 오를수록 공격 예고가 짧아지고 함정이 까다로워집니다.<br/></>}
+        난이도를 변경하면 선택한 지역의 첫 웨이브부터 시작합니다.</p>
       </div>
       <div className="lg:col-span-7">
         <div className="forest-render-controls" role="group" aria-label="전투 방식">

@@ -1,4 +1,5 @@
 import type {AvatarAppearance} from '../data/avatar';
+import type {EndgameMonsterKind} from '../data/huntEndgame';
 import type { DecorLayout } from '../utils/decor';
 export type AppView = 'studio' | 'company' | 'myhouse' | 'hunt' | 'wallet' | 'trophies' | 'companyTrophies' | 'gameWallet' | 'hr';
 
@@ -27,7 +28,7 @@ export interface MonsterInfo {
     | 'cloudram' | 'skymanta' | 'rook' | 'thunderbird' | 'toadstool' | 'mantis' | 'caveslug' | 'mycelia'
     | 'orbeye' | 'comethare' | 'orbitserpent' | 'eclipsearchon'
     | 'thornhog' | 'petalmantis' | 'briarfae' | 'thornstag'
-    | 'gearmouse' | 'cogknight' | 'hourglassowl' | 'clocklion';
+    | 'gearmouse' | 'cogknight' | 'hourglassowl' | 'clocklion' | EndgameMonsterKind;
   attack: number;
   tier: string;
   name: string;

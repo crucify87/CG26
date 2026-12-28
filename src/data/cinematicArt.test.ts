@@ -18,7 +18,7 @@ test('all hunting regions have distinct local cinematic backgrounds and sprite c
 });
 
 test('expansion regions provide unique monsters, bosses and gear and load only their active art',()=>{
- assert.equal(EXPANSION_ZONES.length,7);
+ assert.equal(EXPANSION_ZONES.length,17);
  const kinds=new Set(HUNTING_ZONES.slice(0,4).flatMap(zone=>[
   ...zone.monsters.map(monster=>monster.kind),HUNT_STAGES[zone.id].boss.kind,
  ]));

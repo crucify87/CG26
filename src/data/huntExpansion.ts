@@ -1,6 +1,12 @@
 import type {GearItem,GearSlot,HuntingZone,MonsterInfo} from '../types/voxera';
+import {ENDGAME_REGIONS,dungeonChallenge,type EndgameMonsterKind} from './huntEndgame';
 
-const REGIONS = [
+type Region = {
+ key:string;name:string;level:number;waves:number;particle:string;light:string;atmosphere:string;story:string;bossSkill:string;range:number;
+ enemies:readonly (readonly [MonsterInfo['kind'],string])[];
+ gear:readonly (readonly [string,GearSlot,string,number,number,number,string?])[];
+};
+const REGIONS:readonly Region[] = [
  {
   key:'sand',name:'황금 모래 왕릉',level:40,waves:6,particle:'sand',light:'#f5bd66',
   atmosphere:'사암 기둥 · 황금 모래 · 왕의 석관',story:'모래벌레를 피해 석관으로 접근하세요. 스핑크스가 모래 폭풍을 모으면 범위 밖으로 이동하세요.',
@@ -50,25 +56,40 @@ const REGIONS = [
   enemies:[['gearmouse','황동 태엽 쥐'],['cogknight','구리 톱니 기사'],['hourglassowl','모래시계 부엉이'],['clocklion','시간 군주 크로노 사자']],
   gear:[['gear_hammer','weapon','태엽 분쇄 전쟁 망치',192,37,24],['clock_boots','boots','진자 강철 부츠',46,86,19],['hourglass_amulet','necklace','영원의 모래시계',98,84,32]],
  },
-] as const satisfies readonly {
- key:string;name:string;level:number;waves:number;particle:string;light:string;atmosphere:string;story:string;bossSkill:string;range:number;
- enemies:readonly (readonly [MonsterInfo['kind'],string])[];
- gear:readonly (readonly [string,GearSlot,string,number,number,number])[];
-}[];
+ ...ENDGAME_REGIONS.map((region,i):Region=>{
+  const [lootName,slot]=region.loot;
+  const [atk,def,crit]=slot==='weapon'?[225+i*14,45+i*4,27+i]:
+   slot==='shield'||slot==='helmet'?[48+i*6,118+i*9,24+i]:[108+i*8,95+i*6,33+i];
+  return {
+   ...region,level:110+i*10,waves:10+Math.floor(i/2),range:3.5+i*.12,
+   enemies:(['charge','guard','caster','boss'] as const).map((role,j)=>[
+    `${region.key}_${role}` as EndgameMonsterKind,region.monsters[j],
+   ]),
+   gear:[
+    ['hammer','weapon',region.name+'의 강화 태엽 망치',202+i*12,39+i*3,24+i,'hunt_clock_gear_hammer'],
+    ['boots','boots',region.name+'의 강화 강철 부츠',50+i*5,91+i*7,20+i,'hunt_clock_clock_boots'],
+    ['legend',slot,lootName,atk,def,crit],
+   ],
+  };
+ }),
+];
 
 const gearId=(key:string,name:string)=>'hunt_'+key+'_'+name;
 const slots:Record<GearSlot,string>={weapon:'무기',shield:'방패',helmet:'투구',armor:'방어구',necklace:'목걸이',boots:'신발',belt:'벨트',ring:'반지'};
-export const EXPANSION_GEAR:GearItem[]=REGIONS.flatMap(region=>region.gear.map(([id,slot,name,atk,def,crit],index)=>({
+export const EXPANSION_GEAR:GearItem[]=REGIONS.flatMap(region=>region.gear.map(([id,slot,name,atk,def,crit,icon],index)=>({
  id:gearId(region.key,id),slot,name,atk,def,crit,
  kind:(index===2?'전설 ':'지역 ')+slots[slot],rarity:index===2?'legendary' as const:undefined,
  stat:'공격 +'+atk+' · 방어 +'+def+' · 치명 +'+crit+'%',
- image:'/hunting/loot/'+gearId(region.key,id)+'.webp',
+ image:'/hunting/loot/'+(icon??gearId(region.key,id))+'.webp',
 })));
 export const EXPANSION_ZONES=REGIONS.map((region,i)=>{
+ const challenge=dungeonChallenge(i+4);
+ const strength=1+challenge*.045;
  const monsters=region.enemies.slice(0,3).map(([kind,name],j):MonsterInfo=>({
-  kind,name,tier:'STAGE '+(i+5)+'-'+(j+1),attack:42+i*6+j*3,maxHp:455+i*130+j*85,reward:1600+i*600+j*220,
+  kind,name,tier:'STAGE '+(i+5)+'-'+(j+1),attack:Math.round((42+i*6+j*3)*strength),
+  maxHp:Math.round((455+i*130+j*85)*strength),reward:1600+i*600+j*220,
  }));
- const zone:HuntingZone={id:i+4,name:region.name,diff:'고급',levelLabel:'권장 Lv.'+region.level,
+ const zone:HuntingZone={id:i+4,name:region.name,diff:challenge?'심화 '+challenge+'단계':'고급',levelLabel:'권장 Lv.'+region.level,
   dropHint:region.gear.slice(0,2).map(entry=>slots[entry[1]]).join(' · ')+' 드롭',
   img:'/hunting/cinematic/'+region.key+'-arena-v1.webp',monsters,
   drops:region.gear.slice(0,2).map(([id])=>gearId(region.key,id)),
@@ -77,7 +98,7 @@ export const EXPANSION_ZONES=REGIONS.map((region,i)=>{
  return {
   zone,region,
   atlas:'/hunting/cinematic/'+region.key+'-monsters-v1.webp',
-  stage:{level:region.level,waves:region.waves,boss:{kind,name,maxHp:1850+i*520,attack:58+i*8,reward:8300+i*2500},legend:gearId(region.key,region.gear[2][0])},
+  stage:{level:region.level,waves:region.waves,boss:{kind,name,maxHp:Math.round((1850+i*520)*strength),attack:Math.round((58+i*8)*strength),reward:8300+i*2500},legend:gearId(region.key,region.gear[2][0])},
   theme:{eyebrow:region.name,atmosphere:region.atmosphere,story:region.story,bossSkill:region.bossSkill,particle:region.particle},
  };
 });

@@ -8,8 +8,8 @@ export function enemyAttackProfile(enemy:Attacker){
  const custom=expandedAttacks.get(enemy.info.kind);
  const names:Partial<Record<MonsterInfo['kind'],string>>={golem:'대지 강타',yeti:'서리 폭발',robot:'전자기 충격',dragon:'용염 폭발'};
  const ranges:Partial<Record<MonsterInfo['kind'],number>>={golem:2,yeti:2.3,robot:2.5,dragon:2.8};
- const ranged=['wisp','robot','imp','jelly','rook','toadstool','orbeye','briarfae','hourglassowl'].includes(enemy.info.kind);
- const charging=['wolf','jackal','sandworm','moray','mantis','comethare','thornhog','petalmantis','gearmouse'].includes(enemy.info.kind);
+ const ranged=enemy.info.kind.endsWith('_caster')||['wisp','robot','imp','jelly','rook','toadstool','orbeye','briarfae','hourglassowl'].includes(enemy.info.kind);
+ const charging=enemy.info.kind.endsWith('_charge')||['wolf','jackal','sandworm','moray','mantis','comethare','thornhog','petalmantis','gearmouse'].includes(enemy.info.kind);
  const cycle=enemy.attackCycle??0;
  const pattern: 'circle'|'line'|'ring'|'target'=boss?(['circle','line','ring','target'] as const)[cycle%4]:ranged?'target':charging?'line':'circle';
  const baseName=boss?custom?.name||names[enemy.info.kind]||'광역 강타':'근접 강타';

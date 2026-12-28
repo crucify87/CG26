@@ -2,13 +2,14 @@ import type {HuntingZone} from '../types/voxera';
 import type {HuntDifficulty} from '../data/huntDifficulty';
 import {combatStep,createCombat,distance,type CombatAction,type CombatState,type CombatStats,type Enemy} from './combat';
 import {HUNT_STAGES} from './huntWaves';
+import {dungeonChallenge} from '../data/huntEndgame';
 import {COMBAT_SKILLS,type CombatSkillId} from '../data/combatSkills';
 import {enemyThreatens} from './enemyAttacks';
 
 export const DEFAULT_HUNT_MODE='side' as const;
 export const SIDE_WORLD={width:36,height:9,view:14,gravity:23,speed:4.5,jump:9.5};
 export type SidePlatform={x:number;y:number;width:number;height:number;kind:'ground'|'ledge'|'crate'};
-export type SideTrap={x:number;width:number;kind:'spikes'|'pulse';phase:number};
+export type SideTrap={x:number;width:number;kind:'spikes'|'pulse';phase:number;recovery?:number};
 export function sideTerrain(zoneId:number){
  const offset=(zoneId%3)*.5;
  const platforms:SidePlatform[]=[
@@ -28,10 +29,19 @@ export function sideTerrain(zoneId:number){
   {x:27.8,width:1.3,kind:'spikes',phase:0},
   {x:32.8,width:1.3,kind:'pulse',phase:zoneId*410},
  ];
+ const challenge=dungeonChallenge(zoneId);
+ if(challenge>=4)traps.push({x:11.6,width:1.15,kind:'pulse',phase:1300+zoneId*170});
+ if(challenge>=8)traps.push({x:29.9,width:1.2,kind:'pulse',phase:1400+zoneId*210});
+ for(const trap of traps)if(trap.kind==='pulse')trap.recovery=1300-challenge*50;
  return {platforms,traps};
 }
+export function trapPhase(trap:SideTrap,clock:number):'idle'|'warning'|'active'{
+ if(trap.kind==='spikes')return 'active';
+ const cycle=(clock+trap.phase)%2600,recovery=trap.recovery??1300;
+ return cycle>=recovery?'active':cycle>=recovery-400?'warning':'idle';
+}
 export function trapActive(trap:SideTrap,clock:number){
- return trap.kind==='spikes'||(clock+trap.phase)%2600>=1300;
+ return trapPhase(trap,clock)==='active';
 }
 export function trapBounds(trap:SideTrap){
  const height=trap.kind==='spikes'?.65:1.7;
@@ -130,6 +140,11 @@ export function sideAutoDecision(battle:CombatState):SideAutoDecision{
  const cast=(skillId:CombatSkillId,reason:string):SideAutoDecision=>({axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'cast',skillId},reason});
  if(hp<.30&&battle.potions>0)return {axis:0,jump:!side.grounded&&side.jumpHeld,action:{type:'potion'},reason:'체력 회복 물약'};
  if(hp<.58&&can('heal'))return cast('heal','치유의 빛');
+ const groundTrap=dungeonChallenge(side.zoneId)>0&&sideTerrain(side.zoneId).traps.find(trap=>trapTouches(trap,hero,battle.clock));
+ if(groundTrap){
+  const axis=Math.sign(hero.x-(groundTrap.x+groundTrap.width/2))||1;
+  return {axis,jump:side.grounded?!side.jumpHeld:side.jumpHeld,reason:'작동 중인 함정에서 이탈'};
+ }
  const range=distance(target,hero),near=enemies.filter(e=>distance(e,hero)<=3.3);
  const threatened=enemies.some(e=>e.warning&&enemyThreatens(e,hero));
  if((threatened||target.info.boss||near.length>2)&&battle.shieldUntil<=battle.clock&&hp<.88&&can('guard'))return cast('guard','수호 장벽으로 피해 감소');

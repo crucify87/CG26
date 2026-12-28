@@ -36,8 +36,8 @@ export const CinematicSprite=memo(function CinematicSprite({kind,attack,walking=
   size='300% 200%';position=phase==='cast'?'100% 100%':'0% 0%';
  }else if(expansion||regionalRow||motion!=='idle'||floating){
   source=expansion?.src||(regionalRow?CINEMATIC_ART.otherMonsters:CINEMATIC_ART.monsterMotion);
-  size=regionalRow?'400% 800%':'400% 400%';
-  const column=motion==='windup'?'66.666667%':motion==='strike'?'100%':'0%';
+  size=expansion?.singlePose?'100% 400%':regionalRow?'400% 800%':'400% 400%';
+  const column=expansion?.singlePose?'0%':motion==='windup'?'66.666667%':motion==='strike'?'100%':'0%';
   position=column+' '+row;
  }else{
   source=CINEMATIC_ART.monsters;size='200% 200%';position=FOREST_SPRITE_POSITION[kind];

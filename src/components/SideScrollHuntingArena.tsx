@@ -2,7 +2,7 @@ import {useEffect,useId,useRef,useState,type CSSProperties,type KeyboardEvent} f
 import type {AvatarAppearance} from '../data/avatar';
 import type {GearItem,HuntingZone} from '../types/voxera';
 import {type CombatAction,type CombatState,type CombatStats} from '../utils/combat';
-import {createSideCombat,advanceSideCombat,sideAutoDecision,sideCombatAction,collectNewSideKills,SIDE_WORLD,sideTerrain,trapActive,trapBounds} from '../utils/sideScrollCombat';
+import {createSideCombat,advanceSideCombat,sideAutoDecision,sideCombatAction,collectNewSideKills,SIDE_WORLD,sideTerrain,trapPhase,trapBounds} from '../utils/sideScrollCombat';
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
 import {HUNT_STAGES,rollHuntDrop} from '../utils/huntWaves';
@@ -166,8 +166,8 @@ export function SideScrollHuntingArena({zone,stats,difficulty,playerName,avatar,
      style={{...sidePosition(platform.x,platform.y),width:platform.width/SIDE_WORLD.width*100+'%',height:platform.height/SIDE_WORLD.height*100+'%'}}><i/></div>)}
     {terrain.traps.map((trap,i)=>{
      const bounds=trapBounds(trap);
-     const active=battle.status!=='victory'&&trapActive(trap,battle.clock);
-     const warning=battle.status!=='victory'&&trap.kind==='pulse'&&!active&&(battle.clock+trap.phase)%2600>=900;
+     const phase=battle.status==='victory'?'idle':trapPhase(trap,battle.clock);
+     const active=phase==='active',warning=phase==='warning';
      const label=trap.kind==='spikes'?'가시 함정':active?'분출 함정 · 작동 중':warning?'분출 함정 · 곧 분출':'분출 함정 · 대기';
      return <div key={i} className={'side-trap '+trap.kind+(active?' active':warning?' warning':'')}
       style={{...sidePosition(bounds.x,7),width:bounds.width/SIDE_WORLD.width*100+'%',height:bounds.height/SIDE_WORLD.height*100+'%'}} aria-label={label}>

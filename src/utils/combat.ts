@@ -1,5 +1,6 @@
 import {COMBAT_SKILLS} from '../data/combatSkills';
 import {HUNT_DIFFICULTIES,type HuntDifficulty} from '../data/huntDifficulty';
+import {dungeonChallenge} from '../data/huntEndgame';
 import type {CombatSkillId} from '../data/combatSkills';
 import {enemyAttackProfile,enemyAttackCells,enemyAttackArea,enemyThreatens,type EnemyAttackArea} from './enemyAttacks';
 import { HUNT_STAGES, waveMonsters } from './huntWaves';
@@ -12,6 +13,7 @@ export type CombatStats = { atk: number; def: number; crit: number; maxHp?:numbe
 export type Enemy = Position & { id: number; info: MonsterInfo; hp: number; maxHp: number; nextAction: number; warning: boolean; warningCells?:Position[];warningArea?:EnemyAttackArea;attackArea?:EnemyAttackArea;attackCells?:Position[];attackCycle?:number;attackTarget?:Position; velocityY?:number; slowUntil?:number; movedAt?:number; travelMs?:number; attackAt?:number };
 export type CombatState = {
   difficulty?:HuntDifficulty;
+  regionalTempo?:number;
   side?:{zoneId:number;velocityY:number;velocityX?:number;simulationTime?:number;lastGrounded?:number;jumpBufferUntil?:number;landedAt?:number;grounded:boolean;jumpHeld:boolean;tickRemainder:number;hazardReady:number;facing:number;resumeVictory?:boolean;exit?:'town'|'next'};
   hero: Position & { hp: number; mp: number; maxHp:number; maxMp:number }; enemies: Enemy[];
   status: 'ready' | 'fighting' | 'paused' | 'victory' | 'defeated';
@@ -30,7 +32,7 @@ export function createCombat(zone: HuntingZone, wave = 1, stats?:CombatStats,dif
   const maxHp=stats?.maxHp||200,maxMp=stats?.maxMp||100;
   const setting=HUNT_DIFFICULTIES[difficulty];
   return {
-    difficulty,
+    difficulty,regionalTempo:1-dungeonChallenge(zone.id)*.018,
     hero: { x: 2, y: 3, hp: maxHp, mp: maxMp, maxHp, maxMp },
     enemies: waveMonsters(zone,wave).map((monster, id) => {
       const info={...monster,attack:Math.round(monster.attack*setting.attack),reward:Math.round(monster.reward*setting.reward)};
@@ -101,6 +103,7 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
     if (state.enemies.every(e => e.hp === 0)) { state.status = 'victory'; log(state, '사냥 완료! 모든 몬스터를 처치했습니다.'); }
   } else if (action.type === 'tick') {
     state.clock += 125;
+    const tempo=HUNT_DIFFICULTIES[state.difficulty??'low'].tempo*(state.regionalTempo??1);
     if (state.clock % 1000 === 0) state.hero.mp = Math.min(maxMp, state.hero.mp + 1);
     for (const enemy of state.enemies) {
       if (enemy.hp === 0 || enemy.nextAction > state.clock) continue;
@@ -118,13 +121,13 @@ export function combatStep(previous: CombatState, action: CombatAction, stats: C
           }
         }
         enemy.attackAt=state.clock; enemy.warning = false;enemy.attackArea=enemy.warningArea;enemy.warningArea=undefined;enemy.attackCells=enemy.warningCells;enemy.warningCells=undefined;enemy.attackCycle=(enemy.attackCycle??0)+1;
-        enemy.nextAction = state.clock + Math.round(profile.cooldown*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo);
+        enemy.nextAction = state.clock + Math.round(profile.cooldown*tempo);
       } else if (distance(enemy, state.hero) <= profile.range) {
         enemy.warning = true;
         if(state.side)enemy.warningArea=enemyAttackArea(enemy,state.hero);
         else enemy.warningCells=enemyAttackCells(enemy,state.hero);
         enemy.attackTarget={x:state.hero.x,y:state.hero.y};
-        enemy.nextAction = state.clock + Math.max(250,Math.round(profile.windup*HUNT_DIFFICULTIES[state.difficulty??'low'].tempo));
+        enemy.nextAction = state.clock + Math.max(250,Math.round(profile.windup*tempo));
       } else {
         if(state.side){enemy.nextAction=state.clock+125;continue;}
         const dx = Math.sign(state.hero.x - enemy.x), dy = Math.sign(state.hero.y - enemy.y);

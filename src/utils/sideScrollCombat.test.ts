@@ -170,9 +170,13 @@ test('side-scroll is the default; a starter character auto-clears low and medium
 });
 test('auto traversal crosses terrain and defeats bosses in every region, then returns to town',()=>{
  const strong={atk:1200,def:900,crit:20,maxHp:1800,maxMp:200};
+ const endgame={...strong,atk:7500,maxHp:2400,maxMp:500};
  for(const zone of HUNTING_ZONES){
-  const state=sideCombatAction(createSideCombat(zone,HUNT_STAGES[zone.id].waves,strong,'medium'),{type:'start'},strong);
-  const result=autoRun(state,strong,1800);
+  const stage=HUNT_STAGES[zone.id];
+  // Keep combat brief enough to exercise terrain traversal and the exit in this test.
+  const stats=stage.level>=110?endgame:strong;
+  const state=sideCombatAction(createSideCombat(zone,stage.waves,stats,'medium'),{type:'start'},stats);
+  const result=autoRun(state,stats,1800);
   assert.equal(result.s.status,'victory',zone.name);assert.equal(result.s.side?.exit,'town',zone.name);
   assert.equal(result.paid.size,state.enemies.length);assert.ok(state.enemies.some(enemy=>enemy.info.boss));
  }
